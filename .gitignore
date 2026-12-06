@@ -1,0 +1,20 @@
+# Course briefs stay local (not for public redistribution)
+docs/spec/
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Dependencies and build output
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+dist/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
