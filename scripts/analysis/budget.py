@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Spend so far and the projected spend of a batch, against the week's API cap.
+
+Spend per trial comes from the plugin's receipt (agent/router/receipt.json, usd.total at the
+prices in config/prices.json) and falls back to Harbor's agent_result.cost_usd (Pi's catalog
+price). Cost per task for a configuration is the mean of its measured trials; before a
+configuration has run, the smoke-run estimate is used, and a routed configuration with neither is
+costed at (A + B) / 2.
+
+    projected = spent + sum(n_trials * cost_per_task(config)) * MARGIN
+
+Usage: budget.py [--runs runs] [--plan A=20 B=20]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+from pathlib import Path
+
+CAP_USD = 45.0
+MARGIN = 1.3
+ROUTED = {"D", "E", "best"}
+
+
+def trial_costs(runs_dir: Path) -> dict[str, list[float]]:
+    """Cost of every trial in runs_dir, grouped by configuration."""
+    out: dict[str, list[float]] = {}
+    for result in runs_dir.rglob("result.json"):
+        trial = result.parent
+        if not (trial / "agent").is_dir():
+            continue  # job-level result.json
+        cost = None
+        config = None
+        receipt = trial / "agent" / "router" / "receipt.json"
+        loaded = trial / "agent" / "router" / "loaded.json"
+        if receipt.is_file():
+            cost = json.loads(receipt.read_text())["usd"]["total"]
+        if loaded.is_file():
+            config = json.loads(loaded.read_text()).get("runMeta", {}).get("config")
+        if cost is None:
+            ar = json.loads(result.read_text()).get("agent_result") or {}
+            cost = ar.get("cost_usd") or 0.0
+        out.setdefault(config or "?", []).append(float(cost))
+    return out
+
+
+def cost_per_task(config: str, measured: dict[str, list[float]], smoke: dict[str, float]) -> float:
+    if measured.get(config):
+        return statistics.mean(measured[config])
+    if config in smoke:
+        return smoke[config]
+    if config in ROUTED:
+        a, b = cost_per_task("A", measured, smoke), cost_per_task("B", measured, smoke)
+        return (a + b) / 2
+    raise KeyError(f"no cost estimate for configuration {config!r}: run a smoke trial or add it to smoke costs")
+
+
+def project_spend(plan: list[tuple[str, int]], runs_dir: Path, smoke_costs: dict[str, float], cap: float = CAP_USD) -> tuple[float, float, bool]:
+    measured = trial_costs(runs_dir) if runs_dir.exists() else {}
+    spent = sum(sum(v) for v in measured.values())
+    batch = sum(n * cost_per_task(cfg, measured, smoke_costs) for cfg, n in plan)
+    projected = spent + batch * MARGIN
+    return spent, projected, projected <= cap
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", type=Path, default=Path("runs"))
+    ap.add_argument("--smoke", type=Path, default=Path("config/smoke_costs.json"))
+    ap.add_argument("--plan", nargs="*", default=[], help="CONFIG=N_TRIALS ...")
+    a = ap.parse_args()
+    smoke = json.loads(a.smoke.read_text()) if a.smoke.is_file() else {}
+    plan = [(p.split("=")[0], int(p.split("=")[1])) for p in a.plan]
+    measured = trial_costs(a.runs)
+    for cfg, costs in sorted(measured.items()):
+        print(f"{cfg:>8}: {len(costs)} trials, ${sum(costs):.2f} total, ${statistics.mean(costs):.3f} per task")
+    spent, projected, ok = project_spend(plan, a.runs, smoke)
+    print(f"spent ${spent:.2f}; projected after this plan ${projected:.2f} (x{MARGIN} margin); cap ${CAP_USD:.2f}: {'OK' if ok else 'OVER CAP'}")
+
+
+if __name__ == "__main__":
+    main()
