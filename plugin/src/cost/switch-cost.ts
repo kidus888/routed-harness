@@ -1,0 +1,52 @@
+import type { ModelPrice, PriceTable } from "../config.ts";
+import { priceFor } from "../config.ts";
+import type { CacheState, CostEstimate, RouteChoice } from "../types.ts";
+import { CacheTracker, cacheKey } from "./cache-state.ts";
+
+const PER_M = 1e-6;
+
+/**
+ * Cost in USD of one call. Prices are USD per million tokens.
+ *   explicit-write (Anthropic): warm = prefix*read + new*write + out*output
+ *                               cold = (prefix+new)*write + out*output
+ *   automatic (OpenAI):         warm = prefix*read + new*input + out*output
+ *                               cold = (prefix+new)*input + out*output
+ */
+export function estimateCall(p: ModelPrice, cache: CacheState, prefixTokens: number, newTokens: number, outTokens: number): number {
+  const fresh = p.kind === "explicit-write" ? p.cacheWrite : p.input;
+  const inputUsd = cache.warm ? prefixTokens * p.cacheRead + newTokens * fresh : (prefixTokens + newTokens) * fresh;
+  return (inputUsd + outTokens * p.output) * PER_M;
+}
+
+const WARM: CacheState = { warm: true, ageS: 0, ttlS: Infinity };
+
+export function estimateStayVsSwitch(a: {
+  current: RouteChoice;
+  next: RouteChoice;
+  prices: PriceTable;
+  tracker: CacheTracker;
+  nowMs: number;
+  prefixTokens: number;
+  newTokens: number;
+  expectedOutputTokens: number;
+}): CostEstimate {
+  const pc = priceFor(a.prices, a.current.provider, a.current.modelId);
+  const pn = priceFor(a.prices, a.next.provider, a.next.modelId);
+  const cacheCurrent = a.tracker.state(cacheKey(a.current, a.prices), a.nowMs, pc?.ttlS ?? 0);
+  const cacheNext = a.tracker.state(cacheKey(a.next, a.prices), a.nowMs, pn?.ttlS ?? 0);
+  const out: CostEstimate = {
+    prefixTokens: a.prefixTokens, newTokens: a.newTokens, expectedOutputTokens: a.expectedOutputTokens,
+    cacheCurrent, cacheNext, stayUsd: null, switchUsd: null, perCallSavingUsd: null, paybackCalls: null,
+  };
+  if (!pc || !pn) return out;
+
+  const call = (p: ModelPrice, c: CacheState) => estimateCall(p, c, a.prefixTokens, a.newTokens, a.expectedOutputTokens);
+  const stay = call(pc, cacheCurrent);
+  const sw = call(pn, cacheNext);
+  const saving = call(pc, WARM) - call(pn, WARM);
+  out.stayUsd = stay;
+  out.switchUsd = sw;
+  out.perCallSavingUsd = saving;
+  out.paybackCalls = sw <= stay ? 0 : saving > 0 ? (sw - stay) / saving : null;
+  return out;
+}
