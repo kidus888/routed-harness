@@ -22,3 +22,10 @@ test("compaction resets every model to cold with resetReason 'compaction'", () =
   t.touch("a/x", 2_000);
   expect(t.state("a/x", 3_000, 300).warm).toBe(true);
 });
+
+test("a warm key remembers how many prompt tokens its cache holds", () => {
+  const t = new CacheTracker();
+  t.touch("a/x", 0, 3_416);
+  expect(t.state("a/x", 1_000, 300)).toMatchObject({ warm: true, cachedTokens: 3_416 });
+  expect(t.state("b/y", 1_000, 300).cachedTokens).toBeUndefined();
+});

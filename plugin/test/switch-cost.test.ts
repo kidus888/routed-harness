@@ -103,3 +103,20 @@ describe("long-context price tiers", () => {
     expect(t.models["a/tiered"].tiers?.[0].inputTokensAbove).toBe(100_000);
   });
 });
+
+describe("partial prefix cached on the next model", () => {
+  test("switching back to a model warm on an older, shorter prompt: only that part is cached", () => {
+    // Seen in experiments/fake (call 7): mini last ran at a 3,416-token prompt;
+    // switching back at 3,900 tokens read 3,416 from cache and paid input on the rest.
+    const p = table(mp("o/mini", 0.1, "automatic"), mp("a/big", 2.0));
+    const mini = { ...cheap, provider: "o", modelId: "mini" }, bigc = { ...big, modelId: "big" };
+    const tracker = new CacheTracker();
+    tracker.touch(cacheKey(mini, p), 0, 3_416);
+    tracker.touch(cacheKey(bigc, p), 10_000, 3_900);
+    const e = estimateStayVsSwitch({ prefixTokens: 3_900, newTokens: 100, expectedOutputTokens: 0, current: bigc, next: mini, prices: p, tracker, nowMs: 20_000 });
+    // mini: 3,416 cached at 0.005 + (484 + 100) uncached at 0.1
+    expect(e.switchUsd).toBeCloseTo((3_416 * 0.005 + 584 * 0.1) * M, 12);
+    // big (current) holds the whole prefix: 3,900 at read 0.1 + 100 new at write 2.5
+    expect(e.stayUsd).toBeCloseTo((3_900 * 0.1 + 100 * 2.5) * M, 12);
+  });
+});

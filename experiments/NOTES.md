@@ -37,3 +37,10 @@ installed code, "run" means observed.
 - Pi's catalog lists a cache-write price for newer OpenAI models (`gpt-6-luna` 0.125/M,
   `supportsExplicitPromptCacheMode`). Whether OpenAI bills it under Pi's request mode is to be
   checked against the price sheet and the usage logs.
+
+## Fake-provider runs (experiments/fake/README.md)
+
+Full Pi sessions against a scripted OpenAI-compatible fake with a simulated cache. Confirmed:
+per-call routing, step up after 2 failed commands, step down after 4 calm turns with tests
+passing, dropped thinking blocks recorded on cross-provider switches, routing off. Two cost-model
+bugs found and fixed (partial cache on a model switched back to; pinned estimate biased upward).

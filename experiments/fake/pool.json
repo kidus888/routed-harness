@@ -1,0 +1,8 @@
+{
+  "_status": "Fake pool for experiments/fake only (no API needed).",
+  "tiers": [
+    { "name": "small", "provider": "fake-openai", "modelId": "mini", "defaultEffort": "medium", "contextWindow": 272000 },
+    { "name": "large", "provider": "fake-anthropic", "modelId": "big", "defaultEffort": "medium", "contextWindow": 272000 }
+  ],
+  "pinned": "large"
+}

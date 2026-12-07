@@ -7,15 +7,18 @@ const PER_M = 1e-6;
 
 /**
  * Cost in USD of one call. Prices are USD per million tokens.
- *   explicit-write (Anthropic): warm = prefix*read + new*write + out*output
+ *   cached = warm ? min(prefix, tokens the cache last held) : 0
+ *   explicit-write (Anthropic): warm = cached*read + (prefix-cached+new)*write + out*output
  *                               cold = (prefix+new)*write + out*output
- *   automatic (OpenAI):         warm = prefix*read + new*input + out*output
+ *   automatic (OpenAI):         warm = cached*read + (prefix-cached+new)*input + out*output
  *                               cold = (prefix+new)*input + out*output
  */
 export function estimateCall(p: ModelPrice, cache: CacheState, prefixTokens: number, newTokens: number, outTokens: number): number {
   p = ratesFor(p, prefixTokens + newTokens);
   const fresh = p.kind === "explicit-write" ? p.cacheWrite : p.input;
-  const inputUsd = cache.warm ? prefixTokens * p.cacheRead + newTokens * fresh : (prefixTokens + newTokens) * fresh;
+  // A warm cache holds at most the prompt it last saw; the rest of the prefix is fresh input.
+  const cached = cache.warm ? Math.min(prefixTokens, cache.cachedTokens ?? prefixTokens) : 0;
+  const inputUsd = cached * p.cacheRead + (prefixTokens - cached + newTokens) * fresh;
   return (inputUsd + outTokens * p.output) * PER_M;
 }
 

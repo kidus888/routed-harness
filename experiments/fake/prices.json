@@ -1,0 +1,9 @@
+{
+  "_status": "Fake prices for experiments/fake only; shaped like the real draft (20x gap, read 0.1x).",
+  "retrieved": "2026-12-07",
+  "reference": { "model": "fake-anthropic/big", "why": "configuration A's model in the fake pool" },
+  "models": {
+    "fake-openai/mini": { "input": 0.1, "output": 0.5, "cacheRead": 0.01, "cacheWrite": 0, "cacheWrite1h": null, "kind": "automatic", "ttlS": 300, "effortBustsCache": false, "aliases": [], "source": "fake" },
+    "fake-anthropic/big": { "input": 2, "output": 10, "cacheRead": 0.2, "cacheWrite": 2.5, "cacheWrite1h": null, "kind": "explicit-write", "ttlS": 300, "effortBustsCache": false, "aliases": [], "source": "fake" }
+  }
+}

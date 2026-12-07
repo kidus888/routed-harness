@@ -2,7 +2,7 @@
 // rate, switches, and the estimated cost of the same tokens on the pinned model.
 import type { PriceTable } from "../config.ts";
 import { priceFor } from "../config.ts";
-import { priceUsage } from "../cost/switch-cost.ts";
+import { estimateCall, priceUsage } from "../cost/switch-cost.ts";
 import type { DecisionRecord, UsageRecord } from "../trace.ts";
 
 export interface Receipt {
@@ -29,6 +29,7 @@ export function buildReceipt(usage: UsageRecord[], decisions: DecisionRecord[], 
   const [pp, ...pid] = pinnedModelKey.split("/");
   const pinnedPrice = priceFor(prices, pp, pid.join("/"));
   let pinnedUsd: number | null = pinnedPrice ? 0 : null;
+  let prevPrompt: number | null = null;
 
   for (const r of usage) {
     const key = `${r.provider}/${r.model}`;
@@ -44,7 +45,17 @@ export function buildReceipt(usage: UsageRecord[], decisions: DecisionRecord[], 
       unpriced++;
       m.usd = null;
     }
-    if (pinnedPrice && pinnedUsd !== null) pinnedUsd += priceUsage(pinnedPrice, r.usage).total;
+    // Replay the call on the pinned model with its cache kept warm: the previous
+    // call's prompt is cached, the rest is fresh. Switching caused the routed
+    // run's cache misses; a pinned run would not have had them.
+    const prompt = r.usage.input + r.usage.cacheRead + r.usage.cacheWrite;
+    if (pinnedPrice && pinnedUsd !== null && prompt > 0) {
+      const cache = prevPrompt === null
+        ? { warm: false, ageS: null, ttlS: pinnedPrice.ttlS, resetReason: "never" as const }
+        : { warm: true, ageS: 0, ttlS: pinnedPrice.ttlS, cachedTokens: prevPrompt };
+      pinnedUsd += estimateCall(pinnedPrice, cache, prompt, 0, r.usage.output);
+      prevPrompt = prompt;
+    }
     mix.set(key, m);
   }
   const promptTokens = tokens.input + tokens.cacheRead + tokens.cacheWrite;
@@ -56,7 +67,7 @@ export function buildReceipt(usage: UsageRecord[], decisions: DecisionRecord[], 
     cacheHitRate: promptTokens ? tokens.cacheRead / promptTokens : null,
     pinnedModel: pinnedModelKey,
     pinnedEstimateUsd: pinnedUsd,
-    pinnedEstimateLabel: `ESTIMATE: the same tokens repriced at ${pinnedModelKey}; ignores that a pinned run would behave differently (other turns, other cache hits)`,
+    pinnedEstimateLabel: `ESTIMATE: the same calls replayed on ${pinnedModelKey} with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns`,
     calls: usage.length,
     decisions: decisions.length,
     switches: decisions.filter((d) => d.policy.switched).length,

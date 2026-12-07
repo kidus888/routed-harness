@@ -137,8 +137,8 @@ describe("receipt", () => {
     expect(rc.cacheHitRate).toBeCloseTo(0.8, 9);
     // mini: 1000*0.1 + 8000*0.01 + 1000*0.125 + 100*0.5 = 355 per M
     expect(rc.usd.total).toBeCloseTo(355e-6, 12);
-    // big: 1000*2 + 8000*0.2 + 1000*2.5 + 100*10 = 7100 per M
-    expect(rc.pinnedEstimateUsd).toBeCloseTo(7100e-6, 12);
+    // pinned replay: first call is cold on big, so all 10,000 prompt tokens are written: 10000*2.5 + 100*10
+    expect(rc.pinnedEstimateUsd).toBeCloseTo(26_000e-6, 12);
     expect(rc.pinnedEstimateLabel).toMatch(/^ESTIMATE/);
     expect(formatReceipt(rc)).toMatch(/Cache hit rate: 80.0%/);
   });
@@ -151,5 +151,18 @@ describe("receipt", () => {
     expect(rc.modelMix).toEqual([{ model: "anthropic/big", calls: 1, usd: expect.any(Number) }]);
     expect(rc.cacheHitRate).toBeCloseTo(0.9, 9);
     expect(trace.usages[0].decisionId).toBeNull();
+  });
+});
+
+describe("pinned estimate replays the calls with the pinned model's cache kept warm", () => {
+  test("cache misses caused by switching are not charged to the pinned model", () => {
+    const { r, trace } = setup();
+    // call 1 on mini (cold), call 2 switched to big (cold again: a miss the pinned run would not have)
+    r.onAssistantMessage({ provider: "openai", model: "mini", usage: usage({ input: 3000, output: 10 }), stopReason: "toolUse" });
+    r.onAssistantMessage({ provider: "anthropic", model: "big", usage: usage({ cacheWrite: 3500, output: 10 }), stopReason: "stop" });
+    const rc = buildReceipt(trace.usages, trace.decisions, prices, "anthropic/big");
+    // pinned big: call 1 cold 3000 write; call 2 has 3000 cached (read) + 500 new (write)
+    const expected = (3000 * 2.5 + 10 * 10 + 3000 * 0.2 + 500 * 2.5 + 10 * 10) * 1e-6;
+    expect(rc.pinnedEstimateUsd).toBeCloseTo(expected, 12);
   });
 });

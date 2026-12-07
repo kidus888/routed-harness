@@ -56,6 +56,8 @@ export interface CacheState {
   ageS: number | null;
   ttlS: number;
   resetReason?: "compaction" | "idle" | "never" | "switch";
+  /** Prompt tokens held in this cache (the prompt size when it was last used); undefined = unknown, assume the whole prefix. */
+  cachedTokens?: number;
 }
 
 export interface CostEstimate {

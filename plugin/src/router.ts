@@ -153,7 +153,8 @@ export class Router {
     this.state.outputTokens.push(msg.usage.output);
     const tier = this.deps.tiers.find((x) => x.provider === msg.provider && x.modelId === msg.model);
     const effort = (msg.thinkingLevel ?? tier?.defaultEffort ?? "medium") as Effort;
-    tracker.touch(cacheKey({ tier: tier?.name ?? "?", provider: msg.provider, modelId: msg.model, effort }, prices), t);
+    const prompt = msg.usage.input + msg.usage.cacheRead + msg.usage.cacheWrite;
+    tracker.touch(cacheKey({ tier: tier?.name ?? "?", provider: msg.provider, modelId: msg.model, effort }, prices), t, prompt || undefined);
   }
 
   /** A compaction rewrites the conversation prefix: every cache is cold after it. */

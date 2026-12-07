@@ -18,11 +18,12 @@ export function cacheKey(choice: RouteChoice, prices: PriceTable): string {
  * A compaction rewrites the conversation prefix, so it resets every key.
  */
 export class CacheTracker {
-  private last = new Map<string, number>();
+  private last = new Map<string, { at: number; tokens?: number }>();
   private resetAfter = new Map<string, "compaction">();
 
-  touch(key: string, atMs: number): void {
-    this.last.set(key, atMs);
+  /** Record a response on `key`; `promptTokens` is the prompt size it cached. */
+  touch(key: string, atMs: number, promptTokens?: number): void {
+    this.last.set(key, { at: atMs, tokens: promptTokens });
     this.resetAfter.delete(key);
   }
 
@@ -31,12 +32,12 @@ export class CacheTracker {
   }
 
   state(key: string, nowMs: number, ttlS: number): CacheState {
-    const at = this.last.get(key);
-    if (at === undefined) return { warm: false, ageS: null, ttlS, resetReason: "never" };
-    const ageS = (nowMs - at) / 1000;
+    const entry = this.last.get(key);
+    if (entry === undefined) return { warm: false, ageS: null, ttlS, resetReason: "never" };
+    const ageS = (nowMs - entry.at) / 1000;
     const reset = this.resetAfter.get(key);
     if (reset) return { warm: false, ageS, ttlS, resetReason: reset };
     if (ageS >= ttlS) return { warm: false, ageS, ttlS, resetReason: "idle" };
-    return { warm: true, ageS, ttlS };
+    return entry.tokens === undefined ? { warm: true, ageS, ttlS } : { warm: true, ageS, ttlS, cachedTokens: entry.tokens };
   }
 }
