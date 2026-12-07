@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { CacheTracker, cacheKey } from "../src/cost/cache-state.ts";
-import { estimateStayVsSwitch } from "../src/cost/switch-cost.ts";
+import { estimateCall, estimateStayVsSwitch } from "../src/cost/switch-cost.ts";
 import type { ModelPrice, PriceTable } from "../src/config.ts";
 import type { RouteChoice } from "../src/types.ts";
 
@@ -79,5 +79,27 @@ describe("estimateStayVsSwitch", () => {
       const e = estimateStayVsSwitch({ ...base, current: big, next: high, prices: p, tracker, nowMs: 1_000 });
       expect(e.cacheNext.warm).toBe(warm);
     }
+  });
+});
+
+describe("long-context price tiers", () => {
+  // haiku-like: 0.1/M input, x5 above 100k prompt tokens (Pi 1.8.0 catalog shape)
+  const tiered: ModelPrice = {
+    ...mp("a/tiered", 0.1),
+    tiers: [{ inputTokensAbove: 100_000, input: 0.5, output: 2.5, cacheRead: 0.05, cacheWrite: 0.625 }],
+  };
+  const t = table(tiered);
+  const warm = { warm: true, ageS: 1, ttlS: 300 } as const;
+
+  test("below the threshold uses base prices", () => {
+    expect(estimateCall(tiered, warm, 90_000, 1_000, 0)).toBeCloseTo((90_000 * 0.005 + 1_000 * 0.125) * M, 12);
+  });
+
+  test("above the threshold (prefix + new) every token is priced at the tier", () => {
+    expect(estimateCall(tiered, warm, 100_000, 1_000, 100)).toBeCloseTo((100_000 * 0.05 + 1_000 * 0.625 + 100 * 2.5) * M, 12);
+  });
+
+  test("price table carries tiers", () => {
+    expect(t.models["a/tiered"].tiers?.[0].inputTokensAbove).toBe(100_000);
   });
 });

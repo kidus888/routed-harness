@@ -26,8 +26,19 @@ export interface Policy {
   engineTimeoutMs: number;
 }
 
+/** Prices that replace the base prices when a call's prompt exceeds inputTokensAbove. */
+export interface PriceTier {
+  inputTokensAbove: number;
+  input: number;
+  output: number;
+  cacheRead: number;
+  cacheWrite: number;
+}
+
 export interface ModelPrice {
   key: string;
+  /** Long-context tiers, lowest threshold first. */
+  tiers?: PriceTier[];
   input: number;
   output: number;
   cacheRead: number;
@@ -131,6 +142,10 @@ export function loadPrices(path: string): PriceTable {
       cacheRead: num(m, "cacheRead", f), cacheWrite: num(m, "cacheWrite", f),
       cacheWrite1h: m.cacheWrite1h ?? null, kind: m.kind, ttlS: num(m, "ttlS", f),
       effortBustsCache: Boolean(m.effortBustsCache), aliases: strs(m, "aliases", f), source: str(m, "source", f),
+      tiers: (m.tiers ?? []).map((t: any) => ({
+        inputTokensAbove: num(t, "inputTokensAbove", f), input: num(t, "input", f), output: num(t, "output", f),
+        cacheRead: num(t, "cacheRead", f), cacheWrite: num(t, "cacheWrite", f),
+      })).sort((x: PriceTier, y: PriceTier) => x.inputTokensAbove - y.inputTokensAbove),
     };
     byAlias.set(key, key);
     const provider = key.split("/")[0];

@@ -13,9 +13,19 @@ const PER_M = 1e-6;
  *                               cold = (prefix+new)*input + out*output
  */
 export function estimateCall(p: ModelPrice, cache: CacheState, prefixTokens: number, newTokens: number, outTokens: number): number {
+  p = ratesFor(p, prefixTokens + newTokens);
   const fresh = p.kind === "explicit-write" ? p.cacheWrite : p.input;
   const inputUsd = cache.warm ? prefixTokens * p.cacheRead + newTokens * fresh : (prefixTokens + newTokens) * fresh;
   return (inputUsd + outTokens * p.output) * PER_M;
+}
+
+/**
+ * Long-context pricing: when the prompt (prefix + new tokens) exceeds a tier's
+ * threshold, every token of the call is priced at that tier's rates.
+ */
+export function ratesFor(p: ModelPrice, promptTokens: number): ModelPrice {
+  const tier = (p.tiers ?? []).filter((t) => promptTokens > t.inputTokensAbove).at(-1);
+  return tier ? { ...p, ...tier } : p;
 }
 
 const WARM: CacheState = { warm: true, ageS: 0, ttlS: Infinity };
