@@ -1,0 +1,8 @@
+Routing receipt
+  Calls: 1   decisions: 1   switches: 0   sub-tasks: 0
+  Model mix:
+    openai/gpt-6-luna                       1 calls  $0.0000
+  Cost: $0.0000  (cached input $0.0000, uncached input $0.0000, cache writes $0.0000, output $0.0000)
+  Cache hit rate: n/a  (cache-read tokens / all prompt tokens)
+  Pinned to anthropic/claude-sonnet-5-5: $0.0000  [ESTIMATE: the same calls replayed on anthropic/claude-sonnet-5-5 with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns]
+  Time spent deciding: 0.00 s

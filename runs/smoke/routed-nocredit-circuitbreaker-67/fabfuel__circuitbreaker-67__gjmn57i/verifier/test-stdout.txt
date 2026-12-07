@@ -1,0 +1,103 @@
+Updated 1 path from e74fd1e
+/opt/conda/envs/testbed/lib/python3.9/site-packages/pytest_asyncio/plugin.py:217: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+collecting ... collected 43 items
+
+tests/test_unit.py::test_circuitbreaker__str__ PASSED                    [  2%]
+tests/test_unit.py::test_circuitbreaker_unnamed__str__ FAILED            [  4%]
+tests/test_unit.py::test_circuitbreaker_error__str__ PASSED              [  6%]
+tests/test_unit.py::test_circuitbreaker_wrapper_matches_function_type[sync-function] PASSED [  9%]
+tests/test_unit.py::test_circuitbreaker_wrapper_matches_function_type[sync-generator] PASSED [ 11%]
+tests/test_unit.py::test_circuitbreaker_wrapper_matches_function_type[async-function] PASSED [ 13%]
+tests/test_unit.py::test_circuitbreaker_wrapper_matches_function_type[async-generator] PASSED [ 16%]
+tests/test_unit.py::test_circuitbreaker_should_save_last_exception_on_failure_call[sync-function] PASSED [ 18%]
+tests/test_unit.py::test_circuitbreaker_should_save_last_exception_on_failure_call[sync-generator] PASSED [ 20%]
+tests/test_unit.py::test_circuitbreaker_should_save_last_exception_on_failure_call[async-function] PASSED [ 23%]
+tests/test_unit.py::test_circuitbreaker_should_save_last_exception_on_failure_call[async-generator] PASSED [ 25%]
+tests/test_unit.py::test_circuitbreaker_should_clear_last_exception_on_success_call[sync-function] PASSED [ 27%]
+tests/test_unit.py::test_circuitbreaker_should_clear_last_exception_on_success_call[sync-generator] PASSED [ 30%]
+tests/test_unit.py::test_circuitbreaker_should_clear_last_exception_on_success_call[async-function] PASSED [ 32%]
+tests/test_unit.py::test_circuitbreaker_should_clear_last_exception_on_success_call[async-generator] PASSED [ 34%]
+tests/test_unit.py::test_circuitbreaker_should_call_fallback_function_if_open[sync-function] PASSED [ 37%]
+tests/test_unit.py::test_circuitbreaker_should_call_fallback_function_if_open[sync-generator] PASSED [ 39%]
+tests/test_unit.py::test_circuitbreaker_should_call_fallback_function_if_open[async-function] PASSED [ 41%]
+tests/test_unit.py::test_circuitbreaker_should_call_fallback_function_if_open[async-generator] PASSED [ 44%]
+tests/test_unit.py::test_circuitbreaker_should_not_call_function_if_open[sync-function] PASSED [ 46%]
+tests/test_unit.py::test_circuitbreaker_should_not_call_function_if_open[sync-generator] PASSED [ 48%]
+tests/test_unit.py::test_circuitbreaker_should_not_call_function_if_open[async-function] PASSED [ 51%]
+tests/test_unit.py::test_circuitbreaker_should_not_call_function_if_open[async-generator] PASSED [ 53%]
+tests/test_unit.py::test_circuitbreaker_call_fallback_function_with_parameters[sync-function] PASSED [ 55%]
+tests/test_unit.py::test_circuitbreaker_call_fallback_function_with_parameters[sync-generator] PASSED [ 58%]
+tests/test_unit.py::test_circuitbreaker_call_fallback_function_with_parameters[async-function] PASSED [ 60%]
+tests/test_unit.py::test_circuitbreaker_call_fallback_function_with_parameters[async-generator] PASSED [ 62%]
+tests/test_unit.py::test_circuit_decorator_without_args[sync-function] PASSED [ 65%]
+tests/test_unit.py::test_circuit_decorator_without_args[sync-generator] PASSED [ 67%]
+tests/test_unit.py::test_circuit_decorator_without_args[async-function] PASSED [ 69%]
+tests/test_unit.py::test_circuit_decorator_without_args[async-generator] PASSED [ 72%]
+tests/test_unit.py::test_circuit_decorator_with_args PASSED              [ 74%]
+tests/test_unit.py::test_breaker_expected_exception_is_predicate PASSED  [ 76%]
+tests/test_unit.py::test_breaker_default_constructor_traps_Exception PASSED [ 79%]
+tests/test_unit.py::test_breaker_expected_exception_is_custom_exception PASSED [ 81%]
+tests/test_unit.py::test_breaker_constructor_expected_exception_is_exception_list PASSED [ 83%]
+tests/test_unit.py::test_constructor_mistake_name_bytes PASSED           [ 86%]
+tests/test_unit.py::test_constructor_mistake_name_unicode PASSED         [ 88%]
+tests/test_unit.py::test_constructor_mistake_expected_exception PASSED   [ 90%]
+tests/test_unit.py::test_advanced_usage_circuitbreaker_subclass PASSED   [ 93%]
+tests/test_unit.py::test_advanced_usage_circuitbreaker_subclass_with_list PASSED [ 95%]
+tests/test_unit.py::test_advanced_usage_circuitbreaker_subclass_with_predicate PASSED [ 97%]
+tests/test_unit.py::test_advanced_usage_circuitbreaker_default_expected_exception PASSED [100%]
+
+=================================== FAILURES ===================================
+/testbed/tests/test_unit.py:39: TypeError: __str__ returned non-string (type NoneType)
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_unit.py::test_circuitbreaker__str__
+PASSED tests/test_unit.py::test_circuitbreaker_error__str__
+PASSED tests/test_unit.py::test_circuitbreaker_wrapper_matches_function_type[sync-function]
+PASSED tests/test_unit.py::test_circuitbreaker_wrapper_matches_function_type[sync-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_wrapper_matches_function_type[async-function]
+PASSED tests/test_unit.py::test_circuitbreaker_wrapper_matches_function_type[async-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_should_save_last_exception_on_failure_call[sync-function]
+PASSED tests/test_unit.py::test_circuitbreaker_should_save_last_exception_on_failure_call[sync-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_should_save_last_exception_on_failure_call[async-function]
+PASSED tests/test_unit.py::test_circuitbreaker_should_save_last_exception_on_failure_call[async-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_should_clear_last_exception_on_success_call[sync-function]
+PASSED tests/test_unit.py::test_circuitbreaker_should_clear_last_exception_on_success_call[sync-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_should_clear_last_exception_on_success_call[async-function]
+PASSED tests/test_unit.py::test_circuitbreaker_should_clear_last_exception_on_success_call[async-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_should_call_fallback_function_if_open[sync-function]
+PASSED tests/test_unit.py::test_circuitbreaker_should_call_fallback_function_if_open[sync-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_should_call_fallback_function_if_open[async-function]
+PASSED tests/test_unit.py::test_circuitbreaker_should_call_fallback_function_if_open[async-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_should_not_call_function_if_open[sync-function]
+PASSED tests/test_unit.py::test_circuitbreaker_should_not_call_function_if_open[sync-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_should_not_call_function_if_open[async-function]
+PASSED tests/test_unit.py::test_circuitbreaker_should_not_call_function_if_open[async-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_call_fallback_function_with_parameters[sync-function]
+PASSED tests/test_unit.py::test_circuitbreaker_call_fallback_function_with_parameters[sync-generator]
+PASSED tests/test_unit.py::test_circuitbreaker_call_fallback_function_with_parameters[async-function]
+PASSED tests/test_unit.py::test_circuitbreaker_call_fallback_function_with_parameters[async-generator]
+PASSED tests/test_unit.py::test_circuit_decorator_without_args[sync-function]
+PASSED tests/test_unit.py::test_circuit_decorator_without_args[sync-generator]
+PASSED tests/test_unit.py::test_circuit_decorator_without_args[async-function]
+PASSED tests/test_unit.py::test_circuit_decorator_without_args[async-generator]
+PASSED tests/test_unit.py::test_circuit_decorator_with_args
+PASSED tests/test_unit.py::test_breaker_expected_exception_is_predicate
+PASSED tests/test_unit.py::test_breaker_default_constructor_traps_Exception
+PASSED tests/test_unit.py::test_breaker_expected_exception_is_custom_exception
+PASSED tests/test_unit.py::test_breaker_constructor_expected_exception_is_exception_list
+PASSED tests/test_unit.py::test_constructor_mistake_name_bytes
+PASSED tests/test_unit.py::test_constructor_mistake_name_unicode
+PASSED tests/test_unit.py::test_constructor_mistake_expected_exception
+PASSED tests/test_unit.py::test_advanced_usage_circuitbreaker_subclass
+PASSED tests/test_unit.py::test_advanced_usage_circuitbreaker_subclass_with_list
+PASSED tests/test_unit.py::test_advanced_usage_circuitbreaker_subclass_with_predicate
+PASSED tests/test_unit.py::test_advanced_usage_circuitbreaker_default_expected_exception
+FAILED tests/test_unit.py::test_circuitbreaker_unnamed__str__ - TypeError: __...
+========================= 1 failed, 42 passed in 0.07s =========================
+Updated 1 path from e74fd1e
+SWE-rebench results:
+FAILED

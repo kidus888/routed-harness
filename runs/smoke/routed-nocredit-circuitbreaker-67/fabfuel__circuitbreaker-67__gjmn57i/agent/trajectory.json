@@ -1,0 +1,60 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a250c2-b760-7025-8386-96d9f4285538",
+  "agent": {
+    "name": "routed-pi",
+    "version": "1.8.0",
+    "model_name": "routed/auto"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-07T13:47:48.720Z",
+      "source": "user",
+      "message": "Non obvious circuit breaker \"name\" property behavior\nIf you don't pass a \"name\" argument you can end up with a TypeError:\n\n```python\ncb = CircuitBreaker()\nstr(cb)  #TypeError: __str__ returned non-string (type NoneType)\n```\n\nOf course you have no problem if you first decorate something:\n\n```python\ncb = CircuitBreaker()\n\n@cb\ndef some_func(): ...\n\nstr(cb)  # no error\n```\n\nBut is it really obvious that it ends up with the name of a function?\n\n```\nprint(cb.name)  # some_func\n```\n\nAnd if you use the same circuit breaker to decorate something else, it's name won't change:\n\n```python\n@cb\ndef another_func(): ...\n\nprint(cb)  # still \"some_func\"\n```\n\nI suggest that if there is no name we should generate one on instance initialization instead:\n\n```python\ncb = CircuitBreaker()\nstr(cb)  # unnamed_CircuitBreaker_1\n```",
+      "extra": {
+        "pi_event_id": "bb886585",
+        "pi_parent_id": "d8069c0b"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-07T13:47:49.925Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "061b9624",
+        "pi_parent_id": "d63cbbb5",
+        "provider": "openai",
+        "api": "openai-responses",
+        "response_id": "resp_0f9c241a1ca84a5c016b16b905885887d293eb6f78c8df5281",
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_cached_tokens": 0,
+    "total_steps": 2,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "pi_total_tokens": 0
+    }
+  }
+}

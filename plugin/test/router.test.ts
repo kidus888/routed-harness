@@ -166,3 +166,10 @@ describe("pinned estimate replays the calls with the pinned model's cache kept w
     expect(rc.pinnedEstimateUsd).toBeCloseTo(expected, 12);
   });
 });
+
+describe("parseRunMeta", () => {
+  test("keeps Harbor's text trial suffix as the attempt", async () => {
+    const { parseRunMeta } = await import("../src/trace.ts");
+    expect(parseRunMeta('{"config":"D","taskId":"t","attempt":"gjmn57i","trial":"t__gjmn57i"}')).toEqual({ config: "D", taskId: "t", attempt: "gjmn57i", trial: "t__gjmn57i" });
+  });
+});

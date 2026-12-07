@@ -13,7 +13,9 @@ import type { Advice, CostEstimate, Reason, RouteChoice, SessionFeatures } from 
 export interface RunMeta {
   config: string;
   taskId: string;
-  attempt: number;
+  /** Harbor's trial suffix (e.g. "K7VdmcX") or an attempt number. */
+  attempt: string | number;
+  trial?: string;
 }
 
 export interface DecisionRecord {
@@ -92,7 +94,10 @@ export function parseRunMeta(raw: string | undefined): RunMeta {
   if (!raw) return { config: "interactive", taskId: "-", attempt: 0 };
   try {
     const m = JSON.parse(raw);
-    return { config: String(m.config ?? "?"), taskId: String(m.taskId ?? "?"), attempt: Number(m.attempt ?? 0) };
+    return {
+      config: String(m.config ?? "?"), taskId: String(m.taskId ?? "?"), attempt: m.attempt ?? 0,
+      ...(m.trial ? { trial: String(m.trial) } : {}),
+    };
   } catch {
     return { config: "?", taskId: "?", attempt: 0 };
   }
