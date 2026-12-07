@@ -15,6 +15,9 @@ Before starting it refuses when:
   * the budget projection (scripts/analysis/budget.py) exceeds the cap;
   * any pool model fails one tiny test call (no credit, bad key: an API failure would otherwise be
     scored as a failed task);
+  * the pool uses OpenRouter and its remaining credit is below this batch's projected cost
+    (OpenRouter answered one-token test calls on an account with $0 credit on 2026-12-07, so the
+    test call alone does not prove a run can finish);
   * for a held-out task list: the frozen tag is missing, HELDOUT.md was not committed after it, or
     plugin/, policy/, config/ or harbor_ext/ differ from the tag.
 Output goes to runs/<config>/<label>/.
@@ -120,7 +123,7 @@ def _post(url: str, headers: dict[str, str], body: dict) -> tuple[int, str]:
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"content-type": "application/json", **headers})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
-            return r.status, ""
+            return r.status, r.read().decode(errors="replace")[:20000]
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode(errors="replace")[:300]
     except urllib.error.URLError as e:
@@ -137,6 +140,19 @@ def tiny_call(provider: str, model: str, env: dict[str, str]) -> tuple[bool, str
         code, err = _post("https://api.openai.com/v1/responses",
                           {"authorization": f"Bearer {env.get('OPENAI_API_KEY', '')}"},
                           {"model": model, "input": "hi", "max_output_tokens": 16})
+    elif provider == "openrouter":
+        code, err = _post("https://openrouter.ai/api/v1/chat/completions",
+                          {"authorization": f"Bearer {env.get('OPENROUTER_API_KEY', '')}"},
+                          {"model": model, "max_tokens": 16, "messages": [{"role": "user", "content": "hi"}]})
+        if code == 200:
+            # OpenRouter can answer 200 with an error object (e.g. an upstream failure).
+            try:
+                body = json.loads(err)
+            except ValueError:
+                return False, f"unreadable reply: {err[:200]}"
+            if body.get("error"):
+                return False, json.dumps(body["error"])[:300]
+            return bool(body.get("choices")), "" if body.get("choices") else "reply has no choices"
     else:
         return False, f"no preflight for provider {provider}"
     return code == 200, err
@@ -149,6 +165,33 @@ def preflight_models(tiers: list[dict], env: dict[str, str], call: Callable = ti
         if not ok:
             errors.append(f"{t['provider']}/{t['modelId']}: {err or 'failed'}")
     return errors
+
+
+def openrouter_credit(env: dict[str, str]) -> tuple[float | None, str]:
+    """Remaining OpenRouter credit in USD (purchased minus used), or None and the reason."""
+    req = urllib.request.Request("https://openrouter.ai/api/v1/credits",
+                                 headers={"authorization": f"Bearer {env.get('OPENROUTER_API_KEY', '')}"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read())["data"]
+        return float(data["total_credits"]) - float(data["total_usage"]), ""
+    except urllib.error.HTTPError as e:
+        return None, f"HTTP {e.code}: {e.read().decode(errors='replace')[:200]}"
+    except (urllib.error.URLError, ValueError, KeyError, TypeError) as e:
+        return None, f"unreadable reply: {e}"
+
+
+def check_credit(tiers: list[dict], env: dict[str, str], batch_usd: float,
+                 credit: Callable = openrouter_credit) -> list[str]:
+    """Errors when an OpenRouter pool cannot pay for this batch; empty otherwise."""
+    if not any(t["provider"] == "openrouter" for t in tiers):
+        return []
+    left, why = credit(env)
+    if left is None:
+        return [f"credit: cannot read the OpenRouter balance ({why})"]
+    if left < max(batch_usd, 0.01):
+        return [f"credit: OpenRouter balance ${left:.2f} is below this batch's projected ${batch_usd:.2f}"]
+    return []
 
 
 def load_dotenv(path: Path) -> dict[str, str]:
@@ -177,8 +220,10 @@ def main() -> int:
         errors += check_heldout_guard(REPO)
     n = len(read_tasks(a.tasks)) * a.attempts
     smoke = json.loads((REPO / "config/smoke_costs.json").read_text()) if (REPO / "config/smoke_costs.json").is_file() else {}
+    batch_usd = 0.0
     try:
         spent, projected, ok = project_spend([(a.config, n)], REPO / "runs", smoke)
+        batch_usd = projected - spent
         print(f"budget: spent ${spent:.2f}, projected after {n} trial(s) of {a.config} ${projected:.2f}")
         if not ok:
             errors.append(f"budget: projected ${projected:.2f} exceeds the cap")
@@ -187,6 +232,7 @@ def main() -> int:
     env_file = {**load_dotenv(REPO / ".env"), **{k: v for k, v in os.environ.items() if k.endswith("_API_KEY")}}
     if not a.dry_run:
         errors += [f"preflight: {e}" for e in preflight_models(load_pool()["tiers"], env_file)]
+        errors += check_credit(load_pool()["tiers"], env_file, batch_usd)
 
     argv, env = build_harbor_cmd(a.config, a.tasks, a.attempts, a.label, concurrency=a.concurrency, dataset=a.dataset, extra_ak=a.ak)
     print("env:", " ".join(f"{k}={v}" for k, v in env.items() if k != "PYTHONPATH"))

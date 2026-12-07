@@ -7,7 +7,8 @@
 #   - one workspace at /work, which Pi may change (default: a new empty folder);
 #   - one output folder at /out for Pi's sessions and the plugin's traces
 #     (default: experiments/container/<UTC time>/);
-#   - ANTHROPIC_API_KEY and OPENAI_API_KEY, read from .env without printing them;
+#   - OPENROUTER_API_KEY (and ANTHROPIC_API_KEY / OPENAI_API_KEY if present), read from .env
+#     without printing them;
 #   - any ROUTER_MODE, ROUTER_ENGINE, ROUTER_CHILD or ROUTER_RUN_META set in your shell.
 # It never sees the repository root, .env itself, your home folder or DAYTONA_API_KEY.
 #
@@ -15,7 +16,7 @@
 #   scripts/pi-container.sh                         # interactive Pi in an empty workspace
 #   scripts/pi-container.sh -- -p "Say hi"          # one prompt, then exit
 #   ROUTER_MODE=auto scripts/pi-container.sh --work ~/scratch/repo -- \
-#       --provider anthropic --model claude-sonnet-5-5
+#       --provider openrouter --model anthropic/claude-sonnet-5.5
 # Needs plugin/node_modules (run `npm ci` in plugin/ once). CONTAINER_ENGINE=docker uses Docker.
 set -euo pipefail
 
@@ -62,10 +63,10 @@ if ! "$engine" image inspect "$image" >/dev/null 2>&1; then
   "$engine" build -t "$image" -f "$repo/container/Containerfile" "$repo/container"
 fi
 
-# The two provider keys, rewritten from `KEY = "value"` to the KEY=value form --env-file reads.
+# The provider keys, rewritten from `KEY = "value"` to the KEY=value form --env-file reads.
 # The output goes straight to the container engine through a pipe and is never shown.
 provider_keys() {
-  sed -nE "s/^[[:space:]]*(export[[:space:]]+)?(ANTHROPIC_API_KEY|OPENAI_API_KEY)[[:space:]]*=[[:space:]]*[\"']?([^\"']*)[\"']?[[:space:]]*\$/\2=\3/p" \
+  sed -nE "s/^[[:space:]]*(export[[:space:]]+)?(OPENROUTER_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY)[[:space:]]*=[[:space:]]*[\"']?([^\"']*)[\"']?[[:space:]]*\$/\2=\3/p" \
     "$repo/.env"
 }
 

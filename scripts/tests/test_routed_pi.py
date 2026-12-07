@@ -73,6 +73,23 @@ def test_exec_env_merges_router_vars_and_both_keys_only_for_pi_run(agent):
     assert json.loads(run_env["ROUTER_RUN_META"])["taskId"] == "fabfuel__circuitbreaker-67"
 
 
+def test_exec_env_passes_openrouter_key_and_never_daytona(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROUTER_MODE", "off")
+    for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    monkeypatch.setenv("DAYTONA_API_KEY", "dtn-test")
+    logs = tmp_path / "job" / "t__X" / "agent"
+    logs.mkdir(parents=True)
+    agent = RoutedPi(logs_dir=logs, model_name="openrouter/anthropic/claude-sonnet-5.5", version="1.8.0")
+    assert agent._parse_model_name("openrouter/anthropic/claude-sonnet-5.5") == ("openrouter", "anthropic/claude-sonnet-5.5")
+    env = FakeEnv()
+    asyncio.run(agent.exec_as_agent(env, "x | pi --print --mode json"))
+    run_env = env.calls[0]["env"]
+    assert run_env["OPENROUTER_API_KEY"] == "sk-or-test"
+    assert "DAYTONA_API_KEY" not in run_env and "ANTHROPIC_API_KEY" not in run_env
+
+
 def test_stage_upload_has_plugin_policy_config_and_no_node_modules(tmp_path):
     d = stage_upload(tmp_path / "s")
     assert (d / "plugin/src/index.ts").is_file()

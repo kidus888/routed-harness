@@ -1,0 +1,32 @@
+{
+  "modelMix": [
+    {
+      "model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "calls": 16,
+      "usd": null
+    }
+  ],
+  "tokens": {
+    "input": 20558,
+    "cacheRead": 78144,
+    "cacheWrite": 0,
+    "output": 3092
+  },
+  "usd": {
+    "cachedInput": 0,
+    "uncachedInput": 0,
+    "cacheWrite": 0,
+    "output": 0,
+    "total": 0
+  },
+  "unpricedCalls": 16,
+  "cacheHitRate": 0.7917164799092217,
+  "pinnedModel": "openrouter/anthropic/claude-sonnet-5.5",
+  "pinnedEstimateUsd": 0.06260860000000001,
+  "pinnedEstimateLabel": "ESTIMATE: the same calls replayed on openrouter/anthropic/claude-sonnet-5.5 with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns",
+  "calls": 16,
+  "decisions": 0,
+  "switches": 0,
+  "decideMsTotal": 0,
+  "subtasks": 0
+}

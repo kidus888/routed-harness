@@ -1,0 +1,10 @@
+Updated 1 path from e74fd1e
+ImportError while loading conftest '/testbed/tests/conftest.py'.
+tests/conftest.py:7: in <module>
+    from circuitbreaker import CircuitBreakerMonitor
+E     File "/testbed/circuitbreaker.py", line 14
+E       _name_counter = 0
+E   IndentationError: unexpected indent
+Updated 1 path from e74fd1e
+SWE-rebench results:
+FAILED

@@ -1,0 +1,9 @@
+Routing receipt
+  Calls: 16   decisions: 0   switches: 0   sub-tasks: 0
+  Model mix:
+    openrouter/nvidia/nemotron-3.5-lightning:free   16 calls  n/a
+  Cost: $0.0000  (cached input $0.0000, uncached input $0.0000, cache writes $0.0000, output $0.0000)
+  Cache hit rate: 79.2%  (cache-read tokens / all prompt tokens)
+  Pinned to openrouter/anthropic/claude-sonnet-5.5: $0.0626  [ESTIMATE: the same calls replayed on openrouter/anthropic/claude-sonnet-5.5 with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns]
+  Time spent deciding: 0.00 s
+  WARNING: 16 call(s) on models with no price; cost above excludes them.

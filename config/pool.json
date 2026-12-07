@@ -1,8 +1,8 @@
 {
-  "_status": "DRAFT 2026-12-07: chosen for wiring and tests only. Confirm after Task 1 Step 4/5 smoke costs (blocked: no API credit on either account).",
+  "_status": "DRAFT 2026-12-07: chosen for wiring and tests only. Both tiers are reached through OpenRouter (one key, OPENROUTER_API_KEY; Pi provider 'openrouter'). Confirm after Task 1 Step 4/5 smoke costs (blocked until the OpenRouter account has credit).",
   "tiers": [
-    { "name": "small", "provider": "openai", "modelId": "gpt-6-luna", "defaultEffort": "medium", "contextWindow": 272000 },
-    { "name": "large", "provider": "anthropic", "modelId": "claude-sonnet-5-5", "defaultEffort": "medium", "contextWindow": 1000000 }
+    { "name": "small", "provider": "openrouter", "modelId": "openai/gpt-6-luna", "defaultEffort": "medium", "contextWindow": 272000 },
+    { "name": "large", "provider": "openrouter", "modelId": "anthropic/claude-sonnet-5.5", "defaultEffort": "medium", "contextWindow": 1000000 }
   ],
   "pinned": "large"
 }

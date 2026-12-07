@@ -6,7 +6,9 @@ in ROUTER_MODE, ROUTER_ENGINE and the -m model:
     A / B   ROUTER_MODE=off   -m <pinned model>     plugin loaded, records usage and the receipt
     D / E   ROUTER_MODE=auto  -m <A's model>        plugin selects routed/auto at session start
 
-Use: harbor run -a harbor_ext.routed_pi:RoutedPi -m anthropic/<model> --ak version=1.8.0 ...
+Use: harbor run -a harbor_ext.routed_pi:RoutedPi -m openrouter/anthropic/claude-sonnet-5.5 --ak version=1.8.0 ...
+(Leave OPENROUTER_BASE_URL unset: with a base URL Harbor's adapter switches Pi to a generic
+"harbor-endpoint" provider, which loses Pi's OpenRouter catalog, prices and cache handling.)
 
 What it adds to Harbor's Pi adapter (harbor 0.28.0, harbor/agents/installed/pi.py):
   * configure(): uploads plugin/, policy/, config/ (and experiments/midrun/ if present) to
@@ -15,9 +17,11 @@ What it adds to Harbor's Pi adapter (harbor 0.28.0, harbor/agents/installed/pi.p
     cache refreshes do not distort cost).
   * build_cli_flags(): adds --extension <plugin>, plus any ROUTER_EXTRA_EXTENSIONS (probe only).
   * exec_as_agent(): for the Pi run command only, adds ROUTER_* settings, the trace directory
-    inside the agent logs, the run metadata, and both providers' API keys. Pi.run() passes only the
-    key of the -m model's provider (pi.py: env = dict(access.env)); routing needs both. Keys come
-    from the host environment (Harbor loads --env-file into it) and never enter the job config.
+    inside the agent logs, the run metadata, and the pool providers' API keys (KEY_NAMES; with the
+    OpenRouter pool that is OPENROUTER_API_KEY alone). Pi.run() passes only the key of the -m model's
+    provider (pi.py: env = dict(access.env)); a pool across direct providers needs all of them. Keys
+    come from the host environment (Harbor loads --env-file into it) and never enter the job config.
+    DAYTONA_API_KEY is never passed.
 """
 from __future__ import annotations
 
@@ -34,7 +38,7 @@ from harbor.environments.base import BaseEnvironment
 REPO = Path(__file__).resolve().parent.parent
 REMOTE_ROOT = PurePosixPath("/installed-agent/routed-harness")
 REMOTE_PLUGIN_ENTRY = REMOTE_ROOT / "plugin/src/index.ts"
-KEY_NAMES = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY")
+KEY_NAMES = ("OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY")
 PASSTHROUGH = ("ROUTER_MODE", "ROUTER_ENGINE", "ROUTER_CONFIG", "ROUTER_ATTEMPT")
 PI_SETTINGS = '{"cacheWarming": "off"}'
 

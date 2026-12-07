@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from scripts.analysis.budget import project_spend
-from scripts.run_config import REPO, build_harbor_cmd, check_heldout_guard, preflight_models
+import scripts.run_config as run_config
+from scripts.run_config import REPO, build_harbor_cmd, check_credit, check_heldout_guard, preflight_models, tiny_call
 
 
 @pytest.fixture
@@ -42,6 +43,37 @@ def test_preflight_refuses_when_a_pool_model_fails():
     fake = lambda p, m, env: (p == "openai", "credit balance is too low")
     errs = preflight_models(tiers, {}, call=fake)
     assert errs == ["anthropic/m2: credit balance is too low"]
+
+
+def test_cmd_A_passes_openrouter_model_whole(tasks):
+    # -m openrouter/anthropic/claude-sonnet-5.5: Harbor splits off the provider and keeps the rest.
+    argv, _ = build_harbor_cmd("A", tasks, 1, "t1")
+    model = argv[argv.index("-m") + 1]
+    provider, _, model_id = model.partition("/")
+    pool = json.loads((REPO / "config/pool.json").read_text())
+    pinned = next(t for t in pool["tiers"] if t["name"] == pool["pinned"])
+    assert (provider, model_id) == (pinned["provider"], pinned["modelId"])
+
+
+@pytest.mark.parametrize("code,body,ok,why", [
+    (402, '{"error":{"code":402,"message":"Insufficient credits"}}', False, "Insufficient credits"),
+    (200, '{"error":{"code":502,"message":"upstream error"}}', False, "upstream error"),
+    (200, '{"id":"x","choices":[]}', False, "no choices"),
+    (200, '{"id":"x","choices":[{"message":{"content":"hi"}}]}', True, ""),
+])
+def test_preflight_openrouter_checks_status_and_body(monkeypatch, code, body, ok, why):
+    sent = {}
+
+    def fake_post(url, headers, payload):
+        sent.update(url=url, headers=headers, payload=payload)
+        return code, body
+
+    monkeypatch.setattr(run_config, "_post", fake_post)
+    got_ok, err = tiny_call("openrouter", "anthropic/claude-sonnet-5.5", {"OPENROUTER_API_KEY": "sk-or-test"})
+    assert got_ok is ok and why in err
+    assert sent["url"] == "https://openrouter.ai/api/v1/chat/completions"
+    assert sent["headers"]["authorization"] == "Bearer sk-or-test"
+    assert sent["payload"]["model"] == "anthropic/claude-sonnet-5.5"
 
 
 # ---------- held-out guard, on a temporary git repo ----------
@@ -119,3 +151,24 @@ def test_budget_uses_measured_cost_per_task_when_runs_exist(tmp_path):
 def test_budget_routed_without_data_is_mean_of_A_and_B(tmp_path):
     _, projected, _ = project_spend([("D", 10)], tmp_path / "none", {"A": 0.4, "B": 0.1})
     assert projected == pytest.approx(10 * 0.25 * 1.3)
+
+
+OR_TIERS = [{"provider": "openrouter", "modelId": "openai/gpt-6-luna"}, {"provider": "openrouter", "modelId": "anthropic/claude-sonnet-5.5"}]
+
+
+@pytest.mark.parametrize("left,why,batch,refused", [
+    (0.0, "", 3.0, "balance $0.00 is below"),          # empty account: refused even though test calls passed
+    (2.0, "", 3.0, "balance $2.00 is below"),
+    (10.0, "", 3.0, None),
+    (None, "HTTP 401: no key", 3.0, "cannot read the OpenRouter balance"),
+    (0.0, "", 0.0, "below"),                           # unknown batch cost still needs some credit
+])
+def test_credit_check_for_openrouter_pool(left, why, batch, refused):
+    errs = check_credit(OR_TIERS, {}, batch, credit=lambda env: (left, why))
+    assert (errs == []) if refused is None else (len(errs) == 1 and refused in errs[0])
+
+
+def test_credit_check_skipped_without_openrouter():
+    def boom(env):
+        raise AssertionError("must not query OpenRouter")
+    assert check_credit([{"provider": "anthropic", "modelId": "m"}], {}, 5.0, credit=boom) == []

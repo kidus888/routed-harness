@@ -9,6 +9,7 @@ Pinned platform: Pi `@earendil-works/pi-coding-agent@1.8.0`, Harbor `0.28.0`.
 ## Platform notes (checked 2026-12-07)
 
 - **Pi 1.8.0** is the `latest` tag on npm. It has `pi.registerVirtualModel`, whose `route(request, ctx)` "runs before every request made with the virtual model" (`docs/virtual-models.md` in the package). Route reasons are `"user" | "continuation" | "retry" | "direct"`.
+- **Models come through OpenRouter** (one key, `OPENROUTER_API_KEY`; Pi provider `openrouter`). Harbor's `-m openrouter/anthropic/claude-sonnet-5.5` becomes `pi --provider openrouter --model anthropic/claude-sonnet-5.5` (checked with Harbor's resolver on 2026-12-07). Leave `OPENROUTER_BASE_URL` unset: with a base URL, Harbor's adapter swaps in a generic `harbor-endpoint` provider and Pi loses its OpenRouter catalog, prices and cache handling. OpenRouter's published prices for the pool models equal the direct providers' prices (`config/prices.json`).
 - **Harbor 0.28.0** runs Pi through the adapter `harbor/agents/installed/pi.py` (class `Pi`). A custom agent is passed as `-a module.path:ClassName`; `-k` is samples per task; `--ak max_turns=N` caps Pi's turns.
 - **SWE-rebench in Harbor:**
   - `swe-rebench/swe-rebench-leaderboard@latest`: 860 Python tasks, created 2025-01-03 to 2026-05-12.
@@ -17,13 +18,13 @@ Pinned platform: Pi `@earendil-works/pi-coding-agent@1.8.0`, Harbor `0.28.0`.
 
 ## Running Pi by hand (in a container)
 
-Pi has no permission prompts and plugins run with full access, so Pi never runs on the host (brief, "Run Pi in a container"). Graded runs need nothing extra: Harbor installs Pi inside each Daytona sandbox. For hands-on work (the TUI, `/route`, the mid-run probes), use `scripts/pi-container.sh`. It builds `container/Containerfile` (Pi 1.8.0, installed the way Harbor's adapter installs it) and runs it under rootless Podman. The container gets read-only `plugin/`, `policy/` and `config/`, one workspace, one output folder (`experiments/container/<time>/`) and the two provider keys. It never gets the repository root, `.env`, your home folder or the Daytona key.
+Pi has no permission prompts and plugins run with full access, so Pi never runs on the host (brief, "Run Pi in a container"). Graded runs need nothing extra: Harbor installs Pi inside each Daytona sandbox. For hands-on work (the TUI, `/route`, the mid-run probes), use `scripts/pi-container.sh`. It builds `container/Containerfile` (Pi 1.8.0, installed the way Harbor's adapter installs it) and runs it under rootless Podman. The container gets read-only `plugin/`, `policy/` and `config/`, one workspace, one output folder (`experiments/container/<time>/`) and the provider key (`OPENROUTER_API_KEY`). It never gets the repository root, `.env`, your home folder or the Daytona key.
 
 ```sh
 sudo apt install -y podman                         # once
 (cd plugin && npm ci)                              # once
 scripts/pi-container.sh                            # interactive, empty workspace
-ROUTER_MODE=auto scripts/pi-container.sh -- -p "Say hi" --provider anthropic --model claude-sonnet-5-5
+ROUTER_MODE=auto scripts/pi-container.sh -- -p "Say hi" --provider openrouter --model anthropic/claude-sonnet-5.5
 ```
 
 ## Install and run
