@@ -15,6 +15,7 @@ export interface Policy {
   tiers: string[];
   defaultTier: string;
   pinnedTier: string;
+  maxEffort: Effort;
   costCeilingUsdPerTask: number;
   latencyTargetMsPerCall: number;
   floors: Floor[];
@@ -46,7 +47,7 @@ export interface PriceTable {
   byAlias: Map<string, string>;
 }
 
-const EFFORTS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
+export const EFFORTS: readonly Effort[] = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
 
 function fail(file: string, field: string, problem: string): never {
   throw new Error(`${file}: ${field}: ${problem}`);
@@ -97,6 +98,7 @@ export function loadPolicy(path: string): Policy {
     tiers,
     defaultTier: tier("default_tier", str(y, "default_tier", f)),
     pinnedTier: tier("pinned_tier", str(y, "pinned_tier", f)),
+    maxEffort: effort("max_effort", y.max_effort ?? fail(f, "max_effort", "missing"))!,
     costCeilingUsdPerTask: num(y, "cost_ceiling_usd_per_task", f),
     latencyTargetMsPerCall: num(y, "latency_target_ms_per_call", f),
     floors,

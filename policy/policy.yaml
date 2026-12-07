@@ -5,7 +5,7 @@
 # below them. Which real model each tier means is in config/pool.json.
 
 # Change this number whenever any rule changes.
-version: 1.0.0
+version: 1.1.0
 
 # The model tiers that may be used, cheapest first.
 tiers: [small, large]
@@ -15,6 +15,9 @@ default_tier: small
 
 # The single model Pi returns to when an engineer types "/route off".
 pinned_tier: large
+
+# Never use more reasoning effort than this, even when stepping up.
+max_effort: high
 
 # Stop spending on expensive models once a task has cost this much (US dollars).
 # After that, the cheapest tier is used unless a floor says otherwise.
@@ -36,6 +39,10 @@ floors:
     text_patterns: ["auth/", "security/"]
     min_tier: large
     min_effort: medium
+
+# The engine's advice can raise the tier in the middle of a task only when the
+# advice itself goes up (for example the advisor now rates the task harder).
+# Advice that stays the same does not undo a step down.
 
 # Step up one tier (and one effort level) when the agent is struggling:
 step_up:
