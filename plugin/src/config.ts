@@ -79,7 +79,7 @@ export function loadPolicy(path: string): Policy {
   };
   const effort = (field: string, v: unknown): Effort | undefined => {
     if (v === undefined) return undefined;
-    if (typeof v !== "string" || !EFFORTS.includes(v)) fail(f, field, `unknown effort "${v}"`);
+    if (typeof v !== "string" || !EFFORTS.includes(v as Effort)) fail(f, field, `unknown effort "${v}"`);
     return v as Effort;
   };
   const floors: Floor[] = (y.floors ?? []).map((fl: any, i: number) => {
