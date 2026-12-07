@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "72b9f323-64b4-417b-8bd7-1a0460a76fad",
+    "started_at": "2026-12-07T13:34:52.474594",
+    "updated_at": "2026-12-07T13:38:37.959529",
+    "finished_at": "2026-12-07T13:38:37.959529",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "pi__claude-sonnet-5-5__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "fabfuel__circuitbreaker-67__qoJiv3x"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 0,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 0,
+        "cost_usd": null
+    }
+}
