@@ -1,0 +1,32 @@
+{
+  "modelMix": [
+    {
+      "model": "openai/gpt-6-luna",
+      "calls": 1,
+      "usd": 0
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0,
+    "output": 0
+  },
+  "usd": {
+    "cachedInput": 0,
+    "uncachedInput": 0,
+    "cacheWrite": 0,
+    "output": 0,
+    "total": 0
+  },
+  "unpricedCalls": 0,
+  "cacheHitRate": null,
+  "pinnedModel": "anthropic/claude-sonnet-5-5",
+  "pinnedEstimateUsd": 0,
+  "pinnedEstimateLabel": "ESTIMATE: the same tokens repriced at anthropic/claude-sonnet-5-5; ignores that a pinned run would behave differently (other turns, other cache hits)",
+  "calls": 1,
+  "decisions": 1,
+  "switches": 0,
+  "decideMsTotal": 3,
+  "subtasks": 0
+}

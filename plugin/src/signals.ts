@@ -125,3 +125,13 @@ export function extractFeatures(messages: readonly Message[], opts: { lastUsage?
     thinkingBlocksFromOtherModels: thinkingOther,
   };
 }
+
+/** Thinking blocks in the conversation written by a model other than `modelKey` (provider/model). */
+export function thinkingBlocksNotFrom(messages: readonly Message[], modelKey: string): number {
+  let n = 0;
+  for (const m of messages as any[]) {
+    if (m.role !== "assistant" || `${m.provider}/${m.model}` === modelKey) continue;
+    for (const b of m.content ?? []) if (b.type === "thinking") n++;
+  }
+  return n;
+}

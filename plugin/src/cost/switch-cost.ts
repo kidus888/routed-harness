@@ -60,3 +60,30 @@ export function estimateStayVsSwitch(a: {
   out.paybackCalls = sw <= stay ? 0 : saving > 0 ? (sw - stay) / saving : null;
   return out;
 }
+
+export interface PricedUsage {
+  cachedInput: number;
+  uncachedInput: number;
+  cacheWrite: number;
+  output: number;
+  total: number;
+}
+
+/**
+ * Price the usage a provider reported. Pi normalises usage so that `input`
+ * excludes cached and cache-write tokens for every provider (for OpenAI it
+ * subtracts them: pi-ai dist/api/openai-responses-shared.js), so the four
+ * buckets never overlap.
+ */
+export function priceUsage(p: ModelPrice, u: { input: number; output: number; cacheRead: number; cacheWrite: number }): PricedUsage {
+  const r = ratesFor(p, u.input + u.cacheRead + u.cacheWrite);
+  const out = {
+    cachedInput: u.cacheRead * r.cacheRead * PER_M,
+    uncachedInput: u.input * r.input * PER_M,
+    cacheWrite: u.cacheWrite * r.cacheWrite * PER_M,
+    output: u.output * r.output * PER_M,
+    total: 0,
+  };
+  out.total = out.cachedInput + out.uncachedInput + out.cacheWrite + out.output;
+  return out;
+}

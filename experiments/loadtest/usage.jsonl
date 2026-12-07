@@ -1,0 +1,1 @@
+{"schema":"route-usage/1","ts":"2026-12-07T12:32:05.561Z","decisionId":"loadtest#1#1","kind":"call","provider":"openai","model":"gpt-6-luna","thinkingLevel":"medium","stopReason":"error","usage":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"totalTokens":0,"cost":{"input":0,"output":0,"cacheRead":0,"cacheWrite":0,"total":0}},"pricedUsd":0,"latencyMs":887}

@@ -1,0 +1,2 @@
+Last 1 of 1 decisions (0 switches so far, policy v1.1.0):
+Call 1 [user]: Started on openai/gpt-6-luna (medium) because the engine's advice at the start of the request. First call of the task: no cache yet. Switching cost no more than staying. Engine rules advised small/medium (confidence 0.6).
