@@ -1,0 +1,10 @@
+zarr-developers__zarr-python-3015
+pydata__sparse-870
+google__flax-5171
+openatx__adbutils-188
+omni-us__jsonargparse-667
+ej2__python-quickbooks-381
+stanfordnlp__dspy-9478_interface
+astropy__astropy-19438
+microsoft__fabric-cicd-465
+hdmf-dev__hdmf-1374
