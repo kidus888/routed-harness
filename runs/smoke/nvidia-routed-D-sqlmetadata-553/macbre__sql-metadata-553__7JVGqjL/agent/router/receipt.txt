@@ -1,0 +1,9 @@
+Routing receipt
+  Calls: 34   decisions: 34   switches: 1   sub-tasks: 0
+  Model mix:
+    nvidia/nvidia/nemotron-3.5-lightning-30b-a3b    6 calls  $0.0004
+    nvidia/moonshotai/kimi-k3.1-pro        28 calls  $0.0159
+  Cost: $0.0163  (cached input $0.0000, uncached input $0.0119, cache writes $0.0000, output $0.0044)
+  Cache hit rate: 9.6%  (cache-read tokens / all prompt tokens)
+  Pinned to nvidia/moonshotai/kimi-k3.1-pro: $0.0205  [ESTIMATE: the same calls replayed on nvidia/moonshotai/kimi-k3.1-pro with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns]
+  Time spent deciding: 0.04 s

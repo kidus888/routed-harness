@@ -1,0 +1,284 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a260c3-18eb-7558-a58d-d65394208da8",
+  "agent": {
+    "name": "routed-pi",
+    "version": "1.8.0",
+    "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-10T16:22:09.138Z",
+      "source": "user",
+      "message": "Priority argument should work as a flag in addition to a custom integer\nThis would allow easy priority setting in most cases with two basic priority classes: normal and high. Using the flag would set priority to 1.\n\nUsage example:\n```\n% vh exec run urgent-job --priority\n```",
+      "extra": {
+        "pi_event_id": "c96e970f",
+        "pi_parent_id": "fc8c8f4d"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-10T16:22:09.253Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "aecb8f24",
+        "pi_parent_id": "c96e970f",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-10T16:22:11.265Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "71cbd797",
+        "pi_parent_id": "ff10e337",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-10T16:22:15.272Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "48c30a5f",
+        "pi_parent_id": "b1fa33b3",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-10T16:22:23.284Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "f7defd93",
+        "pi_parent_id": "d3680aca",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-10T16:22:39.291Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "f283eee3",
+        "pi_parent_id": "bde54685",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-10T16:23:11.328Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "9d575d98",
+        "pi_parent_id": "7a36f68a",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-10T16:24:11.391Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "6dd98023",
+        "pi_parent_id": "f158f195",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-10T16:25:11.457Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "3e57e12b",
+        "pi_parent_id": "413f0883",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-10T16:26:11.524Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "72e0d944",
+        "pi_parent_id": "b982241d",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_cached_tokens": 0,
+    "total_steps": 10,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "pi_total_tokens": 0
+    }
+  }
+}

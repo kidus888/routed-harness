@@ -1,0 +1,284 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a260bc-be3a-74b4-af23-1006b9476d13",
+  "agent": {
+    "name": "routed-pi",
+    "version": "1.8.0",
+    "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-10T16:15:12.692Z",
+      "source": "user",
+      "message": "[Bug]: Infinite recursion when registering/resolving data types that depend on each other\n### What happened?\n\nIn https://github.com/hdmf-dev/hdmf-common-schema/pull/91:\nthe DynamicTable data type contains a collection of MeaningsTable objects.\nMeaningsTable is a subtype of a DynamicTable.\n\nWhen loading the namespace, we get a recursion error below. This is not an issue if the collection of MeaningsTable objects is added to a child type of DynamicTable, e.g., a new type DynamicTableWithMeanings, but this is not ideal.\n\nI think this schema, where A contains B and B is a subtype of A (B includes A), should be allowed, though it may be tricky to implement. I think we should also allow the simpler case where A contains A (https://github.com/hdmf-dev/hdmf/issues/794). I think both HDMF and MatNWB will need to be updated to handle these use cases. @oruebel @bendichter @ehennestad thoughts?\n\nThe refactor of spec resolution in https://github.com/hdmf-dev/hdmf/pull/1326/changes in src/hdmf/spec/namespace.py lines 445-449 will also need to handle this.\n\n### Steps to Reproduce\n\n```python\nUse that branch of hdmf-common and run tests\n```\n\n### Traceback\n\n```pytb\ntests/unit/spec_tests/test_spec_catalog.py:4: in <module>\n    from hdmf.testing import TestCase\nsrc/hdmf/testing/__init__.py:1: in <module>\n    from .testcase import TestCase, H5RoundTripMixin\nsrc/hdmf/testing/testcase.py:10: in <module>\n    from ..common import validate as common_validate, get_manager\nsrc/hdmf/common/__init__.py:268: in <module>\n    load_namespaces(__resources['namespace_path'])\nsrc/hdmf/utils.py:596: in func_call\n    return func(**pargs)\n           ^^^^^^^^^^^^^\nsrc/hdmf/common/__init__.py:136: in load_namespaces\n    return __TYPE_MAP.load_namespaces(namespace_path)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/hdmf/utils.py:592: in func_call\n    return func(args[0], **pargs)\n           ^^^^^^^^^^^^^^^^^^^^^^\nsrc/hdmf/build/manager.py:491: in load_namespaces\n    deps = self.__ns_catalog.load_namespaces(**kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/hdmf/utils.py:592: in func_call\n    return func(args[0], **pargs)\n           ^^^^^^^^^^^^^^^^^^^^^^\nsrc/hdmf/spec/namespace.py:585: in load_namespaces\n    ret[ns['name']] = self.__load_namespace(ns, r, resolve=resolve)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/hdmf/spec/namespace.py:473: in __load_namespace\n    self.__register_type(ndt, inc_ns, catalog, registered_types)\nsrc/hdmf/spec/namespace.py:496: in __register_type\n    self.__register_dependent_types(spec, inc_ns, catalog, registered_types)\nsrc/hdmf/spec/namespace.py:525: in __register_dependent_types\n    __register_dependent_types_helper(child_spec, inc_ns, catalog, registered_types)\nsrc/hdmf/spec/namespace.py:519: in __register_dependent_types_helper\n    __register_dependent_types_helper(child_spec, inc_ns, catalog, registered_types)\nsrc/hdmf/spec/namespace.py:512: in __register_dependent_types_helper\n    self.__register_type(spec.data_type_inc, inc_ns, catalog, registered_types)\nsrc/hdmf/spec/namespace.py:496: in __register_type\n    self.__register_dependent_types(spec, inc_ns, catalog, registered_types)\nsrc/hdmf/spec/namespace.py:522: in __register_dependent_types\n    self.__register_type(spec.data_type_inc, inc_ns, catalog, registered_types)\nsrc/hdmf/spec/namespace.py:496: in __register_type\n    self.__register_dependent_types(spec, inc_ns, catalog, registered_types)\nE   RecursionError: maximum recursion depth exceeded\n!!! Recursion detected (same locals & position)\n```\n\n### Operating System\n\nmacOS\n\n### Python Version\n\n3.13\n\n### Package Versions\n\n_No response_",
+      "extra": {
+        "pi_event_id": "44fe4310",
+        "pi_parent_id": "2b4d3df1"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-10T16:15:12.746Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "436569ec",
+        "pi_parent_id": "44fe4310",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-10T16:15:14.758Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "7218a9ab",
+        "pi_parent_id": "1ecf8859",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-10T16:15:18.771Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "07c8bcba",
+        "pi_parent_id": "404cba9b",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-10T16:15:26.787Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0278bff2",
+        "pi_parent_id": "54bbf547",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-10T16:15:42.806Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "cc8f449b",
+        "pi_parent_id": "5e063ea8",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-10T16:16:14.847Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "2cab50fd",
+        "pi_parent_id": "c8f52270",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-10T16:17:14.893Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "ae15c3d0",
+        "pi_parent_id": "de53b7b0",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-10T16:18:14.917Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "aaf6f9e3",
+        "pi_parent_id": "e38c2a6f",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-10T16:19:14.974Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "e944abbf",
+        "pi_parent_id": "08150624",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_cached_tokens": 0,
+    "total_steps": 10,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "pi_total_tokens": 0
+    }
+  }
+}

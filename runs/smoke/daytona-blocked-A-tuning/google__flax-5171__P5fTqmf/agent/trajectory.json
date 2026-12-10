@@ -1,0 +1,172 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a260ce-6704-71ac-b6ff-4c87a6959b8e",
+  "agent": {
+    "name": "routed-pi",
+    "version": "1.8.0",
+    "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-10T16:34:30.073Z",
+      "source": "user",
+      "message": "nnx.recursive_map fails when mutating Sequential nodes\nHere's the code:\n\n```python\nfrom flax import nnx\nimport jax\n\nrngs = nnx.Rngs(0)\nmodel = nnx.Sequential(nnx.Linear(2, 3, rngs=rngs), nnx.relu, nnx.Linear(3, 4, rngs=rngs))\n\ndef add_rank2_lora(_, node):\n  if isinstance(node, nnx.Linear):\n    return nnx.LoRA(node.in_features, 2, node.out_features, base_module=node, rngs=rngs)\n  return node\n\nnnx.recursive_map(add_rank2_lora, model)\n```\n\nWe get `raise KeyError(f'Invalid key: {key!r}')`, called from `node_impl.set_key(node, key, new_value)`.",
+      "extra": {
+        "pi_event_id": "c539b4c2",
+        "pi_parent_id": "6ef0d8dc"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-10T16:34:30.123Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0cc40964",
+        "pi_parent_id": "c539b4c2",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-10T16:34:32.144Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "bd39a910",
+        "pi_parent_id": "b66e83e4",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-10T16:34:36.159Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "b9d19e48",
+        "pi_parent_id": "87e96ff8",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-10T16:34:44.176Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "dd596108",
+        "pi_parent_id": "0994dd2f",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-10T16:35:00.199Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "b0dd8c5e",
+        "pi_parent_id": "f9447d14",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_cached_tokens": 0,
+    "total_steps": 6,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "pi_total_tokens": 0
+    }
+  }
+}

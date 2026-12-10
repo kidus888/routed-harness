@@ -1,0 +1,950 @@
+{
+    "schema_version": 3,
+    "created_at": "2026-12-10T16:14:07.647002Z",
+    "harbor": {
+        "version": "0.28.0",
+        "is_editable": false
+    },
+    "n_concurrent_trials": 4,
+    "retry": {
+        "max_retries": 0,
+        "exclude_exceptions": [
+            "APIResponseValidationError",
+            "AgentAuthenticationError",
+            "AgentSafetyRefusalError",
+            "AgentTimeoutError",
+            "AgentVersionTooOldError",
+            "ApiProviderResourceNotFoundError",
+            "AuthenticationError",
+            "BadRequestError",
+            "BudgetExceededError",
+            "CancelledError",
+            "ContentPolicyViolationError",
+            "ContextLengthExceededError",
+            "ContextWindowExceededError",
+            "DspyImportError",
+            "MissingExtraError",
+            "ModelNotFoundError",
+            "NonZeroAgentExitCodeError",
+            "NotFoundError",
+            "OutputLengthExceededError",
+            "OutputTokenExceededError",
+            "PermissionDeniedError",
+            "RegradeError",
+            "RewardFileEmptyError",
+            "RewardFileNotFoundError",
+            "ServiceOperationsUnsupportedError",
+            "UnprocessableEntityError",
+            "UnsupportedModelParametersError",
+            "UnsupportedParamsError",
+            "VercelScopeError",
+            "VerifierOutputParseError",
+            "VerifierTimeoutError"
+        ],
+        "wait_multiplier": 1.0,
+        "min_wait_sec": 1.0,
+        "max_wait_sec": 60.0
+    },
+    "trials": [
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/hdmf-dev__hdmf-1374",
+                "type": "package",
+                "digest": "sha256:290e29de86786b59aea14df44b1676e41f360c075eb5b6c0bf71a1c4832cb0d6",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/openatx__adbutils-188",
+                "type": "package",
+                "digest": "sha256:976f9929d9c57a370bd015d55685d0ee863deb3392fc013b1f11e800a248e0fe",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/pydata__sparse-870",
+                "type": "package",
+                "digest": "sha256:a27b9076b6dd0432ad66aee7ce554c53be0f92a17b2512bbe9b4515721413b2f",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/agronholm__anyio-1134",
+                "type": "package",
+                "digest": "sha256:c4c672b50b76447ef6af7edf1b9b007ba1f61ab055a19c991fa7d26caa7c772d",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/schemathesis__schemathesis-4087",
+                "type": "package",
+                "digest": "sha256:e042e24b96a620bb0ecc5b30326bf03c8b5c786605fe055f91e16dd2a21ddde6",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/valohai__valohai-cli-321",
+                "type": "package",
+                "digest": "sha256:94f1ba6f53b2904041afd1eb25d5130b2226246438eee21bed05fa9b9e4a8c09",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/zarr-developers__zarr-python-3015",
+                "type": "package",
+                "digest": "sha256:205c4391d3c1497eb284b4f7cc4d9c75a875ee6c5032a5a43c73b6a07c0184ef",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/sympy__sympy-28075",
+                "type": "package",
+                "digest": "sha256:7577b8bf3c81df3c090c471bc0763bfd652ad55ce7895f44e57ffa30d6d9756b",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/stanfordnlp__dspy-9478_interface",
+                "type": "package",
+                "digest": "sha256:38787efe8f3951b7a8764d08cdb12c0c2f3b1057152997d14687a35329945099",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/google__flax-5171",
+                "type": "package",
+                "digest": "sha256:d07b7d46aa0ff949195678605616ae6de37e9bd25834b8e8ab189f087212b7f7",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/microsoft__fabric-cicd-465",
+                "type": "package",
+                "digest": "sha256:ed19063842119fa52c44e1921791c6cc816371dac6e5819c4ab27a4672e49504",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/simonw__files-to-prompt-44",
+                "type": "package",
+                "digest": "sha256:5be6b73be2ce57af39df6511cd502d9488c2e99438f5d495c849d829143f35fc",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/astronomy-commons__lsdb-1349",
+                "type": "package",
+                "digest": "sha256:1701c23cbb60caff3aed9f1842e52bd9e6be5a02015ef2949acdb440bed4a034",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/omni-us__jsonargparse-667",
+                "type": "package",
+                "digest": "sha256:2b418a97f858e66a7fbb851ea124128987610af0f49e53d566cfdfc459d9ca5d",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/sympy__sympy-27904",
+                "type": "package",
+                "digest": "sha256:a1e666bc83fe7e7094cfb964ba4da3caaace2e3b93d4b193ec72ca5b662b486e",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/getmoto__moto-9440",
+                "type": "package",
+                "digest": "sha256:1569225707f2a7195308ec2f94f016d564aae1c7ded236c8b62e3668d36a0215",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/astropy__astropy-19438",
+                "type": "package",
+                "digest": "sha256:acde2d6c7709166da8a6f29aafc0f45ed27d14d733afd5bf12bcca7d7bc31007",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/keras-team__keras-22330",
+                "type": "package",
+                "digest": "sha256:4f11092b5af86117975669d6167b1aa4c3918314ad2c301a83866b81190a1955",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/ej2__python-quickbooks-381",
+                "type": "package",
+                "digest": "sha256:a51206522d85d4d0f7140d343027bc9d5c9722d569c8048f6e4d269bb5576199",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        },
+        {
+            "schema_version": 2,
+            "task": {
+                "name": "swe-rebench/psd-tools__psd-tools-593",
+                "type": "package",
+                "digest": "sha256:9f619ea810b7b3343b749cdec24d31f7f4b148668113737b19eec4574e30c14a",
+                "source": "swe-rebench/swe-rebench-leaderboard"
+            },
+            "install_only": false,
+            "timeout_multiplier": 1.0,
+            "agent": {
+                "name": "harbor_ext.routed_pi:RoutedPi",
+                "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+                "skip_model_parsing": false,
+                "skills": [],
+                "resume_trajectory": false,
+                "extra_allowed_hosts": [],
+                "kwargs": {
+                    "version": "1.8.0"
+                },
+                "mcp_servers": []
+            },
+            "bridge_inputs": {},
+            "skills": [],
+            "environment": {
+                "type": "daytona",
+                "force_build": false,
+                "delete": true,
+                "stream": false,
+                "record": false,
+                "cpu_enforcement_policy": "auto",
+                "memory_enforcement_policy": "auto",
+                "override_memory_mb": 4096,
+                "override_storage_mb": 10240,
+                "extra_docker_compose": [],
+                "kwargs": {},
+                "extra_allowed_hosts": []
+            },
+            "verifier": {
+                "disable": false,
+                "environment_mode": "shared"
+            },
+            "artifacts": [],
+            "override_error_policy": {}
+        }
+    ]
+}

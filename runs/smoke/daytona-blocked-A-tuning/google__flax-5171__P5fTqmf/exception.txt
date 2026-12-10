@@ -1,0 +1,100 @@
+Traceback (most recent call last):
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py", line 617, in run
+    await self._run()
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/single_step.py", line 41, in _run
+    await self._run_agent()
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/single_step.py", line 87, in _run_agent
+    await self._sync_agent_output(self.result)
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py", line 1204, in _sync_agent_output
+    await self._download_agent_logs()
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py", line 822, in _download_agent_logs
+    await self._download_role_logs(
+    ...<3 lines>...
+    )
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py", line 855, in _download_role_logs
+    await self.agent_environment.download_dir(
+    ...<2 lines>...
+    )
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/environments/daytona/environment.py", line 2356, in download_dir
+    return await self._strategy.download_dir(source_dir, target_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/environments/daytona/environment.py", line 427, in download_dir
+    await self._env._sdk_download_dir(source_dir, target_dir)
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/environments/daytona/environment.py", line 2287, in _sdk_download_dir
+    result = await self._sandbox_exec(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/environments/daytona/environment.py", line 2097, in _sandbox_exec
+    await self._create_process_session_with_retry(session_id)
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/tenacity/asyncio/__init__.py", line 232, in async_wrapped
+    return await copy(fn, *args, **kwargs)  # type: ignore[type-var]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/tenacity/asyncio/__init__.py", line 126, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/tenacity/asyncio/__init__.py", line 171, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/tenacity/_utils.py", line 130, in inner
+    return call(*args, **kwargs)
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/tenacity/__init__.py", line 462, in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/tenacity/asyncio/__init__.py", line 130, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/environments/daytona/environment.py", line 1951, in _create_process_session_with_retry
+    await self._sandbox.process.create_session(session_id)
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/daytona/_utils/errors.py", line 220, in async_wrapper
+    return await async_func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/daytona/_utils/otel_decorator.py", line 129, in async_wrapper
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/daytona/_utils/otel_decorator.py", line 257, in async_wrapper
+    result = await func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/daytona/_async/process.py", line 292, in create_session
+    await self._api_client.create_session(request=request, _request_timeout=http_timeout(request_timeout))
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/pydantic/_internal/_validate_call.py", line 35, in wrapper_function
+    return await wrapper(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/daytona_toolbox_api_client_async/api/process_api.py", line 942, in create_session
+    response_data = await self.api_client.call_api(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+    )
+    ^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/daytona/internal/toolbox_api_client_proxy.py", line 110, in tracked_call_api
+    return await original_call_api(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/daytona_toolbox_api_client_async/api_client.py", line 278, in call_api
+    response_data = await self.rest_client.request(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/daytona/internal/shared_session.py", line 174, in request_wrapper
+    result = await original_request(*args, **attempt_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/daytona_toolbox_api_client_async/rest.py", line 224, in request
+    r = await pool_manager.request(**args)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/aiohttp/client.py", line 878, in _connect_and_send_request
+    await resp.start(conn)
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/aiohttp/client_reqrep.py", line 745, in start
+    message, payload = await protocol.read()  # type: ignore[union-attr]
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/aiohttp/streams.py", line 716, in read
+    await self._waiter
+asyncio.exceptions.CancelledError

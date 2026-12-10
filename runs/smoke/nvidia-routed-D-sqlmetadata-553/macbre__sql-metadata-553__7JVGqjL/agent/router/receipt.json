@@ -1,0 +1,37 @@
+{
+  "modelMix": [
+    {
+      "model": "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b",
+      "calls": 6,
+      "usd": 0.000436505
+    },
+    {
+      "model": "nvidia/moonshotai/kimi-k3.1-pro",
+      "calls": 28,
+      "usd": 0.015861461
+    }
+  ],
+  "tokens": {
+    "input": 59790,
+    "cacheRead": 6336,
+    "cacheWrite": 0,
+    "output": 999
+  },
+  "usd": {
+    "cachedInput": 0.00003168,
+    "uncachedInput": 0.011854386,
+    "cacheWrite": 0,
+    "output": 0.0044119,
+    "total": 0.016297966
+  },
+  "unpricedCalls": 0,
+  "cacheHitRate": 0.09581707649033663,
+  "pinnedModel": "nvidia/moonshotai/kimi-k3.1-pro",
+  "pinnedEstimateUsd": 0.020541569,
+  "pinnedEstimateLabel": "ESTIMATE: the same calls replayed on nvidia/moonshotai/kimi-k3.1-pro with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns",
+  "calls": 34,
+  "decisions": 34,
+  "switches": 1,
+  "decideMsTotal": 35,
+  "subtasks": 0
+}

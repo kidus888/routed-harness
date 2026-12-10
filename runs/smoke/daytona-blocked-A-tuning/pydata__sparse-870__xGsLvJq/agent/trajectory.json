@@ -1,0 +1,284 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a260bd-53d2-77cc-bc71-37e4560c4005",
+  "agent": {
+    "name": "routed-pi",
+    "version": "1.8.0",
+    "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-10T16:15:51.013Z",
+      "source": "user",
+      "message": "Bug: Complex conjugate makes matrices incompatible\n### sparse version checks\n\n- [x] I checked that this issue has not been reported before [list of issues](https://github.com/pydata/sparse/issues).\n\n- [x] I have confirmed this bug exists on the latest version of sparse.\n\n- [x] I have confirmed this bug exists on the main branch of sparse.\n\n\n### Describe the bug\n\nWhen I take the conjugate transpose of a complex sparse matrix it becomes unusable because of the changed fill_value `0j -> -0j` (i.e. I cannot multiply other matrices with it)\n\n### Steps or code to reproduce the bug\n\nConsidering a minimal example with the Pauli-Y matrix and its conjugate:\n\n```python\nimport numpy as np\nimport sparse\n\nY = np.array([[0, -1j], [+1j, 0]])\nYsp = sparse.COO.from_numpy(Y)\nprint(Ysp.shape, Ysp.dtype, Ysp.fill_value)\n# ((2, 2), dtype('complex128'), np.complex128(0j))\nprint(Ysp @ Ysp) # works fine\nprint(Ysp.conj().T @ Y) # <---- this gives error\nprint(Ysp.conj().T @ Ysp) # <---- also error\nprint(Ysp.conj().T @ Ysp.conj().T) # <---- also error\n```\nOne can fix the error by manually overriding the `fill_value` property. But this seems like a hack.\n\n### Expected results\n\nYsp.conj().T @ Y  should give 2x2 identity with dtype=complex128\n\n### Actual results\n\nError message:\n\n> ---------------------------------------------------------------------------\n> ValueError                                Traceback (most recent call last)\n> Cell In[271], line 1\n> ----> 1 Ysp.conj().T @ Y\n>       2 Ysp.conj().T @ Ysp.conj().T\n>       3 # Ysp @ Ysp\n> \n> File [.../.venv/lib/python3.13/site-packages/sparse/numba_backend/_coo/core.py:962](.../.venv/lib/python3.13/site-packages/sparse/numba_backend/_coo/core.py:962), in COO.__matmul__(self, other)\n>     959 from .._common import matmul\n>     961 try:\n> --> 962     return matmul(self, other)\n>     963 except NotImplementedError:\n>     964     return NotImplemented\n> \n> File [.../.venv/lib/python3.13/site-packages/sparse/numba_backend/_common.py:241](.../.venv/lib/python3.13/site-packages/sparse/numba_backend/_common.py:241), in matmul(a, b)\n>     218 def matmul(a, b):\n>     219     \"\"\"Perform the equivalent of [`numpy.matmul`][] on two arrays.\n>     220 \n>     221     Parameters\n>    (...)    239     - `COO.__matmul__`: Equivalent function for COO objects.\n>     240     \"\"\"\n> --> 241     check_zero_fill_value(a, b)\n>     242     if not hasattr(a, \"ndim\") or not hasattr(b, \"ndim\"):\n>     243         raise TypeError(f\"Cannot perform dot product on types {type(a)}, {type(b)}\")\n> \n> File [.../.venv/lib/python3.13/site-packages/sparse/numba_backend/_utils.py:592](.../.venv/lib/python3.13/site-packages/sparse/numba_backend/_utils.py:592), in check_zero_fill_value(*args)\n>     590 for i, arg in enumerate(args):\n>     591     if hasattr(arg, \"fill_value\") and not equivalent(arg.fill_value, _zero_of_dtype(arg.dtype)):\n> --> 592         raise ValueError(\n>     593             f\"This operation requires zero fill values, but argument {i:d} had a fill value of {arg.fill_value!s}.\"\n>     594         )\n> \n> ValueError: This operation requires zero fill values, but argument 0 had a fill value of -0j.\n\n### Please describe your system.\n\n1. OS and version: Centos Rocky Linux 9.5 (Blue Onyx)\n2. sparse version `sparse.__version__ = 0.16.0`\n3. NumPy version `np.__version__  = 2.2.4`\n4. Numba version `numba.__version__ = 0.61.2`\n\n\n### Relevant log output\n\n```shell\n\n```",
+      "extra": {
+        "pi_event_id": "92e2d90d",
+        "pi_parent_id": "d516e602"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-10T16:15:51.085Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d3560729",
+        "pi_parent_id": "92e2d90d",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-10T16:15:53.102Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "492bac4d",
+        "pi_parent_id": "fd30a0e0",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-10T16:15:57.112Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "b908e802",
+        "pi_parent_id": "e4414971",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-10T16:16:05.130Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "4abf2c6a",
+        "pi_parent_id": "9a0780ea",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-10T16:16:21.146Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "9488a721",
+        "pi_parent_id": "1b906e76",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-10T16:16:53.186Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "3d44ba77",
+        "pi_parent_id": "bc0ad95e",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-10T16:17:53.230Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "12742463",
+        "pi_parent_id": "348dd594",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-10T16:18:53.304Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "e4ba342a",
+        "pi_parent_id": "8aa7adfb",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-10T16:19:53.354Z",
+      "source": "agent",
+      "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "29b2209f",
+        "pi_parent_id": "4e66a2b6",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_cached_tokens": 0,
+    "total_steps": 10,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "pi_total_tokens": 0
+    }
+  }
+}

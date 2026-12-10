@@ -1,0 +1,121 @@
+{
+    "schema_version": 1,
+    "id": "e91e5675-3bce-459d-8cd3-5dd39812ae9c",
+    "task_name": "swe-rebench/openatx__adbutils-188",
+    "trial_name": "openatx__adbutils-188__YoAV2NX",
+    "trial_uri": "file:///home/kidus/Projects/trp2-routed-harness/runs/A/tuning-A-1/openatx__adbutils-188__YoAV2NX",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "openatx__adbutils-188",
+        "ref": "sha256:976f9929d9c57a370bd015d55685d0ee863deb3392fc013b1f11e800a248e0fe"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "0b825b0e691577fe81f2b7550d73d44f23a0a25aa1fd9a873e4f02c370245649",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/openatx__adbutils-188",
+            "ref": "sha256:976f9929d9c57a370bd015d55685d0ee863deb3392fc013b1f11e800a248e0fe",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "openatx__adbutils-188__YoAV2NX",
+        "trials_dir": "runs/A/tuning-A-1",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.routed_pi:RoutedPi",
+            "import_path": null,
+            "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "daytona",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": 4096,
+            "override_storage_mb": 10240,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "b00c519b-6727-4c9e-a263-9cc20df53e4c",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "routed-pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "nvidia/nemotron-3-ultra-550b-a55b",
+            "provider": "nvidia"
+        }
+    },
+    "agent_result": null,
+    "verifier_result": null,
+    "verifier_environment_mode": "shared",
+    "exception_info": {
+        "exception_type": "CancelledError",
+        "exception_message": "",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py\", line 614, in run\n    await self._prepare()\n  File \"/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py\", line 657, in _prepare\n    await self._setup_agent_environment()\n  File \"/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py\", line 1895, in _setup_agent_environment\n    await self._start_agent_environment()\n  File \"/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py\", line 1901, in _start_agent_environment\n    await asyncio.wait_for(\n    ...<4 lines>...\n    )\n  File \"/usr/lib/python3.14/asyncio/tasks.py\", line 486, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/environments/daytona/environment.py\", line 2317, in start\n    await self._strategy.start(force_build)\n  File \"/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/environments/daytona/environment.py\", line 359, in start\n    await env._create_sandbox(params=params, daytona=daytona)\n  File \"/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 232, in async_wrapped\n    return await copy(fn, *args, **kwargs)  # type: ignore[type-var]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 139, in __call__\n    await self.sleep(do)  # type: ignore[misc]\n    ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/asyncio/tasks.py\", line 716, in sleep\n    return await future\n           ^^^^^^^^^^^^\nasyncio.exceptions.CancelledError\n",
+        "occurred_at": "2026-12-10T16:35:28.855635Z",
+        "policy": {
+            "should_retry": false,
+            "should_grade": false,
+            "has_valid_reward": false
+        }
+    },
+    "started_at": "2026-12-10T16:14:07.778672Z",
+    "finished_at": "2026-12-10T16:35:28.866605Z",
+    "environment_setup": {
+        "started_at": "2026-12-10T16:14:07.855581Z",
+        "finished_at": "2026-12-10T16:35:28.846191Z"
+    },
+    "agent_setup": null,
+    "agent_execution": null,
+    "verifier": null,
+    "step_results": null,
+    "reward_valid": false
+}

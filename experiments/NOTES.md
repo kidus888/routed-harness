@@ -209,3 +209,49 @@ as 2026-12-08 (configuration D, `config/test-free/`, `sql-metadata-553`, `max_tu
 - **Decision (user, 2026-12-10, later): graded runs on local Docker.** `run_config.py` defaults to
   `--env docker` again. Estimate from runs 1 and 4: about 10 min per first image download (much more
   when the connection is slow), about 4 min per run once the image is kept, one run at a time.
+
+## Models without OpenRouter credit: Groq and NVIDIA free APIs (2026-12-10)
+
+The user cannot add OpenRouter credit. Without credit OpenRouter refuses paid models and allows 50
+free-model requests a day; the graded runs need roughly 3,000-7,000 calls. The brief allows free
+tiers ("Use any providers and models you can reach, free tiers included").
+
+- **Groq (free key): unusable for the agent.** Its limits header says 1,000 requests a day but
+  8,000 tokens a minute, and it refuses any single request above that: HTTP 413 "Request too large
+  ... tokens per minute (TPM): Limit 8000, Requested 13602". In the solved Docker run (docker4),
+  19 of 26 Pi calls had prompts over 8,000 tokens (median about 15,500). Kept for short calls only
+  (engine 2's advice).
+- **NVIDIA (build.nvidia.com, free key): works.** No credits since 2025; rate limited (third-party
+  reports: about 40 requests a minute). Pi 1.8.0 ships an `nvidia` provider with 11 models; Harbor's
+  name parser (LiteLLM) calls the provider `nvidia_nim` and returns none for `nvidia/...`, so
+  `RoutedPi` splits the name itself and passes `NVIDIA_API_KEY` (KEY_NAMES).
+- **Reliability decides the pool.** Six task-sized (about 15k-token) tool-calling requests per
+  model, one at a time: Nemotron 3 Ultra 6/6 (3.2-8.5 s), Nemotron 3.5 Lightning 6/6 (2.5-5.1 s,
+  but only 2 tool calls), Poolside Laguna XS 2.1 6/6 (1.6-3.3 s), StepFun Step 5 preview 6/6
+  (7.9-55 s), Mistral Large 4 5/6 (3.7-74 s, one no-reply in 120 s), Kimi K3.1 Pro 2/6 (four
+  `503 Overloaded: queue max_wait_ms limit reached (15000)`). GLM 5.3 Flash did not answer in
+  180 s and MiniMax M3.1 Flash took 175 s, on one request each.
+- **Test run with Kimi K3.1 Pro as large** (`runs/smoke/nvidia-routed-D-sqlmetadata-553/`,
+  configuration D, local Docker, no turn cap): reward 0 after 15 min, but 19 of Kimi's 28 calls
+  were 503 Overloaded (plus one 429), and Pi's session ended when 8 retries in a row failed. The
+  trial checker called it valid; it now has an `overloaded` kind (503/502/504/529, "Overloaded",
+  "max_wait_ms") and marks it invalid.
+- **Pool** (drafted in `config/nvidia/`, now `config/pool.json`; the OpenRouter pool moved to `config/openrouter/`): small Poolside Laguna XS 2.1, large NVIDIA Nemotron 3 Ultra:
+  two makers, both reliable. Published prices: Laguna $0.06 / $0.12 per 1M tokens (unofficial:
+  third-party listings; not on OpenRouter's list or poolside.ai on 2026-12-10), Ultra $0.30 / $1.20
+  (OpenRouter): 5x on input and 10x on output, above the brief's 3x. Price paid: $0.
+- **Prompt caching is mostly absent:** NVIDIA reported 0 cached tokens on fresh 13.6k-token
+  requests, and 9.6% cache-read tokens over the Kimi test run.
+
+## Daytona cannot reach NVIDIA's API (2026-12-10, 16:10-16:40 UTC)
+
+`runs/smoke/daytona-blocked-A-tuning/` (configuration A, tuning set, Daytona, 4 at a time; first named runs/A/tuning-A-1): the first 6 trials made
+no successful model call; every request to `integrate.api.nvidia.com` ended in `Connection error.:
+read ECONNRESET` (9 per trial, Pi's retries). The same pool worked from local Docker an hour earlier
+(`runs/smoke/nvidia2-routed-D-sqlmetadata-553/`, solved). Daytona's documentation: Tier 1 and 2
+organizations get restricted network access (essential services such as package registries only),
+and sandbox settings cannot override it; full access comes with Tier 3. Pi's own install (GitHub,
+npm) worked in the same sandboxes, and openrouter.ai worked from Daytona on 2026-12-08. The batch was
+stopped (SIGINT to Harbor; no sandboxes left on the account). All 6 trials are invalid (network).
+Decision rule from the user: no graded runs if Daytona asks for credit, so Daytona is out for an
+NVIDIA pool.

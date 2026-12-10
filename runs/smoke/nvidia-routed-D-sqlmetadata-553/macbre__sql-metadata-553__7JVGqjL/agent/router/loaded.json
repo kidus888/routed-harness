@@ -1,0 +1,35 @@
+{
+  "plugin": "routed-harness",
+  "pluginVersion": "0.1.0",
+  "piVersion": "1.8.0",
+  "policyVersion": "1.1.0",
+  "mode": "auto",
+  "engine": "rules",
+  "child": false,
+  "pool": [
+    {
+      "name": "small",
+      "provider": "nvidia",
+      "modelId": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "defaultEffort": "medium",
+      "contextWindow": 262144
+    },
+    {
+      "name": "large",
+      "provider": "nvidia",
+      "modelId": "moonshotai/kimi-k3.1-pro",
+      "defaultEffort": "medium",
+      "contextWindow": 1048576
+    }
+  ],
+  "pinned": "nvidia/moonshotai/kimi-k3.1-pro",
+  "traceDir": "/logs/agent/router",
+  "runMeta": {
+    "config": "D-nvidia-test",
+    "taskId": "macbre__sql-metadata-553",
+    "attempt": "7JVGqjL",
+    "trial": "macbre__sql-metadata-553__7JVGqjL"
+  },
+  "selectedAtStart": "nvidia/moonshotai/kimi-k3.1-pro",
+  "ts": "2026-12-10T15:14:58.786Z"
+}
