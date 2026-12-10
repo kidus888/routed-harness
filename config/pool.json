@@ -1,8 +1,20 @@
 {
-  "_status": "DRAFT 2026-12-07: chosen for wiring and tests only. Both tiers are reached through OpenRouter (one key, OPENROUTER_API_KEY; Pi provider 'openrouter'). Confirm after Task 1 Step 4/5 smoke costs (blocked until the OpenRouter account has credit).",
+  "_status": "GRADED POOL since 2026-12-10 (the OpenRouter pool it replaces is in config/openrouter/pool.json). NVIDIA's free API (build.nvidia.com; key NVIDIA_API_KEY; Pi provider 'nvidia'), chosen because the OpenRouter account cannot be given credit. Two models from two makers: Poolside's Laguna XS 2.1 (small) and NVIDIA's Nemotron 3 Ultra (large). Chosen by reliability on 2026-12-10: 6 task-sized (~15k-token) tool-calling requests each, both 6/6 (Laguna 1.6-3.3 s, Ultra 3.2-8.5 s); Kimi K3.1 Pro answered 2/6 (503 Overloaded) and ended a test run, Mistral Large 4 5/6 with 4-74 s. Test run: runs/smoke/nvidia2-routed-D-sqlmetadata-553 (configuration D, local Docker) solved sql-metadata-553: 114 calls, no errors, cache hit rate 93.8%.",
   "tiers": [
-    { "name": "small", "provider": "openrouter", "modelId": "openai/gpt-6-luna", "defaultEffort": "medium", "contextWindow": 272000 },
-    { "name": "large", "provider": "openrouter", "modelId": "anthropic/claude-sonnet-5.5", "defaultEffort": "medium", "contextWindow": 1000000 }
+    {
+      "name": "small",
+      "provider": "nvidia",
+      "modelId": "poolside/laguna-xs-2.1",
+      "defaultEffort": "medium",
+      "contextWindow": 262144
+    },
+    {
+      "name": "large",
+      "provider": "nvidia",
+      "modelId": "nvidia/nemotron-3-ultra-550b-a55b",
+      "defaultEffort": "medium",
+      "contextWindow": 1000000
+    }
   ],
   "pinned": "large"
 }

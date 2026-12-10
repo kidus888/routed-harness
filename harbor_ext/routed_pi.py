@@ -18,9 +18,9 @@ What it adds to Harbor's Pi adapter (harbor 0.28.0, harbor/agents/installed/pi.p
     connection that drops for up to about 4 minutes does not end the session.
   * build_cli_flags(): adds --extension <plugin>, plus any ROUTER_EXTRA_EXTENSIONS (probe only).
   * exec_as_agent(): for the Pi run command only, adds ROUTER_* settings, the trace directory
-    inside the agent logs, the run metadata, and the pool providers' API keys (KEY_NAMES; with the
-    OpenRouter pool that is OPENROUTER_API_KEY alone). Pi.run() passes only the key of the -m model's
-    provider (pi.py: env = dict(access.env)); a pool across direct providers needs all of them. Keys
+    inside the agent logs, the run metadata, and the pool providers' API keys (KEY_NAMES, those set on
+    the host). Pi.run() passes only the key of the -m model's provider, and none at all for providers
+    Harbor does not know, such as nvidia (pi.py: env = dict(access.env)), so RoutedPi adds them. Keys
     come from the host environment (Harbor loads --env-file into it) and never enter the job config.
     DAYTONA_API_KEY is never passed.
   * install(): when a folder made by scripts/prepare_pi_runtime.sh is mounted at /opt/pi-runtime
@@ -44,7 +44,9 @@ from harbor.environments.base import BaseEnvironment
 REPO = Path(__file__).resolve().parent.parent
 REMOTE_ROOT = PurePosixPath("/installed-agent/routed-harness")
 REMOTE_PLUGIN_ENTRY = REMOTE_ROOT / "plugin/src/index.ts"
-KEY_NAMES = ("OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY")
+KEY_NAMES = ("OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "NVIDIA_API_KEY", "GROQ_API_KEY")
+# Pi provider ids that Harbor's model-name parser does not know (it returns no provider for them).
+PI_ONLY_PROVIDERS = ("nvidia",)
 PASSTHROUGH = ("ROUTER_MODE", "ROUTER_ENGINE", "ROUTER_CONFIG", "ROUTER_ATTEMPT")
 # Optional pool and price files (repo-relative, under config/), e.g. the $0 test pool in config/test-free/.
 # They are uploaded with config/ and passed to the plugin as paths inside the sandbox.
@@ -122,6 +124,15 @@ class RoutedPi(Pi):
     @staticmethod
     def name() -> str:
         return "routed-pi"
+
+    @staticmethod
+    def _parse_model_name_for_connection(model_name: str, *, skip_model_parsing: bool = False) -> tuple[str | None, str]:
+        """Split names of Pi providers that LiteLLM (Harbor's parser) calls something else, so Pi gets
+        --provider nvidia rather than the whole name as a model id. LiteLLM's name is nvidia_nim."""
+        provider, sep, model_id = model_name.partition("/")
+        if not skip_model_parsing and sep and provider in PI_ONLY_PROVIDERS:
+            return provider, model_id
+        return Pi._parse_model_name_for_connection(model_name, skip_model_parsing=skip_model_parsing)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

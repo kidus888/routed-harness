@@ -1,0 +1,20 @@
+{
+  "_status": "NOT USED since 2026-12-10: the OpenRouter account cannot be funded, so the graded pool is NVIDIA's free API (config/pool.json). Kept for the record. DRAFT 2026-12-07: chosen for wiring and tests only. Both tiers are reached through OpenRouter (one key, OPENROUTER_API_KEY; Pi provider 'openrouter'). Confirm after Task 1 Step 4/5 smoke costs (blocked until the OpenRouter account has credit).",
+  "tiers": [
+    {
+      "name": "small",
+      "provider": "openrouter",
+      "modelId": "openai/gpt-6-luna",
+      "defaultEffort": "medium",
+      "contextWindow": 272000
+    },
+    {
+      "name": "large",
+      "provider": "openrouter",
+      "modelId": "anthropic/claude-sonnet-5.5",
+      "defaultEffort": "medium",
+      "contextWindow": 1000000
+    }
+  ],
+  "pinned": "large"
+}

@@ -1,0 +1,97 @@
+{
+  "_status": "NOT USED since 2026-12-10 (see config/openrouter/pool.json). DRAFT. Pool models are bought through OpenRouter: their prices are OpenRouter's published prices (GET https://openrouter.ai/api/v1/models, retrieved 2026-12-07), identical to Pi 1.8.0's openrouter catalog and to the direct providers' prices in that catalog. OpenRouter's fee on credit purchases is not in these per-token prices; it is added when reporting 'prices paid'. The anthropic/ entry is the direct published price, used only as the repricing reference. ttlS for OpenAI and every effortBustsCache value are to be confirmed by the Task 2 probe.",
+  "retrieved": "2026-12-07",
+  "reference": {
+    "model": "anthropic/claude-sonnet-5-5",
+    "why": "Configuration A's model bought directly from Anthropic: what Copperline runs today (one frontier model at default effort). Repricing at it is labelled an estimate."
+  },
+  "models": {
+    "anthropic/claude-sonnet-5-5": {
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.1,
+      "cacheWrite": 2.5,
+      "cacheWrite1h": null,
+      "kind": "explicit-write",
+      "ttlS": 300,
+      "effortBustsCache": true,
+      "aliases": [],
+      "source": "Repricing reference only. Pi 1.8.0 anthropic catalog (promptCache short 300 s, long 3600 s); verify against Prompt caching prices A."
+    },
+    "openrouter/anthropic/claude-sonnet-5.5": {
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.1,
+      "cacheWrite": 2.5,
+      "cacheWrite1h": null,
+      "kind": "explicit-write",
+      "ttlS": 300,
+      "effortBustsCache": true,
+      "aliases": [],
+      "source": "OpenRouter /api/v1/models 2026-12-07 (= Pi 1.8.0 openrouter catalog, api anthropic-messages). ttlS is Anthropic's 5-minute cache at the upstream host; OpenRouter keeps a session on one host only while sticky routing holds (60 min idle; Pi sends no session-affinity header for this model, so stickiness starts after the first cache hit). effortBustsCache=true is conservative: Anthropic documents that changing thinking parameters invalidates message cache breakpoints."
+    },
+    "openrouter/anthropic/claude-haiku-5.5": {
+      "input": 0.1,
+      "output": 0.5,
+      "cacheRead": 0.01,
+      "cacheWrite": 0.125,
+      "cacheWrite1h": null,
+      "kind": "explicit-write",
+      "ttlS": 300,
+      "effortBustsCache": true,
+      "aliases": [],
+      "tiers": [
+        {
+          "inputTokensAbove": 100000,
+          "input": 0.5,
+          "output": 2.5,
+          "cacheRead": 0.05,
+          "cacheWrite": 0.625
+        }
+      ],
+      "source": "OpenRouter /api/v1/models 2026-12-07; tier from Pi 1.8.0 openrouter catalog. Candidate only (smoke run). Note the x5 tier above 100k prompt tokens."
+    },
+    "openrouter/openai/gpt-6-luna": {
+      "input": 0.1,
+      "output": 0.5,
+      "cacheRead": 0.01,
+      "cacheWrite": 0.125,
+      "cacheWrite1h": null,
+      "kind": "explicit-write",
+      "ttlS": 300,
+      "effortBustsCache": false,
+      "aliases": [],
+      "tiers": [
+        {
+          "inputTokensAbove": 272000,
+          "input": 0.2,
+          "output": 0.75,
+          "cacheRead": 0.02,
+          "cacheWrite": 0.25
+        }
+      ],
+      "source": "OpenRouter /api/v1/models 2026-12-07 lists a cache-write price, so it is priced as explicit-write; tier from Pi 1.8.0 openrouter catalog (api openai-completions, sends session-affinity headers). Whether OpenRouter bills cache writes for it is to be checked against usage logs. ttlS 300 is a placeholder until the probe measures it."
+    },
+    "openrouter/openai/gpt-6.1-terra": {
+      "input": 1,
+      "output": 5,
+      "cacheRead": 0.05,
+      "cacheWrite": 1.25,
+      "cacheWrite1h": null,
+      "kind": "explicit-write",
+      "ttlS": 300,
+      "effortBustsCache": false,
+      "aliases": [],
+      "tiers": [
+        {
+          "inputTokensAbove": 272000,
+          "input": 2,
+          "output": 7.5,
+          "cacheRead": 0.1,
+          "cacheWrite": 2.5
+        }
+      ],
+      "source": "OpenRouter /api/v1/models 2026-12-07; tier from Pi 1.8.0 openrouter catalog. Candidate only (smoke run)."
+    }
+  }
+}

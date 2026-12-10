@@ -5,15 +5,19 @@
     uv run scripts/run_config.py --config D --tasks tasks/heldout.txt --label heldout --attempts 1
     uv run scripts/run_config.py --config A --tasks tasks/smoke.txt --label smoke --env daytona
 
-Graded runs use local Docker (user's decision, 2026-12-10): each task runs in a Docker container on
-this machine by default (--env docker), one task at a time,
-with memory capped at 4 GB because the tasks ask for 8 GB and this laptop has about 7.6 GB. Nothing is
-downloaded twice: Harbor keeps each task's image (--no-delete), and Node 22, Pi and the plugin's
-dependencies come from a folder made once by scripts/prepare_pi_runtime.sh (PI_RUNTIME_DIR, default
-~/.cache/routed-harness/pi-runtime), mounted read-only. Setup still gets 18 minutes instead of 6.
---env daytona runs them in Daytona sandboxes instead (4 at a time, 10 GB disk each, downloads in the
-cloud). Keep each comparison (e.g. A, B and D on the tuning set) on one of the two.
---env daytona runs them in Daytona sandboxes instead (4 at a time, 10 GB disk each).
+Graded runs use local Docker (--env docker, the default). Daytona was the plan for speed, but its
+free tiers block the model API (NVIDIA's integrate.api.nvidia.com: every call reset, 2026-12-10), and
+the user's condition is no graded run if Daytona asks for credit. --env daytona stays for a pool it
+can reach: 4 tasks at a time, 4 GB memory and 10 GB disk each. Daytona's API key cannot read the credit balance, so the run
+refuses to start when Daytona rejects the key or reports the account suspended (check_daytona), and
+it stops the whole batch as soon as a trial fails with a credit, billing or suspension error
+(billing_failure; Daytona suspends an account whose credit is used up).
+With --env docker each task runs in a Docker container on this machine: one at a time, memory
+capped at 4 GB (the tasks ask for 8 GB; the laptop has about 7.6 GB), task images kept
+(--no-delete), and Node 22, Pi and the plugin's dependencies taken from a folder made once by
+scripts/prepare_pi_runtime.sh (PI_RUNTIME_DIR, default ~/.cache/routed-harness/pi-runtime), mounted
+read-only; setup gets 18 minutes instead of 6. Keep each comparison (e.g. A, B and D on the tuning
+set) on one of the two.
 
 Configurations (all through harbor_ext.routed_pi:RoutedPi, so they differ only in these):
     A     ROUTER_MODE=off   -m <pinned tier model>        Pi pinned to the strongest model
@@ -23,9 +27,11 @@ Configurations (all through harbor_ext.routed_pi:RoutedPi, so they differ only i
     best  the routed configuration named in config/best.json
 
 Before starting it refuses when:
+  * with --env daytona: there is no DAYTONA_API_KEY, Daytona rejects it, or the account is suspended;
   * with --env docker: Docker or `docker compose` is missing, the Docker service cannot be reached,
     the disk has less than the brief's 30 GB free, or scripts/prepare_pi_runtime.sh has not finished;
-  * the budget projection (scripts/analysis/budget.py) exceeds the cap;
+  * the budget projection (scripts/analysis/budget.py, money actually paid) exceeds the cap; a pool
+    whose models are all free (budget.FREE_PROVIDERS, e.g. NVIDIA's API) projects $0;
   * any pool model fails one tiny test call (no credit, bad key: an API failure would otherwise be
     scored as a failed task);
   * the pool uses OpenRouter and its remaining credit is below this batch's projected cost
@@ -40,9 +46,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import signal
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -50,7 +59,7 @@ from typing import Callable
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
-from scripts.analysis.budget import project_spend  # noqa: E402
+from scripts.analysis.budget import pool_is_free, project_spend  # noqa: E402
 from harbor_ext.routed_pi import PI_RUNTIME_MOUNT  # noqa: E402
 
 DATASET = "swe-rebench/swe-rebench-leaderboard"
@@ -65,7 +74,8 @@ PI_RUNTIME_DIR = Path(os.environ.get("PI_RUNTIME_DIR", Path.home() / ".cache/rou
 # Node and Pi come from the prepared folder (mounted in build_harbor_cmd).
 ENVIRONMENTS = {
     "docker": (1, ["--override-memory-mb", "4096", "--agent-setup-timeout-multiplier", "3", "--no-delete"]),
-    "daytona": (4, ["--override-storage-mb", "10240"]),
+    # Daytona: the same 4 GB memory as local Docker (the brief's minimum), so the two match.
+    "daytona": (4, ["--override-storage-mb", "10240", "--override-memory-mb", "4096"]),
 }
 MIN_FREE_DISK_GB = 30
 
@@ -154,6 +164,74 @@ def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True)
 
 
+DAYTONA_API = "https://app.daytona.io/api"
+# What Daytona says when it wants money: a suspended account (credit used up), a billing or payment
+# requirement. Matched against Harbor's exception messages and Daytona's API replies.
+DAYTONA_BILLING = re.compile(r"suspend|credit|billing|wallet|payment|top.?up|insufficient funds", re.IGNORECASE)
+
+
+def _daytona_get(url: str, key: str) -> tuple[int, str]:
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "User-Agent": "routed-harness"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status, r.read().decode(errors="replace")[:2000]
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode(errors="replace")[:300]
+    except (urllib.error.URLError, TimeoutError) as e:
+        return 0, str(getattr(e, "reason", e))
+
+
+def check_daytona(env: dict[str, str], get: Callable = _daytona_get) -> list[str]:
+    """Errors when Daytona cannot be used without paying: no key, key rejected, account suspended.
+    The API key cannot read the credit balance (billing endpoints answer 401), so this is the most
+    that can be checked before a run; billing_failure() covers the rest during the batch."""
+    key = env.get("DAYTONA_API_KEY")
+    if not key:
+        return ["daytona: DAYTONA_API_KEY is not set"]
+    code, body = get(f"{DAYTONA_API}/sandbox", key)
+    if code == 200 and not DAYTONA_BILLING.search(body):
+        return []
+    if DAYTONA_BILLING.search(body):
+        return [f"daytona: the account asks for credit or is suspended (HTTP {code}): {body[:200]}"]
+    return [f"daytona: cannot use the account (HTTP {code}): {body[:200]}"]
+
+
+def billing_failure(job_dir: Path) -> str | None:
+    """'<trial>: <message>' for the first trial that Daytona refused for credit, billing or
+    suspension; None when there is none (or no job folder yet)."""
+    if not job_dir.is_dir():
+        return None
+    for result in sorted(job_dir.glob("*/result.json")):
+        try:
+            info = json.loads(result.read_text()).get("exception_info") or {}
+        except (ValueError, OSError):
+            continue
+        message = f"{info.get('exception_type') or ''}: {info.get('exception_message') or ''}"
+        if info and DAYTONA_BILLING.search(message):
+            return f"{result.parent.name}: {message[:300]}"
+    return None
+
+
+def run_watched(argv: list[str], env: dict[str, str], job_dir: Path, poll_s: float = 20.0) -> int:
+    """Run Harbor; on Daytona, stop the whole batch the moment a trial fails for credit (exit 3)."""
+    proc = subprocess.Popen(argv, cwd=REPO, env=env, start_new_session=True)
+    while True:
+        try:
+            return proc.wait(timeout=poll_s)
+        except subprocess.TimeoutExpired:
+            pass
+        found = billing_failure(job_dir)
+        if found:
+            print(f"STOPPED: Daytona asked for credit ({found}). No further graded runs on Daytona.", file=sys.stderr)
+            os.killpg(proc.pid, signal.SIGINT)  # Harbor cancels its trials and deletes their sandboxes
+            try:
+                proc.wait(timeout=300)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGTERM)
+                proc.wait()
+            return 3
+
+
 def check_heldout_guard(repo: Path = REPO, tag: str = "frozen-v1") -> list[str]:
     """Errors that forbid a held-out run; empty when it may start."""
     errors = []
@@ -182,6 +260,14 @@ def _post(url: str, headers: dict[str, str], body: dict) -> tuple[int, str]:
         return 0, str(e.reason)
 
 
+# Providers reached with an OpenAI-style chat completions request: endpoint and key name.
+OPENAI_COMPATIBLE = {
+    "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY"),
+    "nvidia": ("https://integrate.api.nvidia.com/v1/chat/completions", "NVIDIA_API_KEY"),
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY"),
+}
+
+
 def tiny_call(provider: str, model: str, env: dict[str, str]) -> tuple[bool, str]:
     """One minimal request; True when the provider accepts it."""
     if provider == "anthropic":
@@ -192,9 +278,9 @@ def tiny_call(provider: str, model: str, env: dict[str, str]) -> tuple[bool, str
         code, err = _post("https://api.openai.com/v1/responses",
                           {"authorization": f"Bearer {env.get('OPENAI_API_KEY', '')}"},
                           {"model": model, "input": "hi", "max_output_tokens": 16})
-    elif provider == "openrouter":
-        code, err = _post("https://openrouter.ai/api/v1/chat/completions",
-                          {"authorization": f"Bearer {env.get('OPENROUTER_API_KEY', '')}"},
+    elif provider in OPENAI_COMPATIBLE:
+        url, key = OPENAI_COMPATIBLE[provider]
+        code, err = _post(url, {"authorization": f"Bearer {env.get(key, '')}"},
                           {"model": model, "max_tokens": 16, "messages": [{"role": "user", "content": "hi"}]})
         if code == 200:
             # OpenRouter can answer 200 with an error object (e.g. an upstream failure).
@@ -279,22 +365,27 @@ def main() -> int:
     a = ap.parse_args()
 
     errors = []
+    env_file = {**load_dotenv(REPO / ".env"), **{k: v for k, v in os.environ.items() if k.endswith("_API_KEY")}}
     if a.env == "docker":
         errors += check_docker()
+    if a.env == "daytona":
+        errors += check_daytona(env_file)
     if a.tasks.name.startswith("heldout"):
         errors += check_heldout_guard(REPO)
     n = len(read_tasks(a.tasks)) * a.attempts
     smoke = json.loads((REPO / "config/smoke_costs.json").read_text()) if (REPO / "config/smoke_costs.json").is_file() else {}
     batch_usd = 0.0
     try:
-        spent, projected, ok = project_spend([(a.config, n)], REPO / "runs", smoke)
+        free = pool_is_free(load_pool()["tiers"])
+        spent, projected, ok = project_spend([] if free else [(a.config, n)], REPO / "runs", smoke)
+        if free:
+            print("budget: every pool model is free to call (budget.FREE_PROVIDERS): this batch pays $0")
         batch_usd = projected - spent
         print(f"budget: spent ${spent:.2f}, projected after {n} trial(s) of {a.config} ${projected:.2f}")
         if not ok:
             errors.append(f"budget: projected ${projected:.2f} exceeds the cap")
     except KeyError as e:
         errors.append(f"budget: {e}")
-    env_file = {**load_dotenv(REPO / ".env"), **{k: v for k, v in os.environ.items() if k.endswith("_API_KEY")}}
     if not a.dry_run:
         errors += [f"preflight: {e}" for e in preflight_models(load_pool()["tiers"], env_file)]
         errors += check_credit(load_pool()["tiers"], env_file, batch_usd)
@@ -307,7 +398,10 @@ def main() -> int:
         return 2
     if a.dry_run:
         return 0
-    return subprocess.call(argv, cwd=REPO, env={**graded_environ(os.environ), **env})
+    run_env = {**graded_environ(os.environ), **env}
+    if a.env == "daytona":
+        return run_watched(argv, run_env, REPO / argv[argv.index("-o") + 1] / a.label)
+    return subprocess.call(argv, cwd=REPO, env=run_env)
 
 
 if __name__ == "__main__":

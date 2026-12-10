@@ -7,13 +7,27 @@
   },
   "models": {
     "openrouter/nvidia/nemotron-3.5-lightning:free": {
-      "input": 0.1, "output": 0.5, "cacheRead": 0.01, "cacheWrite": 0.125, "cacheWrite1h": null,
-      "kind": "explicit-write", "ttlS": 300, "effortBustsCache": false, "aliases": [],
+      "input": 0.1,
+      "output": 0.5,
+      "cacheRead": 0.01,
+      "cacheWrite": 0.125,
+      "cacheWrite1h": null,
+      "kind": "explicit-write",
+      "ttlS": 300,
+      "effortBustsCache": false,
+      "aliases": [],
       "source": "TEST: borrowed from openrouter/openai/gpt-6-luna in config/prices.json; the real price is $0."
     },
     "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
-      "input": 2, "output": 10, "cacheRead": 0.1, "cacheWrite": 2.5, "cacheWrite1h": null,
-      "kind": "explicit-write", "ttlS": 300, "effortBustsCache": true, "aliases": [],
+      "input": 2,
+      "output": 10,
+      "cacheRead": 0.1,
+      "cacheWrite": 2.5,
+      "cacheWrite1h": null,
+      "kind": "explicit-write",
+      "ttlS": 300,
+      "effortBustsCache": true,
+      "aliases": [],
       "source": "TEST: borrowed from openrouter/anthropic/claude-sonnet-5.5 in config/prices.json; the real price is $0."
     }
   }

@@ -184,3 +184,20 @@ def test_pi_settings_keep_cache_warming_off_and_retry_for_about_four_minutes():
 def test_plugin_setup_writes_the_pi_settings():
     import shlex
     assert shlex.quote(PI_SETTINGS) in plugin_setup_command()
+
+
+def test_exec_env_passes_nvidia_key_for_an_nvidia_pool(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROUTER_MODE", "auto")
+    for k in ("OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("NVIDIA_API_KEY", "nvapi-test")
+    monkeypatch.setenv("DAYTONA_API_KEY", "dtn-test")
+    logs = tmp_path / "job" / "t__X" / "agent"
+    logs.mkdir(parents=True)
+    agent = RoutedPi(logs_dir=logs, model_name="nvidia/moonshotai/kimi-k3.1-pro", version="1.8.0")
+    assert agent._parse_model_name("nvidia/moonshotai/kimi-k3.1-pro") == ("nvidia", "moonshotai/kimi-k3.1-pro")
+    env = FakeEnv()
+    asyncio.run(agent.exec_as_agent(env, "x | pi --print --mode json"))
+    run_env = env.calls[0]["env"]
+    assert run_env["NVIDIA_API_KEY"] == "nvapi-test"
+    assert "DAYTONA_API_KEY" not in run_env

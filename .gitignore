@@ -23,3 +23,6 @@ dist/
 # halves (answer keys), rubrics and zips; none is published. The public files are in interim/world/.
 interim/drafts/
 interim/package/
+
+# run_queue.py scratch task lists
+runs/.queue/

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Run one configuration over a task list on local Docker, one task at a time, as images arrive.
+
+    uv run scripts/run_queue.py --config A --tasks tasks/tuning.txt --label tuning-A
+
+Each pass picks the first task in the list that has no valid trial yet, has had fewer than
+--max-tries trials, and whose task image is ready (built by scripts/prefetch_images.sh, or kept by
+an earlier Harbor run), and runs it with scripts/run_config.py as job <label>-<NN> under
+runs/<config>/. A trial that ended on an infrastructure failure (scripts/analysis/trial_health.py)
+is retried in a later pass. When no task is ready it waits --wait-s seconds and looks again; it ends
+when every task has a valid trial or is out of tries. It stops at once if run_config.py refuses
+(exit 2) or Daytona asks for credit (exit 3).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Callable
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+from scripts.analysis.trial_health import check_trial, find_trials  # noqa: E402
+from scripts.run_config import read_tasks  # noqa: E402
+
+
+def trial_task(trial: Path) -> str:
+    """Full task id of a trial (folder names cut task ids at 32 characters)."""
+    try:
+        name = json.loads((trial / "result.json").read_text()).get("task_name") or ""
+    except (ValueError, OSError):
+        name = ""
+    return name.rpartition("/")[2] or trial.name.rpartition("__")[0]
+
+
+def task_status(config_dir: Path, label: str) -> dict[str, tuple[int, int]]:
+    """task id -> (trials, valid trials) over the jobs <label>-* in config_dir."""
+    out: dict[str, tuple[int, int]] = {}
+    jobs = sorted(config_dir.glob(f"{label}-*")) if config_dir.is_dir() else []
+    for trial in find_trials(jobs):
+        task = trial_task(trial)
+        n, valid = out.get(task, (0, 0))
+        out[task] = (n + 1, valid + int(check_trial(trial).valid))
+    return out
+
+
+def next_task(tasks: list[str], status: dict[str, tuple[int, int]], ready: Callable[[str], bool],
+              max_tries: int) -> str | None:
+    for t in tasks:
+        n, valid = status.get(t, (0, 0))
+        if valid == 0 and n < max_tries and ready(t):
+            return t
+    return None
+
+
+def pending(tasks: list[str], status: dict[str, tuple[int, int]], max_tries: int) -> list[str]:
+    return [t for t in tasks if status.get(t, (0, 0))[1] == 0 and status.get(t, (0, 0))[0] < max_tries]
+
+
+def image_ready(task: str) -> bool:
+    """True when the task's image (prefetched, or kept by Harbor) is in Docker."""
+    t = task.lower()
+    if subprocess.run(["docker", "image", "inspect", f"prefetch/{t}:latest"], capture_output=True).returncode == 0:
+        return True
+    out = subprocess.run(["docker", "images", "--format", "{{.Repository}}"], capture_output=True, text=True).stdout
+    return any(r.startswith(t[:32] + "__") and r.endswith("__env-main") for r in out.split())
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--tasks", required=True, type=Path)
+    ap.add_argument("--label", required=True)
+    ap.add_argument("--max-tries", type=int, default=3)
+    ap.add_argument("--wait-s", type=int, default=300)
+    ap.add_argument("--ak", action="append", default=[])
+    a = ap.parse_args()
+    tasks, config_dir = read_tasks(a.tasks), REPO / "runs" / a.config
+    scratch = REPO / "runs" / ".queue"
+    scratch.mkdir(parents=True, exist_ok=True)
+    while True:
+        status = task_status(config_dir, a.label)
+        left = pending(tasks, status, a.max_tries)
+        if not left:
+            done = sum(1 for t in tasks if status.get(t, (0, 0))[1])
+            print(f"[queue] finished: {done}/{len(tasks)} tasks have a valid trial", flush=True)
+            return 0
+        task = next_task(tasks, status, image_ready, a.max_tries)
+        if task is None:
+            print(f"[queue] {len(left)} task(s) waiting for images; next look in {a.wait_s} s", flush=True)
+            time.sleep(a.wait_s)
+            continue
+        n_jobs = len(list(config_dir.glob(f"{a.label}-*"))) if config_dir.is_dir() else 0
+        job = f"{a.label}-{n_jobs + 1:02d}"
+        one = scratch / f"{job}.txt"
+        one.write_text(task + "\n")
+        print(f"[queue] {time.strftime('%H:%M:%S')} {job}: {task} (try {status.get(task, (0, 0))[0] + 1})", flush=True)
+        argv = [sys.executable, str(REPO / "scripts/run_config.py"), "--config", a.config, "--tasks", str(one),
+                "--label", job, "--env", "docker"] + [x for k in a.ak for x in ("--ak", k)]
+        code = subprocess.call(argv, cwd=REPO)
+        if code in (2, 3):
+            print(f"[queue] stopped: run_config.py exited {code}", flush=True)
+            return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

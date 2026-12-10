@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Spend so far and the projected spend of a batch, against the week's API cap.
 
-Spend per trial comes from the plugin's receipt (agent/router/receipt.json, usd.total at the
-prices in config/prices.json) and falls back to Harbor's agent_result.cost_usd (Pi's catalog
-price). Spent counts every trial; cost per task for a configuration is the mean of its valid
+Spend is money actually paid. Per trial it comes from the plugin's receipt
+(agent/router/receipt.json: each model's cost at the prices in config/prices.json), leaving out
+models that cost nothing to call (FREE_PROVIDERS, and OpenRouter's ":free" models); without a
+receipt it falls back to Harbor's agent_result.cost_usd (Pi's catalog price). The receipt's
+published-price total stays the reports' estimate; it is not money spent. Spent counts every trial; cost per task for a configuration is the mean of its valid
 trials (trial_health.py: a run cut short by Harbor or the network looks cheaper than a real one);
 before a configuration has run, the smoke-run estimate is used, and a routed configuration with neither is
 costed at (A + B) / 2.
@@ -27,6 +29,26 @@ except ImportError:  # run as a script from scripts/analysis/
 CAP_USD = 45.0
 MARGIN = 1.3
 ROUTED = {"D", "E", "best"}
+# Providers whose API calls cost nothing: NVIDIA's API (build.nvidia.com) is free and rate limited
+# (no credits since 2025). Used since 2026-12-10, when the OpenRouter account could not be funded.
+FREE_PROVIDERS = ("nvidia",)
+
+
+def is_free_model(key: str) -> bool:
+    """True for a provider/model key whose calls cost nothing."""
+    return key.split("/", 1)[0] in FREE_PROVIDERS or key.endswith(":free")
+
+
+def pool_is_free(tiers: list[dict]) -> bool:
+    return all(is_free_model(f"{t['provider']}/{t['modelId']}") for t in tiers)
+
+
+def paid_usd(receipt: dict) -> float:
+    """Money paid for a trial: the receipt's per-model costs, free models left out."""
+    mix = receipt.get("modelMix")
+    if mix is None:
+        return float(receipt["usd"]["total"])
+    return float(sum(m["usd"] for m in mix if not is_free_model(m["model"])))
 
 
 def trial_costs(runs_dir: Path, valid_only: bool = False) -> dict[str, list[float]]:
@@ -43,7 +65,7 @@ def trial_costs(runs_dir: Path, valid_only: bool = False) -> dict[str, list[floa
         receipt = trial / "agent" / "router" / "receipt.json"
         loaded = trial / "agent" / "router" / "loaded.json"
         if receipt.is_file():
-            cost = json.loads(receipt.read_text())["usd"]["total"]
+            cost = paid_usd(json.loads(receipt.read_text()))
         if loaded.is_file():
             config = json.loads(loaded.read_text()).get("runMeta", {}).get("config")
         if cost is None:

@@ -131,6 +131,7 @@ def test_budget_counts_invalid_runs_as_spent_but_not_in_cost_per_task(tmp_path):
     ("free-lightning-circuitbreaker-67", True),       # ran to the turn cap, unsolved
     ("free-routed-D-daytona2-sqlmetadata-553", False),# OpenRouter's free-models-per-day limit, then "Retry cancelled"
     ("free-routed-D-docker4-sqlmetadata-553", True),  # solved in local Docker
+    ("nvidia-routed-D-sqlmetadata-553", False),       # NVIDIA free API: 8 retries of "503 Overloaded" (queue wait)
 ])
 def test_real_smoke_runs(name, valid):
     job = Path(__file__).resolve().parents[2] / "runs" / "smoke" / name
@@ -138,3 +139,14 @@ def test_real_smoke_runs(name, valid):
         pytest.skip(f"{job} not present")
     [trial] = find_trials([job])
     assert check_trial(trial).valid is valid
+
+
+@pytest.mark.parametrize("message", [
+    '503: {"message":"router policy class \\"default\\" queue max_wait_ms limit reached (current=15001, limit=15000)","type":"Overloaded","code":503}',
+    "502 Bad Gateway",
+    "503 Service Unavailable",
+    '529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}',
+])
+def test_a_run_ended_by_an_overloaded_provider_is_invalid(tmp_path, message):
+    h = check_trial(make_trial(tmp_path, "owner__repo-1__aaa", reward=0, pi_events=_final_error(message)))
+    assert not h.valid and h.reason.startswith("overloaded: ")

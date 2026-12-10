@@ -40,6 +40,9 @@ INFRA_ERRORS = (
         r"credit balance is too low|no credits remaining|insufficient credits|^40[12]\b|invalid api key"
         r"|incorrect api key|unauthorized", re.IGNORECASE)),
     ("rate limit", re.compile(r"^429\b|rate limit exceeded|too many requests", re.IGNORECASE)),
+    # The provider could not serve the request: NVIDIA's free API answers 503 "Overloaded" when a
+    # request waits 15 s in its queue; 502/503/504 gateways; Anthropic's 529 overloaded_error.
+    ("overloaded", re.compile(r"^5(0[234]|29)\b|overloaded|service unavailable|bad gateway|max_wait_ms", re.IGNORECASE)),
     ("no reply", re.compile(r"^The operation was aborted\.?$")),
 )
 

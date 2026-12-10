@@ -1,0 +1,38 @@
+import json
+from pathlib import Path
+
+from scripts.run_queue import next_task, task_status
+
+
+def make_trial(job: Path, task: str, suffix: str, reward=1, exception=None):
+    t = job / f"{task[:32]}__{suffix}"
+    (t / "agent").mkdir(parents=True)
+    (t / "result.json").write_text(json.dumps({
+        "task_name": f"swe-rebench/{task}",
+        "exception_info": {"exception_type": exception} if exception else None,
+        "verifier_result": {"rewards": {"reward": reward}},
+    }))
+
+
+def test_task_status_counts_valid_and_all_trials(tmp_path):
+    runs = tmp_path / "runs" / "A"
+    make_trial(runs / "q-01", "owner__repo-1", "aaa", exception="AgentSetupTimeoutError")
+    make_trial(runs / "q-02", "owner__repo-1", "bbb", reward=0)
+    make_trial(runs / "q-03", "owner__repo-2", "ccc", exception="AgentSetupTimeoutError")
+    st = task_status(runs, "q")
+    assert st["owner__repo-1"] == (2, 1)   # (trials, valid trials)
+    assert st["owner__repo-2"] == (1, 0)
+
+
+def test_next_task_takes_the_first_ready_task_that_still_needs_a_valid_run():
+    tasks = ["a__x-1", "b__y-2", "c__z-3", "d__w-4"]
+    status = {"a__x-1": (1, 1), "b__y-2": (1, 0)}
+    ready = {"a__x-1", "b__y-2", "d__w-4"}
+    assert next_task(tasks, status, ready.__contains__, max_tries=3) == "b__y-2"
+
+
+def test_next_task_skips_tasks_out_of_tries_and_waits_when_none_ready():
+    tasks = ["a__x-1", "b__y-2", "c__z-3"]
+    status = {"a__x-1": (1, 1), "b__y-2": (3, 0)}
+    assert next_task(tasks, status, lambda t: t != "c__z-3", max_tries=3) is None   # c not ready yet: wait
+    assert next_task(tasks, status, lambda t: True, max_tries=3) == "c__z-3"

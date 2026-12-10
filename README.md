@@ -2,14 +2,15 @@
 
 A routing plugin for the [Pi coding agent](https://github.com/earendil-works/pi): it picks the model and reasoning effort for every LLM call and every delegated sub-task under a readable policy, prices each switch against the warm prompt cache, and records every decision. The evaluation runs on SWE-rebench through Harbor.
 
-Status: plugin, Harbor agent and run command built and tested (no graded runs yet: API credit pending). The implementation plan is in [`docs/superpowers/plans/2026-12-06-routed-harness.md`](docs/superpowers/plans/2026-12-06-routed-harness.md).
+Status: plugin, Harbor agent and run command built and tested; tuning runs started 2026-12-10 on NVIDIA's free API and Daytona. The implementation plan is in [`docs/superpowers/plans/2026-12-06-routed-harness.md`](docs/superpowers/plans/2026-12-06-routed-harness.md).
 
 Pinned platform: Pi `@earendil-works/pi-coding-agent@1.8.0`, Harbor `0.28.0`.
 
 ## Platform notes (checked 2026-12-07)
 
 - **Pi 1.8.0** is the `latest` tag on npm. It has `pi.registerVirtualModel`, whose `route(request, ctx)` "runs before every request made with the virtual model" (`docs/virtual-models.md` in the package). Route reasons are `"user" | "continuation" | "retry" | "direct"`.
-- **Models come through OpenRouter** (one key, `OPENROUTER_API_KEY`; Pi provider `openrouter`). Harbor's `-m openrouter/anthropic/claude-sonnet-5.5` becomes `pi --provider openrouter --model anthropic/claude-sonnet-5.5` (checked with Harbor's resolver on 2026-12-07). Leave `OPENROUTER_BASE_URL` unset: with a base URL, Harbor's adapter swaps in a generic `harbor-endpoint` provider and Pi loses its OpenRouter catalog, prices and cache handling. OpenRouter's published prices for the pool models equal the direct providers' prices (`config/prices.json`).
+- **Models come from NVIDIA's free API** since 2026-12-10 (`NVIDIA_API_KEY`; Pi provider `nvidia`; build.nvidia.com, no credits, rate limited), because the OpenRouter account could not be funded. The pool (`config/pool.json`): small Poolside Laguna XS 2.1, large NVIDIA Nemotron 3 Ultra, chosen by how reliably NVIDIA served them (`experiments/NOTES.md`). Price paid: $0; `config/prices.json` holds the models' published prices for the router's estimates and the reports' "at published prices" figures. Harbor's `-m nvidia/nvidia/nemotron-3-ultra-550b-a55b` becomes `pi --provider nvidia --model nvidia/nemotron-3-ultra-550b-a55b`: Harbor's name parser (LiteLLM) does not know `nvidia`, so `RoutedPi` splits the name and passes the key itself. Groq's free tier (`GROQ_API_KEY`) refuses requests over 8,000 tokens, so it can only serve short calls.
+- **Before 2026-12-10, models came through OpenRouter** (`config/openrouter/`; one key, `OPENROUTER_API_KEY`; Pi provider `openrouter`). Harbor's `-m openrouter/anthropic/claude-sonnet-5.5` becomes `pi --provider openrouter --model anthropic/claude-sonnet-5.5` (checked with Harbor's resolver on 2026-12-07). Leave `OPENROUTER_BASE_URL` unset: with a base URL, Harbor's adapter swaps in a generic `harbor-endpoint` provider and Pi loses its OpenRouter catalog, prices and cache handling. OpenRouter's published prices for the pool models equal the direct providers' prices (`config/prices.json`).
 - **Harbor 0.28.0** runs Pi through the adapter `harbor/agents/installed/pi.py` (class `Pi`). A custom agent is passed as `-a module.path:ClassName`; `-k` is samples per task; `--ak max_turns=N` caps Pi's turns.
 - **SWE-rebench in Harbor:**
   - `swe-rebench/swe-rebench-leaderboard@latest`: 860 Python tasks, created 2025-01-03 to 2026-05-12.
@@ -49,12 +50,20 @@ uv run scripts/analysis/trial_health.py runs/A/tuning-1 --rerun tasks/rerun.txt
 
 A trial is invalid, and must be re-run rather than counted as unsolved, when Harbor recorded an
 exception or Pi's session ended on an infrastructure error: the provider unreachable (network), no
-credit or a bad key (account), refusals with 429 (rate limit), or a request never answered (no
+credit or a bad key (account), refusals with 429 (rate limit), the provider overloaded (503, as
+NVIDIA's free API answers when a request waits 15 s in its queue), or a request never answered (no
 reply). Harbor scores those 0 with no exception. `budget.py` still counts what invalid trials spent, but leaves them out of the
 cost per task. Pi retries 8 times (waits of 2 s up to 60 s, about 4 minutes) instead of its default 3,
 the same in every configuration (`PI_SETTINGS` in `harbor_ext/routed_pi.py`).
 
-Graded runs use local Docker: each task runs in a Docker container on this machine (`-e docker`),
+Graded runs use local Docker (the default). Daytona sandboxes (`--env daytona`: 4 tasks at a time,
+4 GB memory and 10 GB disk each) cannot reach NVIDIA's API on Daytona's free tiers (every call
+reset, 2026-12-10), so they only suit a pool Daytona can reach. They never run if Daytona asks for credit:
+`run_config.py` refuses to start when Daytona rejects the key or reports the account suspended, and
+stops the whole batch (exit 3) as soon as a trial fails with a credit, billing or suspension error.
+(Daytona's API key cannot read the credit balance; check it on the Daytona dashboard.)
+
+With local Docker each task runs in a Docker container on this machine,
 one at a time, with memory capped at 4 GB: the tasks ask for 8 GB and this laptop has about
 7.6 GB, and the brief asks for at least 4 GB. Run `scripts/prepare_pi_runtime.sh` once first (and
 after changing `plugin/package-lock.json`). Nothing is downloaded twice, because this machine's
@@ -63,12 +72,13 @@ and Node 22, Pi and the plugin's dependencies come from the folder that script m
 read-only at `/opt/pi-runtime`. The first run of each task still downloads its image (about 1 GB or more). Kept
 images build up; remove them when a task list is done:
 `docker images --filter 'reference=*__env-main' -q | xargs -r docker rmi` (Harbor names them
-`<task>__<trial>__env-main`). `--env daytona` runs tasks in Daytona sandboxes instead (4 at a time,
-10 GB disk each, downloads in the cloud); keep each comparison on one of the two.
+`<task>__<trial>__env-main`). `scripts/prefetch_images.sh <dataset-dir> tasks/tuning.txt` builds a
+task list's images ahead of time. Keep each comparison on one of the two platforms.
 
-`run_config.py` refuses to start when Docker or `docker compose` is missing or unreachable, the disk
-has under 30 GB free or the prepared folder is missing (local Docker only), when the budget projection
-exceeds the cap, when any pool model
+`run_config.py` refuses to start when the Daytona account cannot be used (Daytona only), when Docker or
+`docker compose` is missing or unreachable, the disk has under 30 GB free or the prepared folder is
+missing (local Docker only), when the budget projection (money actually paid; $0 when every pool
+model is free) exceeds the cap, when any pool model
 fails a 1-token test call, or (for `heldout*` task lists) when the frozen tag, the HELDOUT.md commit
 or the frozen paths do not check out. Versions: Pi `@earendil-works/pi-coding-agent@1.8.0`, Harbor
 `0.28.0`, agent adapter `harbor_ext.routed_pi:RoutedPi` (a subclass of Harbor's `Pi` adapter,

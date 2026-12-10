@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from scripts.analysis.budget import project_spend
+from scripts.analysis.budget import paid_usd, pool_is_free, project_spend
 import scripts.run_config as run_config
 from harbor_ext.routed_pi import PI_RUNTIME_MOUNT
-from scripts.run_config import REPO, build_harbor_cmd, check_credit, check_docker, check_heldout_guard, graded_environ, preflight_models, tiny_call
+from scripts.run_config import REPO, billing_failure, build_harbor_cmd, check_credit, check_daytona, check_docker, check_heldout_guard, graded_environ, preflight_models, tiny_call
 
 
 @pytest.fixture
@@ -31,6 +31,11 @@ def test_cmd_A_sets_mode_off_and_pinned_model(tasks):
 def test_cmd_runs_on_local_docker_by_default(tasks):
     argv, _ = build_harbor_cmd("A", tasks, 1, "t1")
     assert argv[argv.index("-e") + 1] == "docker"
+
+
+def test_cmd_docker_settings(tasks):
+    argv, _ = build_harbor_cmd("A", tasks, 1, "t1", environment="docker")
+    assert argv[argv.index("-e") + 1] == "docker"
     assert argv[argv.index("-n") + 1] == "1"
     assert argv[argv.index("--override-memory-mb") + 1] == "4096"
     assert argv[argv.index("--agent-setup-timeout-multiplier") + 1] == "3"
@@ -47,17 +52,18 @@ def test_cmd_docker_mounts_pass_harbors_own_validation(tasks):
     assert "--override-storage-mb" not in argv
 
 
-def test_cmd_daytona_keeps_its_storage_override_and_concurrency(tasks):
+def test_cmd_daytona_runs_four_at_a_time_with_4gb_like_docker(tasks):
     argv, _ = build_harbor_cmd("A", tasks, 1, "t1", environment="daytona")
     assert argv[argv.index("-e") + 1] == "daytona"
     assert argv[argv.index("-n") + 1] == "4"
     assert argv[argv.index("--override-storage-mb") + 1] == "10240"
-    assert "--override-memory-mb" not in argv and "--agent-setup-timeout-multiplier" not in argv
+    assert argv[argv.index("--override-memory-mb") + 1] == "4096"
+    assert "--agent-setup-timeout-multiplier" not in argv
     assert "--no-delete" not in argv and "--mounts" not in argv
 
 
 def test_cmd_concurrency_can_be_set(tasks):
-    argv, _ = build_harbor_cmd("A", tasks, 1, "t1", concurrency=2)
+    argv, _ = build_harbor_cmd("A", tasks, 1, "t1", environment="docker", concurrency=2)
     assert argv[argv.index("-n") + 1] == "2"
 
 
@@ -250,3 +256,108 @@ def test_credit_check_skipped_without_openrouter():
 def test_graded_runs_drop_pool_and_price_overrides():
     env = graded_environ({"ROUTER_POOL": "config/test-free/pool.json", "ROUTER_PRICES": "x", "PATH": "/bin", "ROUTER_MODE": "off"})
     assert env == {"PATH": "/bin", "ROUTER_MODE": "off"}
+
+
+@pytest.mark.parametrize("provider,url,key", [
+    ("nvidia", "https://integrate.api.nvidia.com/v1/chat/completions", "NVIDIA_API_KEY"),
+    ("groq", "https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY"),
+])
+@pytest.mark.parametrize("code,body,ok,why", [
+    (401, '{"error":"Unauthorized"}', False, "Unauthorized"),
+    (200, '{"id":"x","choices":[]}', False, "no choices"),
+    (200, '{"id":"x","choices":[{"message":{"content":"hi"}}]}', True, ""),
+])
+def test_preflight_openai_compatible_providers(monkeypatch, provider, url, key, code, body, ok, why):
+    sent = {}
+
+    def fake_post(u, headers, payload):
+        sent.update(url=u, headers=headers, payload=payload)
+        return code, body
+
+    monkeypatch.setattr(run_config, "_post", fake_post)
+    got_ok, err = tiny_call(provider, "some/model", {key: "k-test"})
+    assert got_ok is ok and why in err
+    assert sent["url"] == url and sent["headers"]["authorization"] == "Bearer k-test"
+    assert sent["payload"]["model"] == "some/model"
+
+
+
+# ---------- money actually paid: free providers ----------
+def test_paid_cost_leaves_out_free_providers_and_free_models():
+    receipt = {"usd": {"total": 0.7}, "modelMix": [
+        {"model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b", "usd": 0.39},
+        {"model": "openrouter/nvidia/nemotron-3.5-lightning:free", "usd": 0.01},
+        {"model": "openrouter/anthropic/claude-sonnet-5.5", "usd": 0.3}]}
+    assert paid_usd(receipt) == pytest.approx(0.3)
+    assert paid_usd({"usd": {"total": 0.5}}) == pytest.approx(0.5)  # no per-model mix: count it all
+
+
+def test_pool_is_free_only_when_every_tier_is():
+    assert pool_is_free([{"provider": "nvidia", "modelId": "poolside/laguna-xs-2.1"},
+                         {"provider": "nvidia", "modelId": "nvidia/nemotron-3-ultra-550b-a55b"}])
+    assert not pool_is_free([{"provider": "nvidia", "modelId": "x"}, {"provider": "openrouter", "modelId": "openai/gpt-6-luna"}])
+
+
+def test_budget_counts_nothing_for_runs_on_free_models(tmp_path):
+    runs = tmp_path / "runs"
+    write_trial(runs, "D", "t1__x", 0.4)
+    receipt = runs / "D" / "job" / "t1__x" / "agent" / "router" / "receipt.json"
+    receipt.write_text(json.dumps({"usd": {"total": 0.4}, "modelMix": [{"model": "nvidia/poolside/laguna-xs-2.1", "usd": 0.4}]}))
+    spent, _, _ = project_spend([], runs, {})
+    assert spent == 0
+
+
+# ---------- Daytona: never run when it asks for credit ----------
+@pytest.mark.parametrize("code,body,refused", [
+    (200, '{"items": [], "nextCursor": null}', False),
+    (401, '{"message":"Invalid credentials"}', True),
+    (403, '{"message":"Organization is suspended: Depleted credits"}', True),
+    (0, "timed out", True),
+])
+def test_daytona_check(code, body, refused):
+    errors = check_daytona({"DAYTONA_API_KEY": "dtn-test"}, get=lambda url, key: (code, body))
+    assert bool(errors) is refused
+
+
+def test_daytona_check_refuses_without_a_key():
+    assert check_daytona({}, get=lambda url, key: (200, "{}"))
+
+
+@pytest.mark.parametrize("message,billing", [
+    ("Failed to create sandbox: Organization is suspended: Depleted credits", True),
+    ("Failed to create sandbox: Insufficient credits. Please top up your wallet", True),
+    ("Payment required", True),
+    ("Sandbox build failed for environment 'x': entered error state", False),
+    ("Environment start timed out after 1800.0 seconds", False),
+])
+def test_billing_failure_recognises_daytona_credit_errors(tmp_path, message, billing):
+    t = tmp_path / "job" / "owner__repo-1__abc"
+    t.mkdir(parents=True)
+    (t / "result.json").write_text(json.dumps({"exception_info": {"exception_type": "DaytonaError", "exception_message": message}}))
+    found = billing_failure(tmp_path / "job")
+    assert bool(found) is billing and (not billing or "owner__repo-1__abc" in found)
+
+
+def test_billing_failure_ignores_trials_without_exceptions(tmp_path):
+    t = tmp_path / "job" / "owner__repo-1__abc"
+    t.mkdir(parents=True)
+    (t / "result.json").write_text(json.dumps({"exception_info": None, "verifier_result": {"rewards": {"reward": 0}}}))
+    assert billing_failure(tmp_path / "job") is None
+    assert billing_failure(tmp_path / "missing") is None
+
+
+def test_watched_run_stops_the_batch_when_daytona_asks_for_credit(tmp_path):
+    import sys, time
+    job = tmp_path / "job"
+    t = job / "owner__repo-1__abc"
+    t.mkdir(parents=True)
+    (t / "result.json").write_text(json.dumps({"exception_info": {"exception_type": "DaytonaError",
+                                                                  "exception_message": "Organization is suspended: Depleted credits"}}))
+    start = time.monotonic()
+    code = run_config.run_watched([sys.executable, "-c", "import time; time.sleep(60)"], {}, job, poll_s=0.2)
+    assert code == 3 and time.monotonic() - start < 30
+
+
+def test_watched_run_returns_harbors_exit_code(tmp_path):
+    import sys
+    assert run_config.run_watched([sys.executable, "-c", "raise SystemExit(5)"], {}, tmp_path / "job", poll_s=0.2) == 5
