@@ -1,0 +1,96 @@
+id: software/copperline-agent-platform
+version: 0.1.0
+domain: software
+title: Copperline agent platform
+description: |
+  Copperline's engineers run the Pi coding agent on payments code, by hand and in a nightly CI
+  batch. Every model call from a Pi session or sub-task goes through the routed-harness plugin,
+  which picks a model tier by a versioned policy and sends the call to OpenRouter on one shared
+  team key. The cost dashboard prices the usage OpenRouter reports with each call. The platform
+  team works incidents from its chat channels, runbooks and change log.
+components:
+  - id: pi-sessions
+    use: software/task-runner@1.0.0
+    title: Pi sessions and sub-task runners
+    props: {processes: 6, tasks_per_min: 4, cached_share_bp: 8000, floor_share_bp: 3000, input_tokens: 30000, output_tokens: 800, retry_copies: 0}
+  - id: routed-harness
+    use: software/model-router@1.0.0
+    title: routed-harness plugin (model router)
+    props: {economy_model: openai/gpt-6-luna, standard_model: openai/gpt-6.1-terra, premium_model: anthropic/claude-sonnet-5.5, default_tier: 1, floor_tier: 3, floor_paths: [review, plan], budget_scope: shared, processes: 6, plan_rpm: 30, max_fallbacks: 1, fallback_respects_floor: true, policy_field: floor, api_key: copperline-openrouter}
+  - id: openrouter
+    use: software/llm-provider@1.0.0
+    title: OpenRouter (Anthropic and OpenAI models)
+    props: {economy_model: openai/gpt-6-luna, economy_price: 10, standard_model: openai/gpt-6.1-terra, standard_price: 100, premium_model: anthropic/claude-sonnet-5.5, premium_price: 200, output_price_multiple: 5, cached_price_bp: 500, rpm_per_key: 30, tpm_per_key: 2000000, api_version: v1}
+  - id: cost-meter
+    use: software/usage-meter@1.0.0
+    title: Cost dashboard
+    props: {cached_field: cached_tokens, cached_price_bp: 500, daily_budget_minor: 4500, output_price_multiple: 5}
+  - id: agent-platform-chat
+    use: builtin/chat@1
+    title: "#agent-platform and #ci channels"
+    props:
+      team: platform
+      card: {purpose: "Where platform changes, policy deploys, CI runs and provider notices are announced.", owner: platform team, quirks: ["CI posts in #ci; deploys and provider notices go to #agent-platform."]}
+  - id: runbooks
+    use: builtin/knowledge_base@1
+    title: Platform runbooks
+    props:
+      team: platform
+      card: {purpose: "The platform team's wiki: how the agent platform fits together, its providers and prices, the routing policy, and who is paged.", owner: Amara Osei}
+      docs:
+        - id: kb-platform-overview
+          title: Copperline agent platform overview
+          kind: note
+          owner: Amara Osei
+          lines:
+            - "Copperline engineers use the Pi coding agent (Pi 1.8.0) on payments code: ledger, payouts, refunds and the auth service."
+            - "Nightly CI runs a batch of Pi tasks, six sessions at once. Sub-tasks run as child sessions that receive only a written spec."
+            - "Every model call goes through the routed-harness plugin, which picks a model tier and reasoning effort by a versioned policy."
+            - "Calls go through OpenRouter (one key, one prepaid balance) to Anthropic and OpenAI. The team key allows 30 requests a minute; the router is meant to keep all sessions together under it."
+            - "The router writes one decision record per call to traces/ and a receipt per task, and answers /route in the terminal."
+            - "The cost dashboard prices the usage stream and alerts #agent-platform when the day's spend passes the budget; finance reads it daily."
+            - "Sources: Pi 1.8.0 documentation and source; the routed-harness repository."
+        - id: kb-providers-and-prices
+          title: Providers, prices and prompt caches
+          kind: policy
+          owner: Dev Raman
+          lines:
+            - "Anthropic claude-sonnet-5.5 (large tier): $2.00 input, $10.00 output per million tokens. Prompt cache lives 5 minutes; a cache read costs 0.05x and a cache write 1.25x the input price. Cache reads and writes come in separate usage fields. Source: Anthropic prompt-caching documentation."
+            - "OpenAI gpt-6-luna (small tier): $0.10 input, $0.50 output per million tokens. Caching is automatic; cached tokens are counted inside the input count. Source: OpenAI prompt-caching documentation."
+            - "OpenRouter serves each model from several hosts and keeps a session on one host while sticky routing holds (60 minutes idle). Source: OpenRouter documentation; observed in our own runs on 2026-12-07 and 08."
+            - "A model switch, or a prompt that starts with different tokens, cannot read the previous cache."
+        - id: kb-routing-policy
+          title: Routing policy (policy/policy.yaml)
+          kind: policy
+          owner: Amara Osei
+          lines:
+            - "Tiers: small (gpt-6-luna) and large (claude-sonnet-5.5). Floors: payments and auth paths never run below large."
+            - "Step up after repeated failed commands or turns without progress; step down after calm turns with tests passing; at most four switches per task."
+            - "Cost ceiling: $2.00 per task, enforced inside each session."
+            - "Every policy change bumps the version and is announced in #agent-platform and recorded in the change log."
+        - id: kb-oncall
+          title: Owners and on-call
+          kind: runbook
+          owner: Dev Raman
+          lines:
+            - "Routing plugin and policy: Amara Osei (platform lead), paged first for routing."
+            - "OpenRouter account, key and rate limits: Dev Raman (SRE), paged for the provider."
+            - "Cost dashboard and AI budget: Lina Haddad (FinOps)."
+            - "Whether routing stays on for the payments teams: Priya Nair (engineering manager)."
+            - "Switching routing off or rolling the policy back affects every team at once: agree it with Amara first."
+  - id: change-log
+    use: builtin/audit_log@1
+    title: Policy and config change log
+    props:
+      team: platform
+      card: {purpose: "Every routing-policy version, plugin release and provider setting change, with who made it.", owner: platform team}
+  - id: request-log
+    use: builtin/message_log@1
+    title: OpenRouter activity log
+    props: {partitions: 1, rate_per_min: 120, retention_hours: 24}
+connectors:
+  - {id: c-tasks, from: pi-sessions.tasks_out, to: routed-harness.tasks_in, kind: query}
+  - {id: c-requests, from: routed-harness.requests_out, to: openrouter.requests_in, kind: query}
+  - {id: c-responses, from: openrouter.responses_out, to: routed-harness.responses_in, kind: query}
+  - {id: c-results, from: routed-harness.results_out, to: pi-sessions.results_in, kind: query}
+  - {id: c-usage, from: openrouter.usage_out, to: cost-meter.usage_in, kind: stream}

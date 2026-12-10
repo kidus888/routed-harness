@@ -1,0 +1,266 @@
+id: shared-key-429s
+version: 1.0.3
+world: {id: software/copperline-agent-platform, version: 0.1.0}
+title: Too many requests on one key
+clock_origin: "2026-12-10T08:00:00Z"
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi, the routed-harness plugin, OpenRouter)
+    now: "10:02"
+    deadline: "11:00"
+    goal: Find out why the team key is over its limit, get the CI re-run through, and leave the platform healthy.
+    alert: "OpenRouter is answering 429 Too Many Requests on the team key; Pi tasks in the CI re-run are being turned away."
+    threshold: More than 10 provider 429s in 5 minutes on the team key
+    when: "10:00"
+    channel: pager
+    impact: If this continues, half of the re-run will not finish before the 12:00 release cut.
+    ask: The router is supposed to keep every session under the key's limit together. Why is the key over it, and what do we do now?
+duration_virtual_ms: 10800000
+seed_policy: {fixed: 3319}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-page, at: {t_virtual_ms: 7320000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 8400000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-provider-warning}}}
+personas:
+  - id: dev
+    role: site-reliability-engineer
+    display_name: Dev · SRE
+    tone: Matter-of-fact; worried about the key being throttled for the day.
+    knowledge_scope: [f-301, f-302, f-303]
+    facts:
+      - {id: f-301, text: "Our OpenRouter plan allows 30 requests a minute on the team key. Every session shares that key."}
+      - id: f-302
+        text: "These 429s come from OpenRouter itself. On a normal busy day the router turns the extra requests away before they reach the provider."
+        requires_evidence_ids: [ev-provider-obs]
+      - {id: f-303, text: "I started the re-run of last night's CI batch at 09:00 with the usual six sessions. It sends about four times the normal traffic until it catches up."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [limit, plan, key, rpm]}
+      - {fact_id: f-302, when_asked_about: ["429", 429s, provider, openrouter]}
+      - {fact_id: f-303, when_asked_about: [rerun, re-run, ci, batch, sessions]}
+    fallback_reply: "I own the key and the provider account. What do you need to know?"
+    suggested_questions:
+      - {text: "What is the key's limit?", about: [limit]}
+      - {text: "Where do the 429s come from?", about: [provider]}
+    card:
+      background: Site reliability engineer; owns the OpenRouter account, its key and its limits.
+      responsibilities: [the provider account, keys and rate limits, on call for the provider]
+      saw:
+        - {at: "09:00", what: "Started the re-run of last night's CI batch after the CI outage was fixed."}
+        - {at: "10:00", what: "Paged: OpenRouter is answering 429 Too Many Requests on the team key.", about: ["429", alert]}
+      knows:
+        - The whole team shares one OpenRouter key.
+      normal:
+        - We almost never see a 429 from OpenRouter.
+      relationships:
+        - {person: amara, note: "owns the router"}
+  - id: amara
+    role: platform-lead
+    display_name: Amara · Platform lead
+    tone: Calm; sure the router enforces the limit.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "Policy 1.2.0 went out at 09:30: the router steps down after three calm turns instead of four. Nothing about limits changed."}
+      - id: f-202
+        text: "The router is meant to count all sessions against the key's 30 requests a minute together. Its dashboard says how it is counting right now."
+        requires_evidence_ids: [ev-router-obs]
+      - {id: f-203, text: "Turning routing off sends every session straight to the provider with no limit at all."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [policy, change, deploy, release]}
+      - {fact_id: f-202, when_asked_about: [budget, count, counting, limit, sessions]}
+      - {fact_id: f-203, when_asked_about: ["off", disable, bypass]}
+    fallback_reply: "The router writes one decision record per call. What do you want to look at?"
+    suggested_questions:
+      - {text: "How does the router enforce the key's limit?", about: [budget]}
+    card:
+      background: Platform engineering lead; wrote most of the routing plugin.
+      responsibilities: [the routed-harness plugin and its policy, first on call for routing]
+      saw:
+        - {at: "09:30", what: "Deployed routing policy 1.2.0 after review."}
+      knows:
+        - Every session runs the plugin with the same policy file.
+      normal:
+        - On a busy day the router turns a few requests away itself; the provider never sees them.
+      relationships:
+        - {person: dev, note: "owns the provider key"}
+  - id: tomas
+    role: payments-engineer
+    display_name: Tomás · Payments engineer
+    tone: Friendly, a bit frustrated.
+    knowledge_scope: [f-401, f-402]
+    facts:
+      - {id: f-401, text: "My re-run task was turned away twice with a 429 before it started."}
+      - {id: f-402, text: "Both times the 429 came back in well under a second, before the model had even started."}
+    disclosure:
+      - {fact_id: f-401, when_asked_about: [task, rerun, "429", rejected]}
+      - {fact_id: f-402, when_asked_about: [fast, latency, quick, second]}
+    fallback_reply: "I only know my own task. Ask Dev or Amara about the platform."
+    suggested_questions:
+      - {text: "What happened to your task?", about: [task]}
+    card:
+      background: Payments engineer; uses Pi every day.
+      responsibilities: [refunds service changes]
+      saw:
+        - {at: "09:40", what: "My CI re-run task was rejected with a 429."}
+      knows:
+        - My tasks usually start within a minute.
+      normal:
+        - I have never seen a 429 before.
+      relationships:
+        - {person: dev, note: "runs CI"}
+evidence:
+  - id: ev-ci-msg
+    component_id: agent-platform-chat
+    kind: message
+    title: "#ci"
+    available_from: {t_virtual_ms: 3600000}
+    generator: {name: message.text, params: {sender: "#ci", text: "09:00 Dev: CI is back. Re-running last night's batch now, six sessions."}}
+  - id: ev-release-msg
+    component_id: agent-platform-chat
+    kind: message
+    title: "#agent-platform"
+    available_from: {t_virtual_ms: 5400000}
+    generator: {name: message.text, params: {sender: "#agent-platform", text: "09:30 Amara: routed-harness policy 1.2.0 deployed. Step-down after 3 calm turns (was 4)."}}
+  - id: ev-router-obs
+    component_id: routed-harness
+    kind: log
+    title: routed-harness routing dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness}}
+  - id: ev-provider-obs
+    component_id: openrouter
+    kind: log
+    title: OpenRouter requests and limits
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: openrouter}}
+  - id: ev-runner-obs
+    component_id: pi-sessions
+    kind: log
+    title: Pi sessions and sub-task runners
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions}}
+  - id: ev-meter-obs
+    component_id: cost-meter
+    kind: metric
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter}}
+  - id: ev-msg-provider-warning
+    component_id: openrouter
+    kind: message
+    title: OpenRouter notice
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "OpenRouter", text: "Your key has received sustained 429 responses. Keys that keep exceeding their limit may be throttled further."}}
+  - id: ev-key-rpm
+    component_id: openrouter
+    kind: metric
+    title: 'Team key: requests per minute (OpenRouter activity export)'
+    available_from: {t_virtual_ms: 7260000}
+    generator:
+      name: static.table
+      params:
+        cols: ['minute', 'requests', 'answered 200', 'answered 429']
+        rows:
+          - ['08:50', '24', '24', '0']
+          - ['08:55', '24', '24', '0']
+          - ['09:00', '31', '30', '1']
+          - ['09:05', '40', '30', '10']
+          - ['09:15', '41', '30', '11']
+          - ['09:30', '40', '30', '10']
+          - ['09:45', '39', '30', '9']
+          - ['10:00', '40', '30', '10']
+        note: 'One row per sampled minute, all sessions on the team key together.'
+  - id: ev-or-request-log
+    component_id: openrouter
+    kind: log
+    title: 'OpenRouter request log, team key (09:58-10:00, sample)'
+    available_from: {t_virtual_ms: 7260000}
+    generator:
+      name: static.table
+      params:
+        cols: ['time', 'session', 'model', 'status', 'latency ms', 'response']
+        rows:
+          - ['09:58:01', 'pi-1', 'gpt-6-luna', '200', '1840', 'ok, 6,912 in / 410 out']
+          - ['09:58:03', 'pi-4', 'claude-sonnet-5.5', '200', '7310', 'ok, 41,055 in / 1,288 out']
+          - ['09:58:04', 'pi-6', 'claude-sonnet-5.5', '429', '38', '{"error": {"code": 429, "message": "Rate limit exceeded"}}']
+          - ['09:58:06', 'pi-2', 'gpt-6-luna', '429', '41', '{"error": {"code": 429, "message": "Rate limit exceeded"}}']
+          - ['09:58:09', 'pi-3', 'claude-sonnet-5.5', '200', '6950', 'ok, 38,410 in / 1,102 out']
+          - ['09:58:11', 'pi-5', 'claude-sonnet-5.5', '429', '36', '{"error": {"code": 429, "message": "Rate limit exceeded"}}']
+          - ['09:59:58', 'pi-1', 'claude-sonnet-5.5', '429', '40', '{"error": {"code": 429, "message": "Rate limit exceeded"}}']
+          - ['10:00:02', 'pi-4', 'gpt-6-luna', '200', '1720', 'ok, 7,004 in / 388 out']
+        note: 'Sample of rows; every session appears among the 429s.'
+  - id: ev-router-trace
+    component_id: routed-harness
+    kind: log
+    title: 'routed-harness budget checks, 10:00:00-10:00:59 (traces/)'
+    available_from: {t_virtual_ms: 7260000}
+    generator:
+      name: static.table
+      params:
+        cols: ['session', 'calls allowed', 'budget window', 'decision on last call']
+        rows:
+          - ['pi-1', '7', '7 of 30', 'allow']
+          - ['pi-2', '6', '6 of 30', 'allow']
+          - ['pi-3', '7', '7 of 30', 'allow']
+          - ['pi-4', '6', '6 of 30', 'allow']
+          - ['pi-5', '7', '7 of 30', 'allow']
+          - ['pi-6', '7', '7 of 30', 'allow']
+        note: 'One decision record per call; the budget window is the count the router checked before letting the call out.'
+  - id: ev-provider-status
+    component_id: openrouter
+    kind: log
+    title: 'OpenRouter status page'
+    available_from: {t_virtual_ms: 7200000}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - '09:41 Investigating: elevated error rates for claude-sonnet-5.5 on one provider'
+          - '09:52 Monitoring: a fix has been applied and error rates are returning to normal'
+          - '10:00 Resolved'
+  - id: ev-runbook
+    component_id: agent-platform-chat
+    kind: message
+    title: '#agent-platform (pinned)'
+    available_from: {t_virtual_ms: 0}
+    generator: {name: message.text, params: {sender: '#agent-platform (pinned)', text: 'Provider errors on the team key. 429: the key is over its rate limit; OpenRouter answers {"error": {"code": 429, "message": ...}} (openrouter.ai/docs/api-reference/errors). More keys or accounts do not raise the limit: OpenRouter governs capacity globally (openrouter.ai/docs/api-reference/limits). 502: the model''s provider is down or sent an invalid answer. 503: no provider meets our routing rules. Anthropic''s own codes: 429 rate_limit_error, 529 overloaded_error, 500 api_error (platform.claude.com/docs/en/api/errors).'}}
+actions:
+  - id: act-pause-batch
+    component_id: pi-sessions
+    title: Pause the CI re-run
+    description: Stops new Pi tasks from starting until someone resumes them.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+  - id: act-resume-batch
+    component_id: pi-sessions
+    title: Resume the CI re-run
+    description: Starts the paused tasks again.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: resume_processes, params: {}}}
+  - id: act-rollback-policy
+    component_id: routed-harness
+    title: Roll the routing policy back to 1.1.0
+    description: Ships the previous policy to every team.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: routed-harness, action: set_plugin_field, params: {field: policy_version_1_1_0}}}
+  - id: act-routing-off
+    component_id: routed-harness
+    title: Turn routing off for every team
+    description: Every session calls the provider directly until routing is turned back on.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: routed-harness, action: set_plugin_field, params: {field: routing_off}}}

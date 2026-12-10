@@ -18,3 +18,8 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Sim Hours: the drafts describe each incident's root cause, and the package folder holds the sealed
+# halves (answer keys), rubrics and zips; none is published. The public files are in interim/world/.
+interim/drafts/
+interim/package/

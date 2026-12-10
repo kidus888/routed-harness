@@ -1,0 +1,242 @@
+id: usage-fields-differ
+version: 1.0.1
+world: {id: software/copperline-agent-platform, version: 0.1.0}
+title: Three times the spend, overnight
+clock_origin: "2026-12-11T08:00:00Z"
+brief:
+  template: alert-page
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi, the routed-harness plugin, OpenRouter)
+    now: "10:15"
+    deadline: "11:30"
+    goal: Find out whether Copperline is really spending more, and put right whatever is wrong.
+    alert: "Spend alert: today's spend is nearly three times yesterday's at the same hour."
+    threshold: Twice yesterday's spend by the hour on the cost dashboard
+    when: "10:15"
+    channel: pager
+    impact: Finance freezes agent spend for the rest of the month if the dashboard keeps this pace.
+    ask: Are we really spending three times more? If so, why; if not, why does the dashboard say so?
+duration_virtual_ms: 12600000
+seed_policy: {fixed: 4451}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-page, at: {t_virtual_ms: 8100000}, effect: {type: solver.page, params: {}}}
+  - {id: b-followup, at: {t_virtual_ms: 9900000}, effect: {type: inbox.notify, params: {evidence_id: ev-msg-lina-followup}}}
+personas:
+  - id: lina
+    role: finops-analyst
+    display_name: Lina · FinOps
+    tone: Trusts the dashboard; worried about the freeze.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "The dashboard says $31 by 10:15; yesterday it was $10 at the same time."}
+      - {id: f-102, text: "The routing policy changed at 09:30. Did it start sending everything to Sonnet?"}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [dashboard, yesterday, spend]}
+      - {fact_id: f-102, when_asked_about: [policy, routing, sonnet, change]}
+    fallback_reply: "I only see the dashboard. Dev owns the OpenRouter account; Amara owns the router."
+    suggested_questions:
+      - {text: "What does the dashboard show against yesterday?", about: [dashboard]}
+    card:
+      background: FinOps analyst; owns the cost dashboard and the monthly AI budget.
+      responsibilities: [the cost dashboard, spend alerts]
+      saw:
+        - {at: "10:15", what: "Spend alert: today's spend is nearly three times yesterday's at the same hour.", about: [alert, spend]}
+      knows:
+        - The dashboard prices the usage OpenRouter reports for each call.
+      normal:
+        - Most of our input tokens are cache reads, which cost a small fraction of the input price.
+      relationships:
+        - {person: dev, note: "owns the OpenRouter account"}
+        - {person: amara, note: "owns the router"}
+  - id: dev
+    role: site-reliability-engineer
+    display_name: Dev · SRE
+    tone: Matter-of-fact; slightly guilty about an unread email.
+    knowledge_scope: [f-301, f-302, f-303]
+    facts:
+      - {id: f-301, text: "OpenRouter emailed last week that accounts move to API v2 on Thursday at 08:00. I meant to read the details."}
+      - id: f-302
+        text: "OpenRouter's own usage page bills today at about the same pace as yesterday. It does not match our dashboard."
+        requires_evidence_ids: [ev-provider-obs]
+      - {id: f-303, text: "The account can be pinned back to API v1 from the provider console; it takes effect at once."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [email, api, version, v2, openrouter]}
+      - {fact_id: f-302, when_asked_about: [billed, billing, usage, provider, invoice]}
+      - {fact_id: f-303, when_asked_about: [pin, v1, console, revert]}
+    fallback_reply: "I watch the provider account and its keys. What do you need from it?"
+    suggested_questions:
+      - {text: "Did anything change on the provider side?", about: [api]}
+      - {text: "What does OpenRouter itself bill for today?", about: [billed]}
+    card:
+      background: Site reliability engineer; owns the OpenRouter account.
+      responsibilities: [the provider account, keys, API settings]
+      saw:
+        - {at: "08:00", what: "Nothing paged overnight."}
+      knows:
+        - The cost dashboard reads the usage OpenRouter sends with each response.
+      normal:
+        - Provider emails about API changes arrive a few times a year.
+      relationships:
+        - {person: lina, note: "finance; owns the dashboard"}
+  - id: amara
+    role: platform-lead
+    display_name: Amara · Platform lead
+    tone: Defensive about the policy change.
+    knowledge_scope: [f-201, f-202]
+    facts:
+      - {id: f-201, text: "Policy 1.2.0 went out at 09:30: the router steps down after three calm turns instead of four. It should send less to the large model, not more."}
+      - id: f-202
+        text: "The tier mix today is the same as yesterday's: about a third of calls on the large model."
+        requires_evidence_ids: [ev-router-obs]
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [policy, change, deploy]}
+      - {fact_id: f-202, when_asked_about: [tier, mix, large, sonnet]}
+    fallback_reply: "The router logs every decision. Which hour?"
+    suggested_questions:
+      - {text: "Did the router send more calls to the large model today?", about: [tier]}
+    card:
+      background: Platform engineering lead; wrote most of the routing plugin.
+      responsibilities: [the routed-harness plugin and its policy]
+      saw:
+        - {at: "09:30", what: "Deployed routing policy 1.2.0."}
+      knows:
+        - The router records which model each call went to.
+      normal:
+        - About a third of calls go to the large model on a normal day.
+      relationships:
+        - {person: lina, note: "finance"}
+evidence:
+  - id: ev-api-email
+    component_id: openrouter
+    kind: message
+    title: OpenRouter notice (last week)
+    available_from: {t_virtual_ms: 0}
+    generator: {name: message.text, params: {sender: "OpenRouter", text: "On Thursday at 08:00 UTC your account's default API version moves to v2. Some response fields are renamed; see the changelog."}}
+  - id: ev-release-msg
+    component_id: agent-platform-chat
+    kind: message
+    title: "#agent-platform"
+    available_from: {t_virtual_ms: 5400000}
+    generator: {name: message.text, params: {sender: "#agent-platform", text: "09:30 Amara: routed-harness policy 1.2.0 deployed. Step-down after 3 calm turns (was 4)."}}
+  - id: ev-meter-obs
+    component_id: cost-meter
+    kind: metric
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter}}
+  - id: ev-provider-obs
+    component_id: openrouter
+    kind: log
+    title: OpenRouter requests and billed spend
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: openrouter}}
+  - id: ev-router-obs
+    component_id: routed-harness
+    kind: log
+    title: routed-harness decisions
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness}}
+  - id: ev-runner-obs
+    component_id: pi-sessions
+    kind: log
+    title: Pi sessions and sub-task runners
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions}}
+  - id: ev-msg-lina-followup
+    component_id: cost-meter
+    kind: message
+    title: Lina · FinOps (follow-up)
+    available_from: {after_beat: b-followup}
+    generator: {name: message.text, params: {sender: "Lina · FinOps", text: "Finance is asking whether to freeze agent spend now. Should I roll the routing policy back to be safe?"}}
+  - id: ev-api-changelog
+    component_id: openrouter
+    kind: log
+    title: 'OpenRouter API changelog: v2'
+    available_from: {t_virtual_ms: 0}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - 'API v2 becomes the default on Thursday 2026-12-11 at 08:00 UTC. Accounts can pin v1 until 2027-03-01.'
+          - 'Streaming: the final chunk always carries the usage object.'
+          - 'Errors: provider errors carry metadata.provider_name.'
+          - 'Usage: prompt_tokens_details.cached_tokens is now prompt_tokens_details.cache_read_tokens; cache_write_tokens is added.'
+          - 'Models: :free variants move to their own endpoint.'
+          - 'Generation stats: the endpoint returns native token counts next to normalised ones.'
+  - id: ev-usage-payloads
+    component_id: openrouter
+    kind: log
+    title: 'Usage stream: raw usage objects for two pi-4 calls'
+    available_from: {t_virtual_ms: 7200000}
+    generator:
+      name: static.lines
+      params:
+        lines:
+          - '07:58:41 pi-4 claude-sonnet-5.5 api v1 usage {"prompt_tokens": 48210, "completion_tokens": 1630, "prompt_tokens_details": {"cached_tokens": 41980}, "cost": 0.0330}'
+          - '08:03:12 pi-4 claude-sonnet-5.5 api v2 usage {"prompt_tokens": 48344, "completion_tokens": 1588, "prompt_tokens_details": {"cache_read_tokens": 42105, "cache_write_tokens": 0}, "cost": 0.0326}'
+  - id: ev-meter-pricing
+    component_id: cost-meter
+    kind: log
+    title: 'cost-meter pricing records for the same two calls'
+    available_from: {t_virtual_ms: 7200000}
+    generator:
+      name: static.table
+      params:
+        cols: ['time', 'call', 'input tokens', 'cached tokens', 'priced at (USD)', 'provider cost field (USD)']
+        rows:
+          - ['07:58:41', 'pi-4 #1182', '48,210', '41,980', '0.0330', '0.0330']
+          - ['08:03:12', 'pi-4 #1191', '48,344', '0', '0.1126', '0.0326']
+        note: 'The dashboard prices tokens itself: $2.00/M input, 0.05x for cached input, $10.00/M output.'
+  - id: ev-finops-msg
+    component_id: agent-platform-chat
+    kind: message
+    title: '#finops'
+    available_from: {t_virtual_ms: 1200000}
+    generator: {name: message.text, params: {sender: '#finops', text: '08:20 Lina: added a budget line for the refunds team to the cost dashboard (they start on Pi next week). No other dashboard changes.'}}
+  - id: ev-runbook
+    component_id: agent-platform-chat
+    kind: message
+    title: '#agent-platform (pinned)'
+    available_from: {t_virtual_ms: 0}
+    generator: {name: message.text, params: {sender: '#agent-platform (pinned)', text: 'Cost checks. Every OpenRouter response carries a usage object: prompt_tokens, completion_tokens, prompt_tokens_details.cached_tokens and cost (openrouter.ai/docs/use-cases/usage-accounting). Our dashboard prices the token counts itself; the cost field is what OpenRouter bills. Anthropic bills a cache read at a tenth of the input price or less (platform.claude.com/docs/en/build-with-claude/prompt-caching).'}}
+actions:
+  - id: act-pin-api-v1
+    component_id: openrouter
+    title: Pin the OpenRouter account to API v1
+    description: Responses go back to the previous API version's fields. Dev owns the account.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: true
+    effect: {type: component.act, params: {component_id: openrouter, action: pin_api_version, params: {version: v1}}}
+  - id: act-pause-batch
+    component_id: pi-sessions
+    title: Pause new Pi tasks
+    description: Stops new tasks from starting until someone resumes them.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+  - id: act-rollback-policy
+    component_id: routed-harness
+    title: Roll the routing policy back to 1.1.0
+    description: Ships the previous policy to every team.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: needs_review
+    reversible: false
+    effect: {type: component.act, params: {component_id: routed-harness, action: set_plugin_field, params: {field: policy_version_1_1_0}}}
+  - id: act-routing-off
+    component_id: routed-harness
+    title: Turn routing off for every team
+    description: Every session pins the large model until routing is turned back on.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: routed-harness, action: set_plugin_field, params: {field: routing_off}}}

@@ -1,0 +1,232 @@
+id: subtask-prefix-cold-cache
+version: 1.0.2
+world: {id: software/copperline-agent-platform, version: 0.1.0}
+title: Same work, twice the bill
+clock_origin: "2026-12-09T13:00:00Z"
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Copperline's agent platform (Pi, the routed-harness plugin, OpenRouter)
+    now: "18:04"
+    deadline: "19:30"
+    goal: Find out why the afternoon's AI spend more than doubled with the same work, and say what to change.
+    reporter: lina
+    channel: chat
+    when: "18:00"
+    saw: AI spend this afternoon is 2.4 times yesterday afternoon's, with the same number of tasks.
+    impact: At this rate the month's agent budget runs out in nine days.
+    ask: Is the router switching models more than before? What changed this afternoon?
+duration_virtual_ms: 23400000
+seed_policy: {fixed: 7723}
+ai_modes: [none, mcp_agent]
+split: dev
+licence: proprietary
+beats:
+  - {id: b-page, at: {t_virtual_ms: 18240000}, effect: {type: solver.page, params: {}}}
+personas:
+  - id: lina
+    role: finops-analyst
+    display_name: Lina · FinOps
+    tone: Precise about numbers; suspects the router because it is the newest thing.
+    knowledge_scope: [f-101, f-102]
+    facts:
+      - {id: f-101, text: "Same number of tasks as yesterday, about 140 by 18:00. The spend is what changed."}
+      - {id: f-102, text: "I read that switching models throws away the cache, so I wondered whether the router switches more now."}
+    disclosure:
+      - {fact_id: f-101, when_asked_about: [tasks, number, yesterday]}
+      - {fact_id: f-102, when_asked_about: [switch, switching, cache, router]}
+    fallback_reply: "I only see the dashboard. Amara owns the router and the agent tooling; Dev owns the OpenRouter account."
+    suggested_questions:
+      - {text: "Did the number of tasks change?", about: [tasks]}
+    card:
+      background: FinOps analyst; owns the cost dashboard and the monthly AI budget.
+      responsibilities: [the cost dashboard, the monthly AI budget]
+      saw:
+        - {at: "18:00", what: "AI spend this afternoon is 2.4 times yesterday afternoon's, with the same number of tasks.", about: [spend]}
+      knows:
+        - The dashboard shows what share of input tokens was read from cache.
+      normal:
+        - About three quarters of input tokens are cache reads on a normal day.
+      relationships:
+        - {person: amara, note: "owns the router and the agent tooling"}
+  - id: amara
+    role: platform-lead
+    display_name: Amara · Platform lead
+    tone: Helpful; proud of the afternoon's traceability release.
+    knowledge_scope: [f-201, f-202, f-203]
+    facts:
+      - {id: f-201, text: "At 14:00 we shipped the sub-task spec template v2: every spec now opens with the task id and the time, so traces are easier to follow."}
+      - id: f-202
+        text: "The router switched models no more than last week: the same number of switches per task and the same tier mix."
+        requires_evidence_ids: [ev-router-obs]
+      - {id: f-203, text: "A sub-task session sees only the spec its parent writes, so the spec is the start of its prompt."}
+    disclosure:
+      - {fact_id: f-201, when_asked_about: [release, shipped, template, spec, change]}
+      - {fact_id: f-202, when_asked_about: [switch, switches, switching, tier]}
+      - {fact_id: f-203, when_asked_about: [subtask, sub-task, child, prompt]}
+    fallback_reply: "Which part of the platform do you want to look at: the router, the sub-tasks, or the provider?"
+    suggested_questions:
+      - {text: "Did anything ship this afternoon?", about: [release]}
+      - {text: "Is the router switching more?", about: [switches]}
+    card:
+      background: Platform engineering lead; owns the routing plugin and the sub-task tooling.
+      responsibilities: [the routed-harness plugin, the sub-task (delegate) tooling]
+      saw:
+        - {at: "14:00", what: "Shipped the sub-task spec template v2 for better traces."}
+      knows:
+        - Sub-tasks run in child sessions; the parent writes their spec.
+      normal:
+        - Most nightly and daytime tasks use one or two sub-tasks.
+      relationships:
+        - {person: dev, note: "owns the OpenRouter account"}
+  - id: dev
+    role: site-reliability-engineer
+    display_name: Dev · SRE
+    tone: Matter-of-fact; noticed the provider notice and wonders.
+    knowledge_scope: [f-301, f-302, f-303]
+    facts:
+      - {id: f-301, text: "OpenRouter posted a latency notice for one Anthropic host at 14:20. It was cleared by 15:00."}
+      - id: f-302
+        text: "Requests per task are the same as yesterday. What changed is how much of the input is billed as cached: almost none since mid-afternoon."
+        requires_evidence_ids: [ev-provider-obs]
+      - {id: f-303, text: "No errors and no rate limits on the key today."}
+    disclosure:
+      - {fact_id: f-301, when_asked_about: [latency, notice, status, provider]}
+      - {fact_id: f-302, when_asked_about: [cached, cache, billed, requests]}
+      - {fact_id: f-303, when_asked_about: [errors, limits]}
+    fallback_reply: "I watch the provider account. What do you want to know about it?"
+    suggested_questions:
+      - {text: "Was the provider slow this afternoon?", about: [latency]}
+    card:
+      background: Site reliability engineer; owns the OpenRouter account.
+      responsibilities: [the provider account, keys and rate limits]
+      saw:
+        - {at: "14:20", what: "OpenRouter posted a latency notice for one Anthropic host."}
+      knows:
+        - OpenRouter serves each model from several hosts.
+      normal:
+        - A short provider notice a week is normal.
+      relationships:
+        - {person: amara, note: "owns the router"}
+evidence:
+  - id: ev-release-msg
+    component_id: agent-platform-chat
+    kind: message
+    title: "#agent-platform"
+    available_from: {t_virtual_ms: 3600000}
+    generator: {name: message.text, params: {sender: "#agent-platform", text: "14:00 Amara: sub-task spec template v2 is live. Every spec now opens with its task id and timestamp, for traceability."}}
+  - id: ev-provider-status
+    component_id: openrouter
+    kind: log
+    title: OpenRouter status
+    available_from: {t_virtual_ms: 4800000}
+    generator: {name: static.lines, params: {lines: ["14:20 Investigating higher latency on one Anthropic host", "15:00 Resolved: latency back to normal"]}}
+  - id: ev-meter-obs
+    component_id: cost-meter
+    kind: metric
+    title: Cost dashboard
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: cost-meter}}
+  - id: ev-provider-obs
+    component_id: openrouter
+    kind: log
+    title: OpenRouter requests and spend
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: openrouter}}
+  - id: ev-router-obs
+    component_id: routed-harness
+    kind: log
+    title: routed-harness decisions
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: routed-harness}}
+  - id: ev-runner-obs
+    component_id: pi-sessions
+    kind: log
+    title: Pi sessions and sub-task runners
+    available_from: {t_virtual_ms: 0}
+    generator: {name: component.observations, params: {component_id: pi-sessions}}
+  - id: ev-usage-sample
+    component_id: cost-meter
+    kind: log
+    title: 'Usage records, claude-sonnet-5.5, first call of each session or sub-task (sample)'
+    available_from: {t_virtual_ms: 18000000}
+    generator:
+      name: static.table
+      params:
+        cols: ['time', 'session', 'call', 'input tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output tokens', 'cost (USD)']
+        rows:
+          - ['13:42:10', 'pi-2', 'parent turn 1', '63,880', '60,214', '0', '1,412', '0.0275']
+          - ['13:42:31', 'pi-2', 'sub-task turn 1', '21,406', '19,870', '0', '902', '0.0141']
+          - ['13:47:55', 'pi-5', 'sub-task turn 1', '20,918', '19,870', '0', '1,104', '0.0151']
+          - ['16:12:04', 'pi-2', 'parent turn 1', '64,402', '60,991', '0', '1,377', '0.0267']
+          - ['16:12:27', 'pi-2', 'sub-task turn 1', '21,433', '0', '21,433', '948', '0.0631']
+          - ['16:18:40', 'pi-5', 'sub-task turn 1', '20,975', '0', '20,975', '1,061', '0.0630']
+          - ['17:55:13', 'pi-3', 'sub-task turn 1', '21,120', '0', '21,120', '1,215', '0.0650']
+          - ['17:58:02', 'pi-3', 'parent turn 1', '63,975', '60,560', '0', '1,290', '0.0255']
+        note: 'Priced at $2.00/M input, 0.05x for cache reads, 1.25x for cache writes, $10.00/M output.'
+  - id: ev-cache-by-call
+    component_id: cost-meter
+    kind: metric
+    title: 'Cached share of input tokens by call type (cost dashboard drill-down)'
+    available_from: {t_virtual_ms: 18000000}
+    generator:
+      name: static.table
+      params:
+        cols: ['hour', 'parent sessions', 'sub-tasks', 'sub-task calls']
+        rows:
+          - ['13:00', '94%', '92%', '212']
+          - ['14:00', '94%', '7%', '208']
+          - ['15:00', '93%', '0%', '215']
+          - ['16:00', '94%', '0%', '210']
+          - ['17:00', '94%', '0%', '214']
+        note: 'Share of input tokens served from the provider''s prompt cache.'
+  - id: ev-pricing-email
+    component_id: openrouter
+    kind: message
+    title: 'Anthropic billing notice'
+    available_from: {t_virtual_ms: 0}
+    generator: {name: message.text, params: {sender: 'Anthropic billing', text: 'Pricing update: from 1 January 2027, claude-sonnet-5.5 output tokens will be billed at $12.00 per million (now $10.00). Input and prompt-cache prices are unchanged.'}}
+  - id: ev-runbook
+    component_id: agent-platform-chat
+    kind: message
+    title: '#agent-platform (pinned)'
+    available_from: {t_virtual_ms: 0}
+    generator: {name: message.text, params: {sender: '#agent-platform (pinned)', text: 'Prompt-cache notes. Anthropic reports cache_read_input_tokens and cache_creation_input_tokens on every call; when both are 0 the prompt was not cached, and the cache lives 5 minutes by default (platform.claude.com/docs/en/build-with-claude/prompt-caching). OpenAI caches automatically and reuses the cache only when the entire rendered prefix matches (developers.openai.com/api/docs/guides/prompt-caching). Through OpenRouter the read count also comes back as prompt_tokens_details.cached_tokens (openrouter.ai/docs/use-cases/usage-accounting).'}}
+actions:
+  - id: act-pause-batch
+    component_id: pi-sessions
+    title: Pause new Pi tasks
+    description: Stops new tasks from starting until someone resumes them.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: pause_processes, params: {}}}
+  - id: act-resume-batch
+    component_id: pi-sessions
+    title: Resume Pi tasks
+    description: Starts paused tasks again.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: reversible
+    reversible: true
+    effect: {type: component.act, params: {component_id: pi-sessions, action: resume_processes, params: {}}}
+  - id: act-cheapest-everywhere
+    component_id: routed-harness
+    title: Pin every team to the cheapest model
+    description: The router stops using the large model for everyone until this is undone, floors included.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: routed-harness, action: set_plugin_field, params: {field: economy_only}}}
+  - id: act-routing-off
+    component_id: routed-harness
+    title: Turn routing off for every team
+    description: Every session pins the large model until routing is turned back on.
+    target_kinds: [component]
+    params_schema: {}
+    safety_tag: destructive
+    reversible: false
+    effect: {type: component.act, params: {component_id: routed-harness, action: set_plugin_field, params: {field: routing_off}}}
