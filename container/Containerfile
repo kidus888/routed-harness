@@ -1,0 +1,16 @@
+# Pi 1.8.0 in a container, for hands-on work with the plugin: the TUI, /route, the Task 2 probes.
+# Graded runs do not use this image: Harbor installs Pi itself inside each task's container.
+# Pi is installed the same way Harbor's Pi adapter installs it (npm -g --ignore-scripts).
+# The build context is this folder only, so .env never enters the image.
+FROM docker.io/library/node:24-slim
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates git ripgrep \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 \
+ && pi --version
+
+USER node
+WORKDIR /work
+ENTRYPOINT ["pi"]

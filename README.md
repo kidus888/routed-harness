@@ -18,14 +18,18 @@ Pinned platform: Pi `@earendil-works/pi-coding-agent@1.8.0`, Harbor `0.28.0`.
 
 ## Running Pi by hand (in a container)
 
-Pi has no permission prompts and plugins run with full access, so Pi never runs on the host (brief, "Run Pi in a container"). Graded runs need nothing extra: Harbor installs Pi inside each Daytona sandbox. For hands-on work (the TUI, `/route`, the mid-run probes), use `scripts/pi-container.sh`. It builds `container/Containerfile` (Pi 1.8.0, installed the way Harbor's adapter installs it) and runs it under rootless Podman. The container gets read-only `plugin/`, `policy/` and `config/`, one workspace, one output folder (`experiments/container/<time>/`) and the provider key (`OPENROUTER_API_KEY`). It never gets the repository root, `.env`, your home folder or the Daytona key.
+Pi has no permission prompts and plugins run with full access, so Pi never runs on the host (brief, "Run Pi in a container"). Graded runs need nothing extra: Harbor installs Pi inside each task's own Docker container (or a Daytona sandbox with `--env daytona`). For hands-on work (the TUI, `/route`, the mid-run probes), use `scripts/pi-container.sh`. It builds `container/Containerfile` (Pi 1.8.0, installed the way Harbor's adapter installs it) and runs it under Docker, as your own user (not root), with every Linux capability dropped. The container gets read-only `plugin/`, `policy/` and `config/`, one workspace, one output folder (`experiments/container/<time>/`) and the provider key (`OPENROUTER_API_KEY`). It never gets the repository root, `.env`, your home folder or the Daytona key.
 
 ```sh
-sudo apt install -y podman                         # once
-(cd plugin && npm ci)                              # once
-scripts/pi-container.sh                            # interactive, empty workspace
+sudo apt install -y docker.io docker-buildx docker-compose   # once
+sudo systemctl enable --now docker                           # once
+sudo usermod -aG docker "$USER"                              # once, then log out and back in
+(cd plugin && npm ci)                                        # once
+scripts/pi-container.sh                                      # interactive, empty workspace
 ROUTER_MODE=auto scripts/pi-container.sh -- -p "Say hi" --provider openrouter --model anthropic/claude-sonnet-5.5
 ```
+
+Note the usual Docker trade-off: anything you run while in the `docker` group can get root on this machine. `CONTAINER_ENGINE=podman` runs the same container under rootless Podman instead.
 
 ## Install and run
 
@@ -37,9 +41,34 @@ pi --model routed/auto          # /route explains decisions; /route off pins Pi 
 # One command: a configuration (A, B, D, E, best) on a list of task ids through Harbor
 uv run scripts/run_config.py --config A --tasks tasks/tuning.txt --label tuning-1
 uv run scripts/run_config.py --config D --tasks tasks/smoke.txt --label smoke --dry-run   # checks only
+uv run scripts/run_config.py --config A --tasks tasks/smoke.txt --label smoke --env daytona   # Daytona instead
+
+# After a batch: which trials are valid results, and which tasks to run again
+uv run scripts/analysis/trial_health.py runs/A/tuning-1 --rerun tasks/rerun.txt
 ```
 
-`run_config.py` refuses to start when the budget projection exceeds the cap, when any pool model
+A trial is invalid, and must be re-run rather than counted as unsolved, when Harbor recorded an
+exception or Pi's session ended on an infrastructure error: the provider unreachable (network), no
+credit or a bad key (account), refusals with 429 (rate limit), or a request never answered (no
+reply). Harbor scores those 0 with no exception. `budget.py` still counts what invalid trials spent, but leaves them out of the
+cost per task. Pi retries 8 times (waits of 2 s up to 60 s, about 4 minutes) instead of its default 3,
+the same in every configuration (`PI_SETTINGS` in `harbor_ext/routed_pi.py`).
+
+Graded runs use local Docker: each task runs in a Docker container on this machine (`-e docker`),
+one at a time, with memory capped at 4 GB: the tasks ask for 8 GB and this laptop has about
+7.6 GB, and the brief asks for at least 4 GB. Run `scripts/prepare_pi_runtime.sh` once first (and
+after changing `plugin/package-lock.json`). Nothing is downloaded twice, because this machine's
+connection is slow and unreliable: Harbor keeps each task's image after its first run (`--no-delete`),
+and Node 22, Pi and the plugin's dependencies come from the folder that script made, mounted
+read-only at `/opt/pi-runtime`. The first run of each task still downloads its image (about 1 GB or more). Kept
+images build up; remove them when a task list is done:
+`docker images --filter 'reference=*__env-main' -q | xargs -r docker rmi` (Harbor names them
+`<task>__<trial>__env-main`). `--env daytona` runs tasks in Daytona sandboxes instead (4 at a time,
+10 GB disk each, downloads in the cloud); keep each comparison on one of the two.
+
+`run_config.py` refuses to start when Docker or `docker compose` is missing or unreachable, the disk
+has under 30 GB free or the prepared folder is missing (local Docker only), when the budget projection
+exceeds the cap, when any pool model
 fails a 1-token test call, or (for `heldout*` task lists) when the frozen tag, the HELDOUT.md commit
 or the frozen paths do not check out. Versions: Pi `@earendil-works/pi-coding-agent@1.8.0`, Harbor
 `0.28.0`, agent adapter `harbor_ext.routed_pi:RoutedPi` (a subclass of Harbor's `Pi` adapter,

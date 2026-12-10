@@ -1,0 +1,20 @@
+{
+  "_status": "TEST ONLY (2026-12-08). These models are free: every call costs $0 and OpenRouter reports cost 0. The prices below are BORROWED from the real pool (small = openrouter/openai/gpt-6-luna, large = openrouter/anthropic/claude-sonnet-5.5, config/prices.json) so that the plugin's stay and switch estimates run on real token counts. Any dollar figure computed from this file is fictional and must never appear in RESULTS.md.",
+  "retrieved": "2026-12-08",
+  "reference": {
+    "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+    "why": "Test pool only: the large tier stands in for configuration A's model."
+  },
+  "models": {
+    "openrouter/nvidia/nemotron-3.5-lightning:free": {
+      "input": 0.1, "output": 0.5, "cacheRead": 0.01, "cacheWrite": 0.125, "cacheWrite1h": null,
+      "kind": "explicit-write", "ttlS": 300, "effortBustsCache": false, "aliases": [],
+      "source": "TEST: borrowed from openrouter/openai/gpt-6-luna in config/prices.json; the real price is $0."
+    },
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "input": 2, "output": 10, "cacheRead": 0.1, "cacheWrite": 2.5, "cacheWrite1h": null,
+      "kind": "explicit-write", "ttlS": 300, "effortBustsCache": true, "aliases": [],
+      "source": "TEST: borrowed from openrouter/anthropic/claude-sonnet-5.5 in config/prices.json; the real price is $0."
+    }
+  }
+}

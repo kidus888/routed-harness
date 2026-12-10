@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run Pi 1.8.0 with the routed-harness plugin inside a container (rootless Podman by default).
+# Run Pi 1.8.0 with the routed-harness plugin inside a Docker container (CONTAINER_ENGINE=podman
+# uses rootless Podman instead).
 #
 # The container gets only:
 #   - plugin/, policy/ and config/, read-only, under /opt/routed-harness/ (the plugin looks for
@@ -17,11 +18,11 @@
 #   scripts/pi-container.sh -- -p "Say hi"          # one prompt, then exit
 #   ROUTER_MODE=auto scripts/pi-container.sh --work ~/scratch/repo -- \
 #       --provider openrouter --model anthropic/claude-sonnet-5.5
-# Needs plugin/node_modules (run `npm ci` in plugin/ once). CONTAINER_ENGINE=docker uses Docker.
+# Needs Docker (see README) and plugin/node_modules (run `npm ci` in plugin/ once).
 set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-engine=${CONTAINER_ENGINE:-podman}
+engine=${CONTAINER_ENGINE:-docker}
 image=routed-harness-pi:1.8.0
 work=""
 out="$repo/experiments/container/$(date -u +%Y%m%dT%H%M%SZ)"
@@ -37,6 +38,9 @@ done
 
 [[ -f $repo/.env ]] || { echo "no .env in $repo" >&2; exit 1; }
 [[ -d $repo/plugin/node_modules ]] || { echo "run 'npm ci' in plugin/ first" >&2; exit 1; }
+command -v "$engine" >/dev/null || { echo "$engine is not installed (see README)" >&2; exit 1; }
+"$engine" info >/dev/null 2>&1 || {
+  echo "cannot reach $engine: is the service running, and are you in the docker group? (see README)" >&2; exit 1; }
 
 if [[ -z $work ]]; then
   work=$(mktemp -d)
@@ -73,7 +77,7 @@ provider_keys() {
 if [[ $engine == podman ]]; then
   user=(--userns=keep-id)            # files Pi writes in /work and /out stay yours
 else
-  user=(--user "$(id -u):$(id -g)")
+  user=(--user "$(id -u):$(id -g)")  # Docker: run as you, not as root
 fi
 tty=()
 [[ -t 0 && -t 1 ]] && tty=(-it)

@@ -1,0 +1,8 @@
+{
+  "_status": "TEST ONLY (2026-12-08). Two free OpenRouter models for $0 wiring tests of routing on Daytona. Selected only by setting ROUTER_POOL=config/test-free/pool.json and ROUTER_PRICES=config/test-free/prices.json for harbor_ext.routed_pi:RoutedPi; run_config.py removes both variables, so graded runs always use config/pool.json.",
+  "tiers": [
+    { "name": "small", "provider": "openrouter", "modelId": "nvidia/nemotron-3.5-lightning:free", "defaultEffort": "medium", "contextWindow": 272000 },
+    { "name": "large", "provider": "openrouter", "modelId": "nvidia/nemotron-3-ultra-550b-a55b:free", "defaultEffort": "medium", "contextWindow": 1000000 }
+  ],
+  "pinned": "large"
+}

@@ -3,6 +3,17 @@
 
     uv run scripts/run_config.py --config A --tasks tasks/tuning.txt --label tuning-1
     uv run scripts/run_config.py --config D --tasks tasks/heldout.txt --label heldout --attempts 1
+    uv run scripts/run_config.py --config A --tasks tasks/smoke.txt --label smoke --env daytona
+
+Graded runs use local Docker (user's decision, 2026-12-10): each task runs in a Docker container on
+this machine by default (--env docker), one task at a time,
+with memory capped at 4 GB because the tasks ask for 8 GB and this laptop has about 7.6 GB. Nothing is
+downloaded twice: Harbor keeps each task's image (--no-delete), and Node 22, Pi and the plugin's
+dependencies come from a folder made once by scripts/prepare_pi_runtime.sh (PI_RUNTIME_DIR, default
+~/.cache/routed-harness/pi-runtime), mounted read-only. Setup still gets 18 minutes instead of 6.
+--env daytona runs them in Daytona sandboxes instead (4 at a time, 10 GB disk each, downloads in the
+cloud). Keep each comparison (e.g. A, B and D on the tuning set) on one of the two.
+--env daytona runs them in Daytona sandboxes instead (4 at a time, 10 GB disk each).
 
 Configurations (all through harbor_ext.routed_pi:RoutedPi, so they differ only in these):
     A     ROUTER_MODE=off   -m <pinned tier model>        Pi pinned to the strongest model
@@ -12,6 +23,8 @@ Configurations (all through harbor_ext.routed_pi:RoutedPi, so they differ only i
     best  the routed configuration named in config/best.json
 
 Before starting it refuses when:
+  * with --env docker: Docker or `docker compose` is missing, the Docker service cannot be reached,
+    the disk has less than the brief's 30 GB free, or scripts/prepare_pi_runtime.sh has not finished;
   * the budget projection (scripts/analysis/budget.py) exceeds the cap;
   * any pool model fails one tiny test call (no credit, bad key: an API failure would otherwise be
     scored as a failed task);
@@ -27,6 +40,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -37,12 +51,23 @@ from typing import Callable
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 from scripts.analysis.budget import project_spend  # noqa: E402
+from harbor_ext.routed_pi import PI_RUNTIME_MOUNT  # noqa: E402
 
 DATASET = "swe-rebench/swe-rebench-leaderboard"
 PI_VERSION = "1.8.0"
 AGENT = "harbor_ext.routed_pi:RoutedPi"
 FROZEN_PATHS = ("plugin", "policy", "config", "harbor_ext")
 CONFIGS = ("A", "B", "D", "E", "best")
+PI_RUNTIME_DIR = Path(os.environ.get("PI_RUNTIME_DIR", Path.home() / ".cache/routed-harness/pi-runtime"))
+# Where Harbor runs each task: (default concurrency, overrides).
+# Local Docker: installing Node and Pi in each task container took over Harbor's 6-minute limit on
+# this machine's network (2026-12-10), so setup gets 3 times as long, task images are kept, and
+# Node and Pi come from the prepared folder (mounted in build_harbor_cmd).
+ENVIRONMENTS = {
+    "docker": (1, ["--override-memory-mb", "4096", "--agent-setup-timeout-multiplier", "3", "--no-delete"]),
+    "daytona": (4, ["--override-storage-mb", "10240"]),
+}
+MIN_FREE_DISK_GB = 30
 
 
 def load_pool(repo: Path = REPO) -> dict:
@@ -83,19 +108,46 @@ def read_tasks(tasks_file: Path) -> list[str]:
     return ids
 
 
-def build_harbor_cmd(config: str, tasks_file: Path, attempts: int, label: str, *, concurrency: int = 4,
-                     dataset: str = DATASET, extra_ak: list[str] | None = None, repo: Path = REPO) -> tuple[list[str], dict[str, str]]:
+def build_harbor_cmd(config: str, tasks_file: Path, attempts: int, label: str, *, environment: str = "docker",
+                     concurrency: int | None = None, dataset: str = DATASET, extra_ak: list[str] | None = None,
+                     repo: Path = REPO) -> tuple[list[str], dict[str, str]]:
+    if environment not in ENVIRONMENTS:
+        raise ValueError(f"unknown environment {environment!r} ({', '.join(ENVIRONMENTS)})")
+    default_concurrency, overrides = ENVIRONMENTS[environment]
+    if environment == "docker":
+        mount = {"type": "bind", "source": str(PI_RUNTIME_DIR), "target": str(PI_RUNTIME_MOUNT),
+                 "read_only": True, "bind": {"create_host_path": False}}
+        overrides = [*overrides, "--mounts", json.dumps([mount])]
     model, env = resolve_config(config, repo)
     argv = [
         "uv", "run", "harbor", "run", "-d", dataset, "-a", AGENT, "-m", model,
         "--ak", f"version={PI_VERSION}", *[x for ak in (extra_ak or []) for x in ("--ak", ak)],
-        "-e", "daytona", "-n", str(concurrency), "-k", str(attempts),
-        "--override-storage-mb", "10240", "--env-file", ".env",
+        "-e", environment, "-n", str(concurrency or default_concurrency), "-k", str(attempts),
+        *overrides, "--env-file", ".env",
         "-o", f"runs/{config}", "--job-name", label,
     ]
     for t in read_tasks(tasks_file):
         argv += ["-i", t if "*" in t else f"*{t}"]
     return argv, {**env, "PYTHONPATH": str(repo)}
+
+
+def check_docker(which: Callable = shutil.which, run: Callable = subprocess.run,
+                 free_bytes: Callable = lambda: shutil.disk_usage("/var/lib/docker" if Path("/var/lib/docker").exists() else "/").free,
+                 runtime: Path | None = None) -> list[str]:
+    """Errors that forbid a run on local Docker; empty when it may start."""
+    if which("docker") is None:
+        return ["docker: not installed (see README)"]
+    errors = []
+    if run(["docker", "info"], capture_output=True).returncode != 0:
+        errors.append("docker: cannot reach the Docker service (is it running, and are you in the docker group?)")
+    if run(["docker", "compose", "version"], capture_output=True).returncode != 0:
+        errors.append("docker: 'docker compose' is missing (sudo apt install docker-compose)")
+    free_gb = free_bytes() // 1024 ** 3
+    if free_gb < MIN_FREE_DISK_GB:
+        errors.append(f"docker: {free_gb} GB free on disk; the brief budgets about {MIN_FREE_DISK_GB} GB")
+    if not ((runtime or PI_RUNTIME_DIR) / "READY").is_file():
+        errors.append(f"docker: Node and Pi are not prepared in {runtime or PI_RUNTIME_DIR}: run scripts/prepare_pi_runtime.sh")
+    return errors
 
 
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
@@ -203,19 +255,32 @@ def load_dotenv(path: Path) -> dict[str, str]:
     return out
 
 
+def graded_environ(environ) -> dict[str, str]:
+    """The host environment for a graded run, without pool or price overrides (e.g. the $0 test pool)."""
+    dropped = [k for k in ("ROUTER_POOL", "ROUTER_PRICES") if environ.get(k)]
+    if dropped:
+        print(f"note: ignoring {', '.join(dropped)} (graded runs use config/pool.json and config/prices.json)", file=sys.stderr)
+    return {k: v for k, v in environ.items() if k not in ("ROUTER_POOL", "ROUTER_PRICES")}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", required=True, choices=CONFIGS)
     ap.add_argument("--tasks", required=True, type=Path)
     ap.add_argument("--label", required=True)
     ap.add_argument("--attempts", type=int, default=1)
-    ap.add_argument("--concurrency", type=int, default=4)
+    ap.add_argument("--env", default="docker", choices=list(ENVIRONMENTS),
+                    help="where each task runs: local Docker (default) or Daytona sandboxes")
+    ap.add_argument("--concurrency", type=int, default=None,
+                    help="tasks at a time (default: 1 on docker, 4 on daytona)")
     ap.add_argument("--dataset", default=DATASET)
     ap.add_argument("--ak", action="append", default=[], help="extra agent kwarg, e.g. max_turns=60")
     ap.add_argument("--dry-run", action="store_true", help="print the command and checks; run nothing")
     a = ap.parse_args()
 
     errors = []
+    if a.env == "docker":
+        errors += check_docker()
     if a.tasks.name.startswith("heldout"):
         errors += check_heldout_guard(REPO)
     n = len(read_tasks(a.tasks)) * a.attempts
@@ -234,7 +299,7 @@ def main() -> int:
         errors += [f"preflight: {e}" for e in preflight_models(load_pool()["tiers"], env_file)]
         errors += check_credit(load_pool()["tiers"], env_file, batch_usd)
 
-    argv, env = build_harbor_cmd(a.config, a.tasks, a.attempts, a.label, concurrency=a.concurrency, dataset=a.dataset, extra_ak=a.ak)
+    argv, env = build_harbor_cmd(a.config, a.tasks, a.attempts, a.label, environment=a.env, concurrency=a.concurrency, dataset=a.dataset, extra_ak=a.ak)
     print("env:", " ".join(f"{k}={v}" for k, v in env.items() if k != "PYTHONPATH"))
     print("cmd:", " ".join(argv))
     if errors:
@@ -242,7 +307,7 @@ def main() -> int:
         return 2
     if a.dry_run:
         return 0
-    return subprocess.call(argv, cwd=REPO, env={**os.environ, **env})
+    return subprocess.call(argv, cwd=REPO, env={**graded_environ(os.environ), **env})
 
 
 if __name__ == "__main__":

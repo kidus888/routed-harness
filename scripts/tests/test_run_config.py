@@ -7,7 +7,8 @@ import pytest
 
 from scripts.analysis.budget import project_spend
 import scripts.run_config as run_config
-from scripts.run_config import REPO, build_harbor_cmd, check_credit, check_heldout_guard, preflight_models, tiny_call
+from harbor_ext.routed_pi import PI_RUNTIME_MOUNT
+from scripts.run_config import REPO, build_harbor_cmd, check_credit, check_docker, check_heldout_guard, graded_environ, preflight_models, tiny_call
 
 
 @pytest.fixture
@@ -24,7 +25,79 @@ def test_cmd_A_sets_mode_off_and_pinned_model(tasks):
     assert argv[argv.index("-m") + 1] == f"{pinned['provider']}/{pinned['modelId']}"
     assert env["ROUTER_MODE"] == "off" and env["ROUTER_CONFIG"] == "A"
     assert argv.count("-i") == 2 and "*fabfuel__circuitbreaker-67" in argv
-    assert argv[argv.index("-o") + 1] == "runs/A" and "--override-storage-mb" in argv
+    assert argv[argv.index("-o") + 1] == "runs/A"
+
+
+def test_cmd_runs_on_local_docker_by_default(tasks):
+    argv, _ = build_harbor_cmd("A", tasks, 1, "t1")
+    assert argv[argv.index("-e") + 1] == "docker"
+    assert argv[argv.index("-n") + 1] == "1"
+    assert argv[argv.index("--override-memory-mb") + 1] == "4096"
+    assert argv[argv.index("--agent-setup-timeout-multiplier") + 1] == "3"
+    assert "--no-delete" in argv  # keep each task's image: the next run of the task downloads nothing
+    mounts = json.loads(argv[argv.index("--mounts") + 1])
+    assert mounts == [{"type": "bind", "source": str(run_config.PI_RUNTIME_DIR), "target": str(PI_RUNTIME_MOUNT),
+                       "read_only": True, "bind": {"create_host_path": False}}]
+
+
+def test_cmd_docker_mounts_pass_harbors_own_validation(tasks):
+    from harbor.models.trial.config import EnvironmentConfig
+    argv, _ = build_harbor_cmd("A", tasks, 1, "t1", environment="docker")
+    EnvironmentConfig(type="docker", mounts=json.loads(argv[argv.index("--mounts") + 1]))
+    assert "--override-storage-mb" not in argv
+
+
+def test_cmd_daytona_keeps_its_storage_override_and_concurrency(tasks):
+    argv, _ = build_harbor_cmd("A", tasks, 1, "t1", environment="daytona")
+    assert argv[argv.index("-e") + 1] == "daytona"
+    assert argv[argv.index("-n") + 1] == "4"
+    assert argv[argv.index("--override-storage-mb") + 1] == "10240"
+    assert "--override-memory-mb" not in argv and "--agent-setup-timeout-multiplier" not in argv
+    assert "--no-delete" not in argv and "--mounts" not in argv
+
+
+def test_cmd_concurrency_can_be_set(tasks):
+    argv, _ = build_harbor_cmd("A", tasks, 1, "t1", concurrency=2)
+    assert argv[argv.index("-n") + 1] == "2"
+
+
+def test_cmd_refuses_unknown_environment(tasks):
+    with pytest.raises(ValueError):
+        build_harbor_cmd("A", tasks, 1, "t1", environment="modal")
+
+
+GB = 1024 ** 3
+
+
+def _run(codes):
+    return lambda argv, **kw: subprocess.CompletedProcess(argv, codes.get(" ".join(argv[1:]), 0))
+
+
+@pytest.fixture
+def runtime(tmp_path):
+    (tmp_path / "READY").write_text("node=v22.21.1\npi=1.8.0\n")
+    return tmp_path
+
+
+def test_docker_check_passes_when_ready(runtime):
+    assert check_docker(which=lambda _: "/usr/bin/docker", run=_run({}), free_bytes=lambda: 60 * GB, runtime=runtime) == []
+
+
+def test_docker_check_refuses_when_docker_missing(runtime):
+    errs = check_docker(which=lambda _: None, run=_run({}), free_bytes=lambda: 60 * GB, runtime=runtime)
+    assert len(errs) == 1 and "not installed" in errs[0]
+
+
+def test_docker_check_refuses_unreachable_service_missing_compose_and_low_disk(runtime):
+    errs = check_docker(which=lambda _: "/usr/bin/docker", run=_run({"info": 1, "compose version": 1}),
+                        free_bytes=lambda: 20 * GB, runtime=runtime)
+    assert len(errs) == 3
+    assert "Docker service" in errs[0] and "docker compose" in errs[1] and "20 GB free" in errs[2]
+
+
+def test_docker_check_refuses_until_node_and_pi_are_prepared(tmp_path):
+    errs = check_docker(which=lambda _: "/usr/bin/docker", run=_run({}), free_bytes=lambda: 60 * GB, runtime=tmp_path)
+    assert len(errs) == 1 and "scripts/prepare_pi_runtime.sh" in errs[0]
 
 
 def test_cmd_B_uses_cheapest_and_D_routes_from_A(tasks):
@@ -172,3 +245,8 @@ def test_credit_check_skipped_without_openrouter():
     def boom(env):
         raise AssertionError("must not query OpenRouter")
     assert check_credit([{"provider": "anthropic", "modelId": "m"}], {}, 5.0, credit=boom) == []
+
+
+def test_graded_runs_drop_pool_and_price_overrides():
+    env = graded_environ({"ROUTER_POOL": "config/test-free/pool.json", "ROUTER_PRICES": "x", "PATH": "/bin", "ROUTER_MODE": "off"})
+    assert env == {"PATH": "/bin", "ROUTER_MODE": "off"}

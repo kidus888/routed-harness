@@ -3,8 +3,9 @@
 
 Spend per trial comes from the plugin's receipt (agent/router/receipt.json, usd.total at the
 prices in config/prices.json) and falls back to Harbor's agent_result.cost_usd (Pi's catalog
-price). Cost per task for a configuration is the mean of its measured trials; before a
-configuration has run, the smoke-run estimate is used, and a routed configuration with neither is
+price). Spent counts every trial; cost per task for a configuration is the mean of its valid
+trials (trial_health.py: a run cut short by Harbor or the network looks cheaper than a real one);
+before a configuration has run, the smoke-run estimate is used, and a routed configuration with neither is
 costed at (A + B) / 2.
 
     projected = spent + sum(n_trials * cost_per_task(config)) * MARGIN
@@ -18,18 +19,25 @@ import json
 import statistics
 from pathlib import Path
 
+try:
+    from scripts.analysis.trial_health import check_trial
+except ImportError:  # run as a script from scripts/analysis/
+    from trial_health import check_trial
+
 CAP_USD = 45.0
 MARGIN = 1.3
 ROUTED = {"D", "E", "best"}
 
 
-def trial_costs(runs_dir: Path) -> dict[str, list[float]]:
-    """Cost of every trial in runs_dir, grouped by configuration."""
+def trial_costs(runs_dir: Path, valid_only: bool = False) -> dict[str, list[float]]:
+    """Cost of every trial in runs_dir (or only the valid ones), grouped by configuration."""
     out: dict[str, list[float]] = {}
     for result in runs_dir.rglob("result.json"):
         trial = result.parent
         if not (trial / "agent").is_dir():
             continue  # job-level result.json
+        if valid_only and not check_trial(trial).valid:
+            continue
         cost = None
         config = None
         receipt = trial / "agent" / "router" / "receipt.json"
@@ -57,8 +65,8 @@ def cost_per_task(config: str, measured: dict[str, list[float]], smoke: dict[str
 
 
 def project_spend(plan: list[tuple[str, int]], runs_dir: Path, smoke_costs: dict[str, float], cap: float = CAP_USD) -> tuple[float, float, bool]:
-    measured = trial_costs(runs_dir) if runs_dir.exists() else {}
-    spent = sum(sum(v) for v in measured.values())
+    spent = sum(sum(v) for v in trial_costs(runs_dir).values()) if runs_dir.exists() else 0.0
+    measured = trial_costs(runs_dir, valid_only=True) if runs_dir.exists() else {}
     batch = sum(n * cost_per_task(cfg, measured, smoke_costs) for cfg, n in plan)
     projected = spent + batch * MARGIN
     return spent, projected, projected <= cap
@@ -72,9 +80,10 @@ def main() -> None:
     a = ap.parse_args()
     smoke = json.loads(a.smoke.read_text()) if a.smoke.is_file() else {}
     plan = [(p.split("=")[0], int(p.split("=")[1])) for p in a.plan]
-    measured = trial_costs(a.runs)
+    measured, valid = trial_costs(a.runs), trial_costs(a.runs, valid_only=True)
     for cfg, costs in sorted(measured.items()):
-        print(f"{cfg:>8}: {len(costs)} trials, ${sum(costs):.2f} total, ${statistics.mean(costs):.3f} per task")
+        per_task = f"${statistics.mean(valid[cfg]):.3f} per valid task" if valid.get(cfg) else "no valid trials"
+        print(f"{cfg:>8}: {len(costs)} trials ({len(valid.get(cfg, []))} valid), ${sum(costs):.2f} total, {per_task}")
     spent, projected, ok = project_spend(plan, a.runs, smoke)
     print(f"spent ${spent:.2f}; projected after this plan ${projected:.2f} (x{MARGIN} margin); cap ${CAP_USD:.2f}: {'OK' if ok else 'OVER CAP'}")
 
