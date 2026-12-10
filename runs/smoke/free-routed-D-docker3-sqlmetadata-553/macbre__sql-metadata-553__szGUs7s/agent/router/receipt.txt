@@ -1,0 +1,9 @@
+Routing receipt
+  Calls: 11   decisions: 11   switches: 1   sub-tasks: 0
+  Model mix:
+    openrouter/nvidia/nemotron-3.5-lightning:free    6 calls  $0.0033
+    openrouter/nvidia/nemotron-3-ultra-550b-a55b:free    5 calls  $0.0338
+  Cost: $0.0371  (cached input $0.0004, uncached input $0.0359, cache writes $0.0000, output $0.0009)
+  Cache hit rate: 45.6%  (cache-read tokens / all prompt tokens)
+  Pinned to openrouter/nvidia/nemotron-3-ultra-550b-a55b:free: $0.0559  [ESTIMATE: the same calls replayed on openrouter/nvidia/nemotron-3-ultra-550b-a55b:free with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns]
+  Time spent deciding: 0.02 s

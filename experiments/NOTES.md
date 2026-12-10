@@ -107,3 +107,105 @@ Both runs: `harbor_ext.routed_pi:RoutedPi`, `ROUTER_MODE=off`, `fabfuel__circuit
   files; the generation lookup adds the serving host (`provider_name`) and `service_tier`.
 - **Harbor's trajectory converter drops aborted, empty messages** (`harbor/agents/installed/pi.py`
   1018-1031), so infrastructure failures must be detected from Pi's session files.
+
+## Free routing test: configuration D on a $0 test pool (2026-12-08)
+
+Setup: `ROUTER_MODE=auto ROUTER_ENGINE=rules`, `ROUTER_POOL=config/test-free/pool.json`,
+`ROUTER_PRICES=config/test-free/prices.json` (small = `nvidia/nemotron-3.5-lightning:free`, large =
+`nvidia/nemotron-3-ultra-550b-a55b:free`; prices borrowed from the real pool, so dollar figures are
+fictional), `-m` the large model, `--ak max_turns=25`, Daytona.
+
+- **Daytona can wedge a task's image.** `runs/smoke/free-routed-D-circuitbreaker-67/`: sandbox
+  creation hung until Harbor's 1800 s limit (`EnvironmentStartTimeoutError`; no leftover sandboxes on
+  the account). The retry (`free-routed-D2-circuitbreaker-67/`) failed in 1 s with
+  `SandboxState.BUILD_FAILED`, "Image processing cancelled": Daytona caches the Dockerfile build and
+  kept the cancelled one. `--force-build` does not change Harbor's Dockerfile path
+  (`Image.from_dockerfile`), and the build is not listed among the account's snapshots. Harbor
+  records these as exceptions, not reward 0. `--environment-build-timeout-multiplier 0.25` makes a
+  hang fail in 450 s (a normal start took 48 s).
+- **Routing works end to end** (`runs/smoke/free-routed-D-sqlmetadata-553/`, reward 1.0, 3 min 35 s):
+  26 decisions and 26 usage records; started on small (engine advice, reason `user`); one switch at
+  call 6 (`step_up.no_progress`, effort medium -> high); the first call on the large model read 0
+  cached tokens, as the estimate assumed, and cache reads resumed from the next call. The plugin
+  logged `thinkingBlocksDropped: 6` at the switch (scenario 3's mechanism, observed). OpenRouter
+  served both models from Nvidia under one `session_id`, so the session id survives a model switch.
+  Decision time at most 1 ms per call.
+- **Policy finding 1: exploration counts as "no progress".** The agent made no edit until call 20
+  (it was locating and reading code), so `turns_without_progress: 6` fired at call 6 while it was
+  still exploring. Most tasks begin with 6 or more turns of reading, so this rule will move most
+  tasks to the large tier early.
+- **Policy finding 2: step-down depends on visible tests.** The agent never ran the test suite (it
+  checked its fix with `python3 -c` scripts), so `testsNowPassing` stayed false and
+  `step_down.require_tests_passing` could never fire; the task stayed on the large tier to the end.
+  The receipt shows the routed run costing more than the pinned estimate ($0.188 vs $0.136 at the
+  borrowed prices).
+- **Cache reads come in blocks on this host.** Reported `cacheRead` values are multiples of fixed
+  blocks (2112, 4224, 4384, 13152, 17536, 21920), not the whole prefix, and call 9 read 0 on the same
+  model and host (prompt 15,697). The plugin's warm-prefix estimate overstates cache reads here.
+  Free Nvidia host only; to check on the real pool.
+- **The agent does not start in the repository.** Pi's session `cwd` was `/root` (sql-metadata) and
+  `/` (circuitbreaker); the code is in `/testbed`, and neither `instruction.md` nor `task.toml`
+  (`[environment] workdir` unset) says so. Every configuration pays for the search (5 calls here).
+- **OpenRouter returns 429 for upstream limits.** 2026-12-08, one tool-calling request to each of five
+  free models: `google/gemma-4-31b-it:free` and `particle-ai/particle-1:free` answered HTTP 429
+  "temporarily rate-limited upstream" (the first also on 2026-12-07); the three Nvidia-hosted models
+  answered. Evidence for interim incident S1 (rate limits on a shared key).
+
+## Local Docker instead of Daytona (2026-12-10)
+
+Decision (user, 2026-12-10): run every container in Docker on this laptop (4 CPUs, 7.6 GB RAM,
+61 GB free disk, Wi-Fi); Daytona stays available as `run_config.py --env daytona`. Same free test
+as 2026-12-08 (configuration D, `config/test-free/`, `sql-metadata-553`, `max_turns=25`).
+
+- **Run 1** (`runs/smoke/free-routed-D-docker-sqlmetadata-553/`): building the task's container took
+  10 min 19 s (image download), then installing nvm, Node 22 and Pi in it hit Harbor's 6-minute agent
+  setup limit (`AgentSetupTimeoutError`). Pi never started.
+- **Run 2** (`free-routed-D-docker2-...`, setup limit x3): container ready in 18 s (image still
+  present), then the install ran 8 min 23 s and failed when GitHub reset the connection while
+  cloning nvm (`NonZeroAgentExitCodeError`). Pi never started.
+- **Cause: this connection, not Docker.** On the host itself, three 30 s downloads of nvm's 346 KB
+  archive from GitHub reached 0.5 to 4.9 KB/s; in a container the same file took 80 s, timed out, then
+  took 4 s. Node's 30 MB tarball: 0.18 MB/s on the host, 8 MB/s in a container a minute later.
+- **Harbor deletes each task's image after a run** (`docker compose down --rmi local`), so every run
+  of a task downloads it again; `--no-delete` keeps it (`docker compose down` without `--rmi`).
+- **Change:** `run_config.py --env docker` (the default) passes `--no-delete`, a 3x setup limit and
+  `--mounts` for a folder made once by `scripts/prepare_pi_runtime.sh` (Node 22, Pi 1.8.0 and the
+  plugin's dependencies); `RoutedPi.install()` uses that folder when it is mounted and downloads as
+  Harbor does when it is not (Daytona). The only per-task download left is each task's image, once.
+- **Run 3** (`free-routed-D-docker3-...`, prepared folder mounted): container ready in 13 s, agent
+  setup 4 s (was over 6 min), Pi ran 218 s, tests 3 s; the task image is now kept (3.25 GB, named
+  `<task>__<trial>__env-main`). (A first try failed at once: Harbor's `--mounts` takes Compose's long
+  form, `{"type": "bind", "source", "target", "read_only"}`, not `src:dst:ro`; a test now runs the
+  mount through Harbor's own `EnvironmentConfig`.)
+- **Run 3 scored 0 because of the network, not the model:** 11 calls (26 on Daytona); 14 requests
+  failed with `Connect Timeout Error (openrouter.ai:443, timeout: 10000ms)` and 4 with
+  `read ECONNRESET`; Pi's automatic retry (3 attempts, 2/4/8 s) gave up and the session ended.
+  Harbor recorded reward 0 with no exception, so a pass rate computed from such runs would count
+  network failures as unsolved tasks.
+- **Safeguards (2026-12-10).** (1) Pi's settings now allow 8 automatic retries (2, 4, 8, 16, 32,
+  60, 60, 60 s) instead of 3, in every configuration (`PI_SETTINGS`); runs before this used 3.
+  (2) `scripts/analysis/trial_health.py` marks a trial invalid when Harbor recorded an exception or
+  Pi's session ended on a network, account (credit or key) or no-reply error, and lists the tasks to
+  re-run; `budget.py` leaves invalid trials out of cost per task. On `runs/smoke/` it finds 3 valid
+  and 10 invalid trials: besides the five Harbor exceptions, four "reward 0" runs from 2026-12-07
+  (Sonnet, Haiku, GPT, routed-nocredit) were refused for credit on their first call, and the
+  free-nemotron run got no reply. None of those five was a task the agent failed.
+- **Run 4** (`free-routed-D-docker4-...`, 8 retries): solved (reward 1, both tests pass), valid.
+  Container 6 s, agent setup 2 s, Pi 213 s, tests 4 s. 26 calls (6 small, 20 large), one switch,
+  cache hit 83%; at the borrowed prices routed $0.168 vs pinned estimate $0.126, the same pattern
+  as the Daytona run (policy findings 1 and 2 above). No retry was needed in this run, so the 8-retry
+  setting is not yet tested against a real outage.
+- **Decision (user, 2026-12-10): run the work on Daytona for now.** `run_config.py` defaults to
+  `--env daytona` again; `--env docker` keeps everything above. Pi's 8 retries and the trial checker
+  apply to both.
+- **Daytona check of the updated agent** (`free-routed-D-daytona2-...`, 2026-12-10): with no prepared
+  folder, `RoutedPi` downloaded nvm, Node and Pi as Harbor does (agent setup 28 s) and the plugin
+  setup fell back to `npm ci`; Pi ran with `maxAttempts: 8`. The run then hit OpenRouter's
+  **free-models-per-day** limit (HTTP 429, "Add 10 credits to unlock 1000 free model requests per
+  day"); Pi retried twice and its last event said only "Retry cancelled", so the first version of
+  `trial_health.py` called the run valid. Fixed: a "rate limit" kind, and when retries end without
+  a recognisable error the checker uses the error Pi was retrying. On `runs/smoke/`: 4 valid,
+  11 invalid. Free-model tests are blocked until the daily limit resets, or 10 USD of credit is added.
+- **Decision (user, 2026-12-10, later): graded runs on local Docker.** `run_config.py` defaults to
+  `--env docker` again. Estimate from runs 1 and 4: about 10 min per first image download (much more
+  when the connection is slow), about 4 min per run once the image is kept, one run at a time.

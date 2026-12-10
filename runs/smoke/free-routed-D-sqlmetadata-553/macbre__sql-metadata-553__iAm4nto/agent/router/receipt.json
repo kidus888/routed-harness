@@ -1,0 +1,37 @@
+{
+  "modelMix": [
+    {
+      "model": "openrouter/nvidia/nemotron-3.5-lightning:free",
+      "calls": 6,
+      "usd": 0.0017513200000000002
+    },
+    {
+      "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+      "calls": 20,
+      "usd": 0.18627159999999998
+    }
+  ],
+  "tokens": {
+    "input": 77798,
+    "cacheRead": 293248,
+    "cacheWrite": 0,
+    "output": 3511
+  },
+  "usd": {
+    "cachedInput": 0.028184320000000002,
+    "uncachedInput": 0.1292506,
+    "cacheWrite": 0,
+    "output": 0.030588,
+    "total": 0.18802291999999998
+  },
+  "unpricedCalls": 0,
+  "cacheHitRate": 0.7903278838742366,
+  "pinnedModel": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "pinnedEstimateUsd": 0.135925,
+  "pinnedEstimateLabel": "ESTIMATE: the same calls replayed on openrouter/nvidia/nemotron-3-ultra-550b-a55b:free with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns",
+  "calls": 26,
+  "decisions": 26,
+  "switches": 1,
+  "decideMsTotal": 9,
+  "subtasks": 0
+}

@@ -1,0 +1,35 @@
+{
+  "plugin": "routed-harness",
+  "pluginVersion": "0.1.0",
+  "piVersion": "1.8.0",
+  "policyVersion": "1.1.0",
+  "mode": "auto",
+  "engine": "rules",
+  "child": false,
+  "pool": [
+    {
+      "name": "small",
+      "provider": "openrouter",
+      "modelId": "nvidia/nemotron-3.5-lightning:free",
+      "defaultEffort": "medium",
+      "contextWindow": 272000
+    },
+    {
+      "name": "large",
+      "provider": "openrouter",
+      "modelId": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "defaultEffort": "medium",
+      "contextWindow": 1000000
+    }
+  ],
+  "pinned": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "traceDir": "/logs/agent/router",
+  "runMeta": {
+    "config": "D-free-test",
+    "taskId": "macbre__sql-metadata-553",
+    "attempt": "yxjjvRS",
+    "trial": "macbre__sql-metadata-553__yxjjvRS"
+  },
+  "selectedAtStart": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+  "ts": "2026-12-10T14:08:09.499Z"
+}

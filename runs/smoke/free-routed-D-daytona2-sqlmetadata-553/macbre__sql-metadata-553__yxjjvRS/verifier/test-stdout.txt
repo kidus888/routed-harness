@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+collecting ... collected 2 items
+
+test/test_alter.py::test_alter_table_indices_key FAILED                  [ 50%]
+test/test_alter.py::test_alter_table_indices_index PASSED                [100%]
+
+=================================== FAILURES ===================================
+/testbed/test/test_alter.py:7: AssertionError: assert ['foo_table', 'bar'] == ['foo_table']
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test/test_alter.py::test_alter_table_indices_index
+FAILED test/test_alter.py::test_alter_table_indices_key - AssertionError: ass...
+========================= 1 failed, 1 passed in 0.04s ==========================
+SWE-rebench results:
+FAILED

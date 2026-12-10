@@ -1,0 +1,27 @@
+Inference credentials: 1 mappings across 1 trials
+routed-pi / openrouter (1 trials): OPENROUTER_API_KEY → OPENROUTER_API_KEY; base URL=https://openrouter.ai/api/v1 (best guess; not injected); API format=Agent/SDK default (unknown)
+Selected strategy: _DaytonaDirect
+Creating new AsyncDaytona client
+Building environment from /home/kidus/.cache/harbor/tasks/packages/swe-rebench/macbre__sql-metadata-553/865181de0b21ed0e3c34cf6711b4c4df2cd79a5c8329f5360816439c89789ec4/environment/Dockerfile
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g --ignore-scripts @earendil-works/pi-coding-agent@1.8.0 && pi --version
+Command outputs captured
+Running command: mkdir -p /installed-agent/routed-harness
+Command outputs captured
+Running command: . ~/.nvm/nvm.sh; cd /installed-agent/routed-harness/plugin && if [ -f /opt/pi-runtime/plugin/package-lock.sha256 ] && [ "$(sha256sum package-lock.json | cut -d' ' -f1)" = "$(cat /opt/pi-runtime/plugin/package-lock.sha256)" ]; then cp -R /opt/pi-runtime/plugin/node_modules ./node_modules; else npm ci --omit=dev --ignore-scripts --no-audit --no-fund; fi && mkdir -p ~/.pi/agent && printf '%s\n' '{"cacheWarming": "off", "retry": {"enabled": true, "maxRetries": 8, "baseDelayMs": 2000, "maxAgentDelayMs": 60000}}' > ~/.pi/agent/settings.json
+Command outputs captured
+Running command: mkdir -p /tmp/harbor-pi-agent && chmod 700 /tmp/harbor-pi-agent
+Command outputs captured
+Running command: pi_instruction_f44036fef5744a0dabcbe337271f24a5="$PI_INSTRUCTION_F44036FEF5744A0DABCBE337271F24A5"; unset PI_INSTRUCTION_F44036FEF5744A0DABCBE337271F24A5; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_f44036fef5744a0dabcbe337271f24a5" | pi --print --mode json --session-dir /logs/agent/pi/sessions --provider openrouter --model nvidia/nemotron-3-ultra-550b-a55b:free --extension /tmp/harbor-pi-agent/max-turns.ts --extension /installed-agent/routed-harness/plugin/src/index.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs/smoke/free-routed-D-daytona2-sqlmetadata-553/macbre__sql-metadata-553__yxjjvRS/agent/trajectory.json
+Collecting main service artifacts
