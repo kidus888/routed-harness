@@ -89,7 +89,7 @@ images build up; remove them when a task list is done:
 task list's images ahead of time. Keep each comparison on one of the two platforms.
 
 `run_config.py` refuses to start when the Daytona account cannot be used (Daytona only), when Docker or
-`docker compose` is missing or unreachable, the disk has under 30 GB free or the prepared folder is
+`docker compose` is missing or unreachable, the disk has under 10 GB free (prefetch the images first) or the prepared folder is
 missing (local Docker only), when the budget projection (money actually paid; $0 when every pool
 model is free) exceeds the cap, when any pool model
 fails a 1-token test call, or (for `heldout*` task lists) when the frozen tag, the HELDOUT.md commit

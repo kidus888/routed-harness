@@ -29,7 +29,8 @@ Configurations (all through harbor_ext.routed_pi:RoutedPi, so they differ only i
 Before starting it refuses when:
   * with --env daytona: there is no DAYTONA_API_KEY, Daytona rejects it, or the account is suspended;
   * with --env docker: Docker or `docker compose` is missing, the Docker service cannot be reached,
-    the disk has less than the brief's 30 GB free, or scripts/prepare_pi_runtime.sh has not finished;
+    the disk has less than 10 GB free (the task images, about 30 GB in all as the brief budgets, are
+    built ahead by scripts/prefetch_images.sh), or scripts/prepare_pi_runtime.sh has not finished;
   * the budget projection (scripts/analysis/budget.py, money actually paid) exceeds the cap; a pool
     whose models are all free (budget.FREE_PROVIDERS, e.g. NVIDIA's API) projects $0;
   * any pool model fails one tiny test call (no credit, bad key: an API failure would otherwise be
@@ -39,7 +40,8 @@ Before starting it refuses when:
     test call alone does not prove a run can finish);
   * for a held-out task list: the frozen tag is missing, HELDOUT.md was not committed after it, or
     plugin/, policy/, config/ or harbor_ext/ differ from the tag.
-Output goes to runs/<config>/<label>/.
+It exits 2 when it refuses, or 4 when the only refusal is a busy model API (a preflight call answered
+429, 5xx or timed out), which scripts/run_queue.py waits out. Output goes to runs/<config>/<label>/.
 """
 from __future__ import annotations
 
@@ -77,7 +79,10 @@ ENVIRONMENTS = {
     # Daytona: the same 4 GB memory as local Docker (the brief's minimum), so the two match.
     "daytona": (4, ["--override-storage-mb", "10240", "--override-memory-mb", "4096"]),
 }
-MIN_FREE_DISK_GB = 30
+# Free disk needed to start a run. The brief budgets about 30 GB in all, most of it the task images,
+# which scripts/prefetch_images.sh builds ahead (it stops at 15 GB free); a run then adds a container
+# and logs, a few GB at most.
+MIN_FREE_DISK_GB = 10
 
 
 def load_pool(repo: Path = REPO) -> dict:
@@ -154,7 +159,7 @@ def check_docker(which: Callable = shutil.which, run: Callable = subprocess.run,
         errors.append("docker: 'docker compose' is missing (sudo apt install docker-compose)")
     free_gb = free_bytes() // 1024 ** 3
     if free_gb < MIN_FREE_DISK_GB:
-        errors.append(f"docker: {free_gb} GB free on disk; the brief budgets about {MIN_FREE_DISK_GB} GB")
+        errors.append(f"docker: {free_gb} GB free on disk; a run needs at least {MIN_FREE_DISK_GB} GB")
     if not ((runtime or PI_RUNTIME_DIR) / "READY").is_file():
         errors.append(f"docker: Node and Pi are not prepared in {runtime or PI_RUNTIME_DIR}: run scripts/prepare_pi_runtime.sh")
     return errors
@@ -258,6 +263,8 @@ def _post(url: str, headers: dict[str, str], body: dict) -> tuple[int, str]:
         return e.code, e.read().decode(errors="replace")[:300]
     except urllib.error.URLError as e:
         return 0, str(e.reason)
+    except (TimeoutError, OSError) as e:
+        return 0, f"timed out: {e}" if isinstance(e, TimeoutError) else str(e)
 
 
 # Providers reached with an OpenAI-style chat completions request: endpoint and key name.
@@ -294,6 +301,19 @@ def tiny_call(provider: str, model: str, env: dict[str, str]) -> tuple[bool, str
     else:
         return False, f"no preflight for provider {provider}"
     return code == 200, err
+
+
+# Exit code when the only refusals are preflight calls the model API was too busy to answer
+# (429, 5xx, a timeout): the API is up, so a queue should wait and try again rather than stop.
+BUSY = 4
+_BUSY_REPLY = re.compile(r'"status"\s*:\s*(429|5\d\d)\b|too many requests|overloaded|service unavailable|bad gateway|'
+                         r'gateway time|timed out|temporar', re.IGNORECASE)
+
+
+def refusal_code(errors: list[str]) -> int:
+    """BUSY (4) when every refusal is a preflight call refused for load; 2 for anything else."""
+    busy = all(e.startswith("preflight: ") and _BUSY_REPLY.search(e) for e in errors)
+    return BUSY if errors and busy else 2
 
 
 def preflight_models(tiers: list[dict], env: dict[str, str], call: Callable = tiny_call) -> list[str]:
@@ -394,8 +414,10 @@ def main() -> int:
     print("env:", " ".join(f"{k}={v}" for k, v in env.items() if k != "PYTHONPATH"))
     print("cmd:", " ".join(argv))
     if errors:
-        print("REFUSED:\n  " + "\n  ".join(errors), file=sys.stderr)
-        return 2
+        code = refusal_code(errors)
+        print(("REFUSED (the model API is busy; try again shortly):\n  " if code == BUSY else "REFUSED:\n  ")
+              + "\n  ".join(errors), file=sys.stderr)
+        return code
     if a.dry_run:
         return 0
     run_env = {**graded_environ(os.environ), **env}

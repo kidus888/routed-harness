@@ -8,7 +8,7 @@ import pytest
 from scripts.analysis.budget import paid_usd, pool_is_free, project_spend
 import scripts.run_config as run_config
 from harbor_ext.routed_pi import PI_RUNTIME_MOUNT
-from scripts.run_config import REPO, billing_failure, build_harbor_cmd, check_credit, check_daytona, check_docker, check_heldout_guard, graded_environ, preflight_models, tiny_call
+from scripts.run_config import REPO, BUSY, billing_failure, refusal_code, build_harbor_cmd, check_credit, check_daytona, check_docker, check_heldout_guard, graded_environ, preflight_models, tiny_call
 
 
 @pytest.fixture
@@ -96,9 +96,14 @@ def test_docker_check_refuses_when_docker_missing(runtime):
 
 def test_docker_check_refuses_unreachable_service_missing_compose_and_low_disk(runtime):
     errs = check_docker(which=lambda _: "/usr/bin/docker", run=_run({"info": 1, "compose version": 1}),
-                        free_bytes=lambda: 20 * GB, runtime=runtime)
+                        free_bytes=lambda: 7 * GB, runtime=runtime)
     assert len(errs) == 3
-    assert "Docker service" in errs[0] and "docker compose" in errs[1] and "20 GB free" in errs[2]
+    assert "Docker service" in errs[0] and "docker compose" in errs[1] and "7 GB free" in errs[2]
+
+
+def test_docker_check_accepts_a_disk_already_holding_the_task_images(runtime):
+    # Once the images are prefetched a run needs only a few GB more; 20 GB free is enough.
+    assert check_docker(which=lambda _: "/usr/bin/docker", run=_run({}), free_bytes=lambda: 20 * GB, runtime=runtime) == []
 
 
 def test_docker_check_refuses_until_node_and_pi_are_prepared(tmp_path):
@@ -361,3 +366,21 @@ def test_watched_run_stops_the_batch_when_daytona_asks_for_credit(tmp_path):
 def test_watched_run_returns_harbors_exit_code(tmp_path):
     import sys
     assert run_config.run_watched([sys.executable, "-c", "raise SystemExit(5)"], {}, tmp_path / "job", poll_s=0.2) == 5
+
+
+def test_refusal_code_busy_model_api_is_exit_4():
+    assert refusal_code(['preflight: nvidia/nvidia/nemotron-3-ultra-550b-a55b: {"status":429,"title":"Too Many Requests"}']) == BUSY == 4
+    assert refusal_code(["preflight: nvidia/x: Service Unavailable", "preflight: nvidia/y: timed out"]) == 4
+
+
+def test_refusal_code_anything_else_is_exit_2():
+    assert refusal_code(['preflight: nvidia/x: {"status":401,"title":"Unauthorized"}']) == 2
+    assert refusal_code(['preflight: nvidia/x: {"status":429}', "budget: projected $50.00 exceeds the cap"]) == 2
+    assert refusal_code(["docker: not reachable"]) == 2
+
+
+def test_post_turns_a_read_timeout_into_an_error_not_a_crash(monkeypatch):
+    def slow(*a, **k):
+        raise TimeoutError("The read operation timed out")
+    monkeypatch.setattr(run_config.urllib.request, "urlopen", slow)
+    assert run_config._post("https://example.invalid", {}, {}) == (0, "timed out: The read operation timed out")

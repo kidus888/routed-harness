@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from scripts.run_queue import next_task, task_status
+from scripts.run_queue import after_run, next_task, task_status
 
 
 def make_trial(job: Path, task: str, suffix: str, reward=1, exception=None):
@@ -48,3 +48,16 @@ def test_wait_until_online_waits_out_an_outage():
 def test_wait_until_online_returns_at_once_when_online():
     from scripts.run_queue import wait_until_online
     assert wait_until_online(lambda: True, sleep=lambda s: None) == 0
+
+
+def test_after_run_waits_on_a_busy_model_api_then_gives_up():
+    assert after_run(4, busy_streak=0, max_busy=30) == "wait"
+    assert after_run(4, busy_streak=29, max_busy=30) == "wait"
+    assert after_run(4, busy_streak=30, max_busy=30) == "stop"
+
+
+def test_after_run_stops_on_refusal_or_credit_and_goes_on_otherwise():
+    assert after_run(2, busy_streak=0, max_busy=30) == "stop"
+    assert after_run(3, busy_streak=0, max_busy=30) == "stop"
+    assert after_run(0, busy_streak=5, max_busy=30) == "next"
+    assert after_run(1, busy_streak=0, max_busy=30) == "next"

@@ -9,8 +9,10 @@ an earlier Harbor run), and runs it with scripts/run_config.py as job <label>-<N
 runs/<config>/. A trial that ended on an infrastructure failure (scripts/analysis/trial_health.py)
 is retried in a later pass. When no task is ready it waits --wait-s seconds and looks again; it ends
 when every task has a valid trial or is out of tries. Before each run it waits, without using a
-try, until the model API answers (this machine's Wi-Fi drops). It stops at once if run_config.py
-refuses (exit 2) or Daytona asks for credit (exit 3).
+try, until the model API answers (this machine's Wi-Fi drops). If run_config.py finds the model API
+busy (exit 4: its preflight call got 429, 5xx or a timeout) it waits --busy-wait-s seconds and tries
+the same task again, giving up after --max-busy refusals in a row. It stops at once if run_config.py
+refuses for any other reason (exit 2) or Daytona asks for credit (exit 3).
 """
 from __future__ import annotations
 
@@ -100,6 +102,13 @@ def image_ready(task: str) -> bool:
     return any(r.startswith(t[:32] + "__") and r.endswith("__env-main") for r in out.split())
 
 
+def after_run(code: int, busy_streak: int, max_busy: int) -> str:
+    """What the queue does after run_config.py exits: "next" task, "wait" and retry, or "stop"."""
+    if code == 4:
+        return "wait" if busy_streak < max_busy else "stop"
+    return "stop" if code in (2, 3) else "next"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", required=True)
@@ -107,11 +116,14 @@ def main() -> int:
     ap.add_argument("--label", required=True)
     ap.add_argument("--max-tries", type=int, default=3)
     ap.add_argument("--wait-s", type=int, default=300)
+    ap.add_argument("--busy-wait-s", type=int, default=120)
+    ap.add_argument("--max-busy", type=int, default=30)
     ap.add_argument("--ak", action="append", default=[])
     a = ap.parse_args()
     tasks, config_dir = read_tasks(a.tasks), REPO / "runs" / a.config
     scratch = REPO / "runs" / ".queue"
     scratch.mkdir(parents=True, exist_ok=True)
+    busy_streak = 0
     while True:
         status = task_status(config_dir, a.label)
         left = pending(tasks, status, a.max_tries)
@@ -133,9 +145,16 @@ def main() -> int:
         argv = [sys.executable, str(REPO / "scripts/run_config.py"), "--config", a.config, "--tasks", str(one),
                 "--label", job, "--env", "docker"] + [x for k in a.ak for x in ("--ak", k)]
         code = subprocess.call(argv, cwd=REPO)
-        if code in (2, 3):
+        step = after_run(code, busy_streak, a.max_busy)
+        if step == "wait":
+            busy_streak += 1
+            print(f"[queue] model API busy (exit 4, {busy_streak} in a row); trying {task} again in {a.busy_wait_s} s", flush=True)
+            time.sleep(a.busy_wait_s)
+            continue
+        if step == "stop":
             print(f"[queue] stopped: run_config.py exited {code}", flush=True)
             return code
+        busy_streak = 0
 
 
 if __name__ == "__main__":
