@@ -8,8 +8,8 @@
 #   - one workspace at /work, which Pi may change (default: a new empty folder);
 #   - one output folder at /out for Pi's sessions and the plugin's traces
 #     (default: experiments/container/<UTC time>/);
-#   - OPENROUTER_API_KEY (and ANTHROPIC_API_KEY / OPENAI_API_KEY if present), read from .env
-#     without printing them;
+#   - OPENROUTER_API_KEY and NVIDIA_API_KEY (and ANTHROPIC_API_KEY / OPENAI_API_KEY if present),
+#     read from .env without printing them;
 #   - any ROUTER_MODE, ROUTER_ENGINE, ROUTER_CHILD or ROUTER_RUN_META set in your shell.
 # It never sees the repository root, .env itself, your home folder or DAYTONA_API_KEY.
 #
@@ -70,7 +70,7 @@ fi
 # The provider keys, rewritten from `KEY = "value"` to the KEY=value form --env-file reads.
 # The output goes straight to the container engine through a pipe and is never shown.
 provider_keys() {
-  sed -nE "s/^[[:space:]]*(export[[:space:]]+)?(OPENROUTER_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY)[[:space:]]*=[[:space:]]*[\"']?([^\"']*)[\"']?[[:space:]]*\$/\2=\3/p" \
+  sed -nE "s/^[[:space:]]*(export[[:space:]]+)?(OPENROUTER_API_KEY|NVIDIA_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY)[[:space:]]*=[[:space:]]*[\"']?([^\"']*)[\"']?[[:space:]]*\$/\2=\3/p" \
     "$repo/.env"
 }
 
@@ -82,7 +82,7 @@ fi
 tty=()
 [[ -t 0 && -t 1 ]] && tty=(-it)
 pass=()
-for v in ROUTER_MODE ROUTER_ENGINE ROUTER_CHILD ROUTER_RUN_META; do
+for v in ROUTER_MODE ROUTER_ENGINE ROUTER_CHILD ROUTER_RUN_META ROUTER_SUBTASK_TIMEOUT_S; do
   [[ -n ${!v:-} ]] && pass+=(-e "$v")
 done
 

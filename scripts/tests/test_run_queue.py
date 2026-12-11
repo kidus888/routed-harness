@@ -36,3 +36,15 @@ def test_next_task_skips_tasks_out_of_tries_and_waits_when_none_ready():
     status = {"a__x-1": (1, 1), "b__y-2": (3, 0)}
     assert next_task(tasks, status, lambda t: t != "c__z-3", max_tries=3) is None   # c not ready yet: wait
     assert next_task(tasks, status, lambda t: True, max_tries=3) == "c__z-3"
+
+
+def test_wait_until_online_waits_out_an_outage():
+    from scripts.run_queue import wait_until_online
+    answers, slept = iter([False, False, True]), []
+    waited = wait_until_online(lambda: next(answers), sleep=slept.append, every_s=60)
+    assert waited == 120 and slept == [60, 60]
+
+
+def test_wait_until_online_returns_at_once_when_online():
+    from scripts.run_queue import wait_until_online
+    assert wait_until_online(lambda: True, sleep=lambda s: None) == 0

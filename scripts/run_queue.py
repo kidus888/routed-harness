@@ -8,8 +8,9 @@ Each pass picks the first task in the list that has no valid trial yet, has had 
 an earlier Harbor run), and runs it with scripts/run_config.py as job <label>-<NN> under
 runs/<config>/. A trial that ended on an infrastructure failure (scripts/analysis/trial_health.py)
 is retried in a later pass. When no task is ready it waits --wait-s seconds and looks again; it ends
-when every task has a valid trial or is out of tries. It stops at once if run_config.py refuses
-(exit 2) or Daytona asks for credit (exit 3).
+when every task has a valid trial or is out of tries. Before each run it waits, without using a
+try, until the model API answers (this machine's Wi-Fi drops). It stops at once if run_config.py
+refuses (exit 2) or Daytona asks for credit (exit 3).
 """
 from __future__ import annotations
 
@@ -18,6 +19,8 @@ import json
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Callable
 
@@ -60,6 +63,34 @@ def pending(tasks: list[str], status: dict[str, tuple[int, int]], max_tries: int
     return [t for t in tasks if status.get(t, (0, 0))[1] == 0 and status.get(t, (0, 0))[0] < max_tries]
 
 
+MODEL_API = "https://integrate.api.nvidia.com/v1/models"
+
+
+def online(url: str = MODEL_API) -> bool:
+    """True when the model API answers at all (any HTTP status)."""
+    try:
+        urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "routed-harness"}), timeout=15)
+        return True
+    except urllib.error.HTTPError:
+        return True
+    except Exception:
+        return False
+
+
+def wait_until_online(check: Callable[[], bool] = online, sleep: Callable[[float], None] = time.sleep,
+                      every_s: int = 60) -> int:
+    """Wait until check() is True; returns the seconds waited."""
+    waited = 0
+    while not check():
+        if waited == 0:
+            print(f"[queue] {time.strftime('%H:%M:%S')} offline: the model API does not answer; waiting", flush=True)
+        sleep(every_s)
+        waited += every_s
+    if waited:
+        print(f"[queue] {time.strftime('%H:%M:%S')} back online after {waited} s", flush=True)
+    return waited
+
+
 def image_ready(task: str) -> bool:
     """True when the task's image (prefetched, or kept by Harbor) is in Docker."""
     t = task.lower()
@@ -93,6 +124,7 @@ def main() -> int:
             print(f"[queue] {len(left)} task(s) waiting for images; next look in {a.wait_s} s", flush=True)
             time.sleep(a.wait_s)
             continue
+        wait_until_online()
         n_jobs = len(list(config_dir.glob(f"{a.label}-*"))) if config_dir.is_dir() else 0
         job = f"{a.label}-{n_jobs + 1:02d}"
         one = scratch / f"{job}.txt"
