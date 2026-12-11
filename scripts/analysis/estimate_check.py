@@ -59,7 +59,10 @@ def main() -> None:
     if errs:
         print(f"\nCalls with an estimate and reported usage: {len(errs)}; median |error| {statistics.median(errs):.0%}; max {max(errs):.0%}")
     for r in sw:
-        print(f"Switch at call {r['call']} to {r['model']}: estimate {r['estimate']:.6f} vs actual {r['actual']:.6f} ({r['rel_err']:+.0%})")
+        if r["rel_err"] is None:  # the switched request was refused (e.g. HTTP 429): no tokens to compare
+            print(f"Switch at call {r['call']} to {r['model']}: estimate {r['estimate'] or 0:.6f}, no reported usage (request failed)")
+        else:
+            print(f"Switch at call {r['call']} to {r['model']}: estimate {r['estimate']:.6f} vs actual {r['actual']:.6f} ({r['rel_err']:+.0%})")
 
 
 if __name__ == "__main__":

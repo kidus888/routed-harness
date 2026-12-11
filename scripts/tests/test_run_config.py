@@ -75,6 +75,15 @@ def test_cmd_appends_extra_instruction_files(tasks, tmp_path):
     assert "--extra-instruction-path" not in build_harbor_cmd("D", tasks, 1, "t1")[0]
 
 
+def test_cmd_F_runs_A_model_in_mini_swe_agent_without_the_plugin(tasks):
+    argv, env = build_harbor_cmd("F", tasks, 1, "t1")
+    assert argv[argv.index("-a") + 1] == "mini-swe-agent"
+    assert argv[argv.index("-m") + 1] == "openai/nvidia/nemotron-3-ultra-550b-a55b"
+    assert "version=1.8.0" not in argv and "--mounts" not in argv
+    assert env["OPENAI_BASE_URL"] == "https://integrate.api.nvidia.com/v1"
+    assert "OPENAI_API_KEY" not in env and "ROUTER_MODE" not in env
+
+
 def test_cmd_refuses_unknown_environment(tasks):
     with pytest.raises(ValueError):
         build_harbor_cmd("A", tasks, 1, "t1", environment="modal")

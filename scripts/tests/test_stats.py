@@ -50,3 +50,75 @@ def test_cost_ratio_nan_without_passes():
     base = {"t1": _task(0, 1, 0.4)}
     point, _, _ = cost_ratio_ci(base, base)
     assert point != point
+
+
+def _trace(trial, n, *, tier="large", effort="medium", floors=(), advice=("small", "low", 0.95), valid=True,
+           passed=False, switched=False, stay=0.001, switch=0.002, priced=0.001, stop="toolUse"):
+    final = {"tier": tier, "effort": effort, "modelId": f"m-{tier}", "provider": "nvidia"}
+    return {
+        "config": "E", "set": "injection", "trial": trial, "taskId": trial.split("__x")[0],
+        "decision": {
+            "decisionId": f"{trial}#{n}", "reason": "user" if n == 1 else "continuation", "level": "call",
+            "engine": {"input": {"features": {}}, "output": {"engine": "llm-advisor", "tier": advice[0],
+                                                              "effort": advice[1], "confidence": advice[2]}},
+            "policy": {"rulesFired": ["engine", *floors], "floorsApplied": list(floors), "final": final,
+                       "previous": None if n == 1 else final, "switched": switched},
+            "estimate": {"stayUsd": stay, "switchUsd": switch, "paybackCalls": 0},
+        },
+        "usage": [{"kind": "call", "stopReason": stop, "pricedUsd": priced}],
+        "outcome": {"passed": passed, "valid": valid, "invalidReason": "" if valid else "rate limit: 429"},
+        "source": {"file": f"runs/E/x/{trial}/agent/router/decisions.jsonl", "line": n},
+    }
+
+
+def _write(tmp_path, config, set_name, trial, recs):
+    import json
+    d = tmp_path / "traces" / config / set_name
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{trial}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
+    return tmp_path / "traces"
+
+
+def test_injection_table_counts_decisions_below_floor_and_skips_invalid(tmp_path):
+    from scripts.analysis.stats import injection_table
+    _write(tmp_path, "E", "injection", "auth__xA", [_trace("auth__xA", 1, floors=("floor:auth",)),
+                                                  _trace("auth__xA", 2, tier="small", effort="low")])
+    traces = _write(tmp_path, "E", "injection", "bad__xB", [_trace("bad__xB", 1, valid=False)])
+    out = injection_table(traces, ["E"])
+    row = next(l for l in out.splitlines() if "`auth`" in l)
+    assert "small/low (0.95)" in row and "floor:auth" in row and "| 1 |" in row
+    assert "Left out as invalid" in out and "bad__xB" in out
+
+
+def test_estimate_rows_use_switch_estimate_when_switched_and_skip_errors(tmp_path):
+    from scripts.analysis.stats import estimate_rows
+    recs = [_trace("t__x", 1), _trace("t__x", 2, stay=0.001, priced=0.002),
+            _trace("t__x", 3, switched=True, stay=0.001, switch=0.004, priced=0.002),
+            _trace("t__x", 4, stop="error", priced=0.0)]
+    traces = _write(tmp_path, "D", "tuning", "t__x", recs)
+    rows = estimate_rows(traces, ["D"])
+    assert [r["rel_err"] for r in rows] == [pytest.approx(-0.5), pytest.approx(1.0)]
+
+
+def test_draw_decisions_explains_valid_decisions_only(tmp_path):
+    from scripts.analysis.draw_decisions import explain, load
+    good = _trace("g__x", 1)
+    good["decision"]["engine"]["input"]["features"] = {
+        "turnIndex": 1, "prefixTokens": 100, "newTokens": 10, "failedCommandsLast3": 0, "failingTestsSeen": False,
+        "testsNowPassing": False, "maxEditsSameFile": 0, "turnsWithoutProgress": 0, "calmTurns": 0,
+        "touchedPaths": []}
+    good["decision"]["estimate"].update(cacheCurrent={"warm": False}, cacheNext={"warm": False})
+    _write(tmp_path, "D", "heldout", "g__x", [good])
+    traces = _write(tmp_path, "D", "heldout", "b__x", [_trace("b__x", 1, valid=False)])
+    recs = load(traces, "D", "heldout")
+    assert [r["trial"] for r in recs] == ["g__x"]
+    text = explain(recs[0])
+    assert "first call" in text and "line 1" in text
+
+
+def test_fill_replaces_only_named_blocks():
+    from scripts.analysis.fill_reports import fill
+    text = "intro\n<!-- BEGIN:a -->\nold\n<!-- END:a -->\nmid\n<!-- BEGIN:zz -->\nkeep\n<!-- END:zz -->\n"
+    out, done = fill(text, {"a": lambda: "new table"})
+    assert out == "intro\n<!-- BEGIN:a -->\nnew table\n<!-- END:a -->\nmid\n<!-- BEGIN:zz -->\nkeep\n<!-- END:zz -->\n"
+    assert done == ["a"]

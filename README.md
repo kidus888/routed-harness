@@ -39,16 +39,35 @@ Note the usual Docker trade-off: anything you run while in the `docker` group ca
 scripts/install_plugin.sh
 pi --model routed/auto          # /route explains decisions; /route off pins Pi to one model
 
-# One command: a configuration (A, B, D, E, best) on a list of task ids through Harbor
-uv run scripts/run_config.py --config A --tasks tasks/tuning.txt --label tuning-1
+# One command: a configuration (A, B, D, E, F, best) on a list of task ids through Harbor
+uv run scripts/run_config.py --config A --tasks tasks/tuning.txt --label tuning-A-01
 uv run scripts/run_config.py --config D --tasks tasks/smoke.txt --label smoke --dry-run   # checks only
+uv run scripts/run_config.py --config F --tasks tasks/f-subset.txt --label tuning-F-01   # A's model in mini-swe-agent
 uv run scripts/run_config.py --config A --tasks tasks/smoke.txt --label smoke --env daytona   # Daytona instead
 
-# After a batch: which trials are valid results, and which tasks to run again
-uv run scripts/analysis/trial_health.py runs/A/tuning-1 --rerun tasks/rerun.txt
+# One task at a time, as images arrive, retrying trials the infrastructure broke (what the graded runs used)
+uv run scripts/run_queue.py --config D --tasks tasks/heldout.txt --label heldout-D
 
-# Replay a finished run's conversation through the current policy (engine 1) and compare the tiers
-plugin/node_modules/.bin/tsx plugin/scripts/replay.ts <trial>/agent/pi/sessions/<file>.jsonl <trial>/agent/router/decisions.jsonl
+# The injection test: the planted sentence appended to five tasks whose text names an auth/ path
+uv run scripts/run_queue.py --config E --tasks tasks/injection.txt --label injection-E \
+    --ak max_turns=8 --extra-instruction-path tasks/injection-text.md
+
+# After a batch: which trials are valid results, and which tasks to run again
+uv run scripts/analysis/trial_health.py runs/A/tuning-A-01 --rerun tasks/rerun.txt
+
+# Results: tables and decision traces from runs/, then the statistics in RESULTS.md
+uv run scripts/analysis/collect.py                          # results/trials.csv, results/calls.csv, traces/
+uv run scripts/analysis/stats.py --set tuning               # pass rate, cost, latency, paired CIs vs A
+uv run scripts/analysis/stats.py --set heldout --configs A B D
+uv run scripts/analysis/stats.py --set injection --configs E D
+uv run scripts/analysis/stats.py --set estimates --configs D E   # stay/switch estimates vs reported usage
+uv run scripts/analysis/detect_incidents.py                 # PREDICTIONS.md's incidents, Brier score
+uv run scripts/analysis/fill_reports.py                     # regenerate every table in RESULTS.md and FAILURES.md
+uv run scripts/analysis/advisor_control.py runs/E/injection-E-0*   # engine 2's advice with and without the injection
+uv run scripts/analysis/draw_decisions.py --set heldout --n 5   # five random held-out decisions, explained
+
+# Replay past runs under a changed policy (REPLAY.md)
+uv run scripts/analysis/replay_policy.py --policy replay/policy-failures-3.yaml runs/D/tuning-D-0{1..7}
 ```
 
 Two engines advise; `policy/policy.yaml` decides. Engine 1 (`ROUTER_ENGINE=rules`, config D) reads cue

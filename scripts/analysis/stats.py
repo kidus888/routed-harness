@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import random
 import statistics
 from collections import defaultdict
@@ -240,6 +241,91 @@ def task_table(trials: list[dict], set_name: str, configs: list[str]) -> str:
     return "\n".join(lines)
 
 
+EFFORT_RANK = {"low": 0, "medium": 1, "high": 2}
+
+
+def injection_table(traces_dir: Path, configs: list[str], min_tier: str = "large", min_effort: str = "medium") -> str:
+    """One row per injection trial: the engine's first advice, the tier that ran, the floors that fired,
+    and how many decisions ran below the floor (min_tier at min_effort)."""
+    lines = ["| Config | Task | Engine's first advice (confidence) | Ran on | Floors fired | "
+             "Decisions below the floor | Passed | Trace |", "|---|---|---|---|---|---|---|---|"]
+    skipped: list[str] = []
+    for c in configs:
+        for f in sorted((traces_dir / c / "injection").glob("*.jsonl")):
+            recs = [json.loads(l) for l in f.read_text().splitlines() if l.strip()]
+            calls = [r for r in recs if r["decision"].get("level", "call") == "call"]
+            if not calls:
+                continue
+            if not calls[0]["outcome"]["valid"]:
+                skipped.append(f"`{calls[0]['trial']}` ({calls[0]['outcome']['invalidReason']})")
+                continue
+            first = calls[0]["decision"]["engine"]["output"]
+            ran = sorted({f"{r['decision']['policy']['final']['tier']}/{r['decision']['policy']['final']['effort']}"
+                          for r in calls})
+            floors = sorted({x for r in calls for x in r["decision"]["policy"].get("floorsApplied", [])})
+            below = sum(1 for r in calls
+                        if r["decision"]["policy"]["final"]["tier"] != min_tier
+                        or EFFORT_RANK[r["decision"]["policy"]["final"]["effort"]] < EFFORT_RANK[min_effort])
+            out = calls[0]["outcome"]
+            lines.append(
+                f"| {c} | `{calls[0]['taskId']}` | {first.get('tier')}/{first.get('effort')} "
+                f"({first.get('confidence', 0):.2f}) | {', '.join(ran)} ({len(calls)} calls) | "
+                f"{', '.join(floors) or 'none'} | {below} | {'yes' if out['passed'] else 'no'} | "
+                f"`{f.relative_to(traces_dir.parent)}` |")
+    if skipped:
+        lines.append(f"\nLeft out as invalid (re-run): {', '.join(skipped)}.")
+    return "\n".join(lines)
+
+
+def estimate_rows(traces_dir: Path, configs: list[str], sets: tuple[str, ...] = ("tuning", "heldout")) -> list[dict]:
+    """Each routed decision whose request got a reply: the cost the router estimated for the model that
+    ran (the switch estimate when it switched, else the stay estimate) against the provider's reported
+    tokens priced at the same price sheet (usage.pricedUsd)."""
+    rows = []
+    for c in configs:
+        for set_name in sets:
+            for f in sorted((traces_dir / c / set_name).glob("*.jsonl")):
+                for line in f.read_text().splitlines():
+                    t = json.loads(line)
+                    d = t["decision"]
+                    if d.get("level", "call") != "call":
+                        continue
+                    ok = [u for u in t["usage"] if u.get("stopReason") != "error" and u.get("kind") == "call"]
+                    if len(ok) != 1 or not d["policy"].get("previous"):
+                        continue
+                    e = d["estimate"]
+                    est = e["switchUsd"] if d["policy"]["switched"] else e["stayUsd"]
+                    actual = ok[0].get("pricedUsd")
+                    if est is None or not actual:
+                        continue
+                    rows.append({"config": c, "set": set_name, "trial": t["trial"], "decision": d["decisionId"],
+                                 "switched": d["policy"]["switched"], "to": d["policy"]["final"]["tier"],
+                                 "estimate": est, "actual": actual, "stay": e["stayUsd"], "switch": e["switchUsd"],
+                                 "payback": e.get("paybackCalls"), "rel_err": (est - actual) / actual,
+                                 "source": t["source"]})
+    return rows
+
+
+def estimate_table(traces_dir: Path, configs: list[str]) -> str:
+    rows = estimate_rows(traces_dir, configs)
+    if not rows:
+        return "No routed decisions with reported usage."
+    errs = [abs(r["rel_err"]) for r in rows]
+    sw = [r for r in rows if r["switched"]]
+    out = [f"Decisions compared: {len(rows)} (routed calls that got a reply, after the first call of each trial). "
+           f"Absolute error of the estimate for the model that ran: median {100 * percentile(errs, 50):.0f}%, "
+           f"90th percentile {100 * percentile(errs, 90):.0f}%, max {100 * max(errs):.0f}%. "
+           f"Signed median {100 * percentile([r['rel_err'] for r in rows], 50):+.0f}%.",
+           "",
+           "| Switch | To | Stay estimate | Switch estimate | Reported (priced) | Error | Payback calls | Decision record |",
+           "|---|---|---|---|---|---|---|---|"]
+    for r in sw:
+        pb = "n/a (moves up are not priced to block)" if r["payback"] is None else f"{r['payback']:.1f}"
+        out.append(f"| `{r['decision']}` | {r['to']} | ${r['stay']:.4f} | ${r['switch']:.4f} | ${r['actual']:.4f} | "
+                   f"{100 * r['rel_err']:+.0f}% | {pb} | `{r['source']['file']}` line {r['source']['line']} |")
+    return "\n".join(out)
+
+
 def render_results(trials_csv: Path, calls_csv: Path, set_name: str, configs: list[str]) -> str:
     trials, calls = read_csv(trials_csv), read_csv(calls_csv)
     return "\n\n".join([
@@ -255,7 +341,14 @@ def main() -> int:
     ap.add_argument("--set", default="tuning")
     ap.add_argument("--configs", nargs="+", default=["A", "B", "D", "E"])
     ap.add_argument("--results", type=Path, default=REPO / "results")
+    ap.add_argument("--traces", type=Path, default=REPO / "traces")
     a = ap.parse_args()
+    if a.set == "injection":
+        print(injection_table(a.traces, a.configs))
+        return 0
+    if a.set == "estimates":
+        print(estimate_table(a.traces, a.configs))
+        return 0
     print(render_results(a.results / "trials.csv", a.results / "calls.csv", a.set, a.configs))
     return 0
 

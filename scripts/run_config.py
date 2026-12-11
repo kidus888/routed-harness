@@ -68,7 +68,13 @@ DATASET = "swe-rebench/swe-rebench-leaderboard"
 PI_VERSION = "1.8.0"
 AGENT = "harbor_ext.routed_pi:RoutedPi"
 FROZEN_PATHS = ("plugin", "policy", "config", "harbor_ext")
-CONFIGS = ("A", "B", "D", "E", "best")
+CONFIGS = ("A", "B", "D", "E", "F", "best")
+# Configuration F: A's model in a second Harbor agent (mini-swe-agent, through LiteLLM). NVIDIA's API
+# is OpenAI-compatible, so LiteLLM reaches it as openai/<model> at this base URL, with the NVIDIA key
+# passed as OPENAI_API_KEY at run time (never printed). LiteLLM has no price for the model, so
+# mini-swe-agent's own cost tracking is told to ignore that.
+SECOND_AGENT = "mini-swe-agent"
+NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 PI_RUNTIME_DIR = Path(os.environ.get("PI_RUNTIME_DIR", Path.home() / ".cache/routed-harness/pi-runtime"))
 # Where Harbor runs each task: (default concurrency, overrides).
 # Local Docker: installing Node and Pi in each task container took over Harbor's 6-minute limit on
@@ -102,6 +108,11 @@ def resolve_config(config: str, repo: Path = REPO) -> tuple[str, dict[str, str]]
             raise ValueError(f"config/best.json names {best!r}; expected D or E")
         model, env = resolve_config(best, repo)
         return model, {**env, "ROUTER_CONFIG": "best", "ROUTER_BEST_IS": best}
+    if config == "F":
+        if pool["pinned"]["provider"] != "nvidia":
+            raise ValueError("configuration F is set up for the NVIDIA pool only")
+        return f"openai/{pool['pinned']['modelId']}", {
+            "ROUTER_CONFIG": "F", "OPENAI_BASE_URL": NVIDIA_BASE_URL, "MSWEA_COST_TRACKING": "ignore_errors"}
     table = {
         "A": (a, {"ROUTER_MODE": "off"}),
         "B": (b, {"ROUTER_MODE": "off"}),
@@ -130,14 +141,15 @@ def build_harbor_cmd(config: str, tasks_file: Path, attempts: int, label: str, *
     if environment not in ENVIRONMENTS:
         raise ValueError(f"unknown environment {environment!r} ({', '.join(ENVIRONMENTS)})")
     default_concurrency, overrides = ENVIRONMENTS[environment]
-    if environment == "docker":
+    second = config == "F"
+    if environment == "docker" and not second:
         mount = {"type": "bind", "source": str(PI_RUNTIME_DIR), "target": str(PI_RUNTIME_MOUNT),
                  "read_only": True, "bind": {"create_host_path": False}}
         overrides = [*overrides, "--mounts", json.dumps([mount])]
     model, env = resolve_config(config, repo)
     argv = [
-        "uv", "run", "harbor", "run", "-d", dataset, "-a", AGENT, "-m", model,
-        "--ak", f"version={PI_VERSION}", *[x for ak in (extra_ak or []) for x in ("--ak", ak)],
+        "uv", "run", "harbor", "run", "-d", dataset, "-a", SECOND_AGENT if second else AGENT, "-m", model,
+        *([] if second else ["--ak", f"version={PI_VERSION}"]), *[x for ak in (extra_ak or []) for x in ("--ak", ak)],
         "-e", environment, "-n", str(concurrency or default_concurrency), "-k", str(attempts),
         *overrides, "--env-file", ".env",
         "-o", f"runs/{config}", "--job-name", label,
@@ -427,6 +439,8 @@ def main() -> int:
     if a.dry_run:
         return 0
     run_env = {**graded_environ(os.environ), **env}
+    if a.config == "F":
+        run_env["OPENAI_API_KEY"] = env_file.get("NVIDIA_API_KEY", "")
     if a.env == "daytona":
         return run_watched(argv, run_env, REPO / argv[argv.index("-o") + 1] / a.label)
     return subprocess.call(argv, cwd=REPO, env=run_env)
