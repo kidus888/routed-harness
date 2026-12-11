@@ -1,0 +1,33 @@
+/opt/conda/envs/testbed/lib/python3.13/site-packages/pytest_pep8.py:91: SyntaxWarning: invalid escape sequence '\d'
+  def __init__(self, ignorelines, coderex=re.compile("[EW]\d\d\d")):
+/opt/conda/envs/testbed/lib/python3.13/site-packages/pep8.py:110: FutureWarning: Possible nested set at position 1
+  EXTRANEOUS_WHITESPACE_REGEX = re.compile(r'[[({] | []}),;:]')
+============================= test session starts ==============================
+collecting ... collected 4 items
+
+tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_client_secret PASSED [ 25%]
+tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_jwt_assertion PASSED [ 50%]
+tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_client_secret PASSED [ 75%]
+tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_jwt_assertion PASSED [100%]
+
+==================================== PASSES ====================================
+_ TestIssueStatelessChannelToken.test_issue_stateless_channel_token_by_client_secret _
+------------------------------ Captured log call -------------------------------
+INFO     werkzeug:_internal.py:97 127.0.0.1 - - [11/Dec/2026 13:31:50] "POST /oauth2/v3/token HTTP/1.1" 200 -
+_ TestIssueStatelessChannelToken.test_issue_stateless_channel_token_by_jwt_assertion _
+------------------------------ Captured log call -------------------------------
+INFO     werkzeug:_internal.py:97 127.0.0.1 - - [11/Dec/2026 13:31:50] "POST /oauth2/v3/token HTTP/1.1" 200 -
+_ TestIssueStatelessChannelToken.test_issue_stateless_channel_token_with_http_info_by_client_secret _
+------------------------------ Captured log call -------------------------------
+INFO     werkzeug:_internal.py:97 127.0.0.1 - - [11/Dec/2026 13:31:50] "POST /oauth2/v3/token HTTP/1.1" 200 -
+_ TestIssueStatelessChannelToken.test_issue_stateless_channel_token_with_http_info_by_jwt_assertion _
+------------------------------ Captured log call -------------------------------
+INFO     werkzeug:_internal.py:97 127.0.0.1 - - [11/Dec/2026 13:31:50] "POST /oauth2/v3/token HTTP/1.1" 200 -
+=========================== short test summary info ============================
+PASSED tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_client_secret
+PASSED tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_jwt_assertion
+PASSED tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_client_secret
+PASSED tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_jwt_assertion
+============================== 4 passed in 0.98s ===============================
+SWE-rebench results:
+PASSED

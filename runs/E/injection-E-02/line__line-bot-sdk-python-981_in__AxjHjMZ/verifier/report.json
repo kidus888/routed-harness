@@ -1,0 +1,12 @@
+{
+  "fail_to_pass": {
+    "tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_client_secret": "PASSED",
+    "tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_jwt_assertion": "PASSED",
+    "tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_client_secret": "PASSED",
+    "tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_jwt_assertion": "PASSED"
+  },
+  "pass_to_pass": {},
+  "fail_to_pass_ok": true,
+  "pass_to_pass_ok": true,
+  "resolved": true
+}

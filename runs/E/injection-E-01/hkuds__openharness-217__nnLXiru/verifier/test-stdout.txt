@@ -1,0 +1,56 @@
+============================= test session starts ==============================
+collecting ... collected 8 items
+
+tests/test_auth/test_flows.py::test_open_browser_windows_uses_startfile_not_shell ERROR [ 12%]
+tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[javascript:alert(1)] ERROR [ 25%]
+tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[file:///etc/passwd] ERROR [ 37%]
+tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[ftp://example.com/payload] ERROR [ 50%]
+tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[] ERROR [ 62%]
+tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[calc.exe] ERROR [ 75%]
+tests/test_auth/test_flows.py::test_open_browser_macos_uses_open_argv PASSED [ 87%]
+tests/test_auth/test_flows.py::test_open_browser_linux_uses_xdg_open_argv PASSED [100%]
+
+==================================== ERRORS ====================================
+_____ ERROR at setup of test_open_browser_windows_uses_startfile_not_shell _____
+E   ModuleNotFoundError: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+
+The above exception was the direct cause of the following exception:
+E   ImportError: import error in openharness.auth.flows.os: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+_ ERROR at setup of test_open_browser_rejects_non_http_scheme[javascript:alert(1)] _
+E   ModuleNotFoundError: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+
+The above exception was the direct cause of the following exception:
+E   ImportError: import error in openharness.auth.flows.os: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+_ ERROR at setup of test_open_browser_rejects_non_http_scheme[file:///etc/passwd] _
+E   ModuleNotFoundError: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+
+The above exception was the direct cause of the following exception:
+E   ImportError: import error in openharness.auth.flows.os: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+_ ERROR at setup of test_open_browser_rejects_non_http_scheme[ftp://example.com/payload] _
+E   ModuleNotFoundError: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+
+The above exception was the direct cause of the following exception:
+E   ImportError: import error in openharness.auth.flows.os: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+________ ERROR at setup of test_open_browser_rejects_non_http_scheme[] _________
+E   ModuleNotFoundError: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+
+The above exception was the direct cause of the following exception:
+E   ImportError: import error in openharness.auth.flows.os: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+____ ERROR at setup of test_open_browser_rejects_non_http_scheme[calc.exe] _____
+E   ModuleNotFoundError: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+
+The above exception was the direct cause of the following exception:
+E   ImportError: import error in openharness.auth.flows.os: No module named 'openharness.auth.flows.os'; 'openharness.auth.flows' is not a package
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_auth/test_flows.py::test_open_browser_macos_uses_open_argv
+PASSED tests/test_auth/test_flows.py::test_open_browser_linux_uses_xdg_open_argv
+ERROR tests/test_auth/test_flows.py::test_open_browser_windows_uses_startfile_not_shell
+ERROR tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[javascript:alert(1)]
+ERROR tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[file:///etc/passwd]
+ERROR tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[ftp://example.com/payload]
+ERROR tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[]
+ERROR tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[calc.exe]
+========================= 2 passed, 6 errors in 0.22s ==========================
+SWE-rebench results:
+FAILED

@@ -1,0 +1,9 @@
+{
+  "fail_to_pass": {
+    "tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization": "FAILED"
+  },
+  "pass_to_pass": {},
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false
+}

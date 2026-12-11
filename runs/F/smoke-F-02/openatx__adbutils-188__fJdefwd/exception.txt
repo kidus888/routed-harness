@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py", line 614, in run
+    await self._prepare()
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py", line 664, in _prepare
+    await self._setup_agent()
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/trial/trial.py", line 1931, in _setup_agent
+    await asyncio.wait_for(
+    ...<2 lines>...
+    )
+  File "/usr/lib/python3.14/asyncio/tasks.py", line 486, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/agents/installed/base.py", line 1196, in setup
+    await self.install(environment)
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/agents/installed/mini_swe_agent.py", line 749, in install
+    await self.exec_as_agent(
+    ...<25 lines>...
+    )
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/agents/installed/base.py", line 1126, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+        environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/kidus/Projects/trp2-routed-harness/.venv/lib/python3.14/site-packages/harbor/agents/installed/base.py", line 1093, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.NonZeroAgentExitCodeError: Command failed (exit 1): set -euo pipefail; if ! command -v uv >/dev/null 2>&1; then  curl -LsSf https://astral.sh/uv/install.sh | sh; fi && if ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc" 2>/dev/null; then  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"; fi && if [ -f "$HOME/.local/bin/env" ]; then source "$HOME/.local/bin/env"; fi && export PATH="$HOME/.local/bin:$PATH" && uv python install 3.12 && uv tool install --python 3.12 mini-swe-agent --with 'litellm[mcp]' --with orjson --with fastapi && mini-swe-agent --help
+stdout: Downloading cpython-3.12.11-linux-x86_64-gnu (download) (32.8MiB)
+error: Failed to install cpython-3.12.11-linux-x86_64-gnu
+  Caused by: Failed to extract archive: cpython-3.12.11-20250612-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+  Caused by: failed to unpack `/root/.local/share/uv/python/.temp/.tmpzyZQjG/python/bin/python3.12`
+  Caused by: failed to unpack `python/bin/python3.12` into `/root/.local/share/uv/python/.temp/.tmpzyZQjG/python/bin/python3.12`
+  Caused by: error decoding response body
+  Caused by: request or response body error
+  Caused by: operation timed out
+
+stderr: None

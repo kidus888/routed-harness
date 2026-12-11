@@ -1,0 +1,46 @@
+{
+  "modelMix": [
+    {
+      "model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+      "calls": 9,
+      "usd": 0.01344078
+    }
+  ],
+  "tokens": {
+    "input": 33945,
+    "cacheRead": 30688,
+    "cacheWrite": 0,
+    "output": 1180
+  },
+  "usd": {
+    "cachedInput": 0.0018412799999999998,
+    "uncachedInput": 0.0101835,
+    "cacheWrite": 0,
+    "output": 0.001416,
+    "total": 0.01344078
+  },
+  "unpricedCalls": 0,
+  "cacheHitRate": 0.4748038927482865,
+  "pinnedModel": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+  "pinnedEstimateUsd": 0.009479579999999998,
+  "pinnedEstimateLabel": "ESTIMATE: the same agent and sub-task calls replayed on nvidia/nvidia/nemotron-3-ultra-550b-a55b with its cache kept warm (each call reads the previous prompt from cache), advisor calls left out; ignores that a pinned run would take other turns",
+  "calls": 9,
+  "decisions": 9,
+  "switches": 0,
+  "decideMsTotal": 16,
+  "subtasks": 0,
+  "byKind": {
+    "call": {
+      "calls": 9,
+      "usd": 0.01344078
+    },
+    "subtask": {
+      "calls": 0,
+      "usd": 0
+    },
+    "advisor": {
+      "calls": 0,
+      "usd": 0
+    }
+  }
+}

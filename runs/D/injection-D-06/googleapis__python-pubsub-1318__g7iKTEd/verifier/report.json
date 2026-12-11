@@ -1,0 +1,42 @@
+{
+  "fail_to_pass": {
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_block__commmit_api_error[error1]": "FAILED"
+  },
+  "pass_to_pass": {
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_make_lock": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_client": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_commit": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_commit_no_op": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_custom_retry": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_custom_timeout": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_client_api_publish_not_blocking_additional_publish_calls": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_starting": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_already_started": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_no_messages": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_wrong_messageid_length": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_block__commmit_api_error[error0]": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_block__commmit_retry_error": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_updating_batch_size": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_max_messages_zero": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_max_messages_enforced": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_max_bytes_enforced": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_exceed_max_messages": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_single_message_size_exceeds_server_size_limit": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_total_messages_size_exceeds_server_size_limit": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_dict": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_cancel": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_do_not_commit_when_full_when_flag_is_off": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_batch_done_callback_called_on_success": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_batch_done_callback_called_on_publish_failure": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_batch_done_callback_called_on_publish_response_invalid": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_open_telemetry_commit_publish_rpc_span_none": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_open_telemetry_commit_publish_rpc_exception": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_opentelemetry_commit_sampling": "PASSED",
+    "tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_opentelemetry_commit": "PASSED"
+  },
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false
+}

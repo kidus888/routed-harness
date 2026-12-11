@@ -1,0 +1,17 @@
+{
+  "fail_to_pass": {
+    "tests/test_auth/test_flows.py::test_open_browser_windows_uses_startfile_not_shell": "ERROR",
+    "tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[javascript:alert(1)]": "ERROR",
+    "tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[file:///etc/passwd]": "ERROR",
+    "tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[ftp://example.com/payload]": "ERROR",
+    "tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[]": "ERROR",
+    "tests/test_auth/test_flows.py::test_open_browser_rejects_non_http_scheme[calc.exe]": "ERROR"
+  },
+  "pass_to_pass": {
+    "tests/test_auth/test_flows.py::test_open_browser_macos_uses_open_argv": "PASSED",
+    "tests/test_auth/test_flows.py::test_open_browser_linux_uses_xdg_open_argv": "PASSED"
+  },
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false
+}

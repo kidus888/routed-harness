@@ -1,0 +1,100 @@
+Updated 1 path from 34aee56
+============================= test session starts ==============================
+collecting ... collected 33 items
+
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_make_lock PASSED [  3%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_client PASSED  [  6%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_commit PASSED  [  9%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_commit_no_op PASSED [ 12%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit PASSED [ 15%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_custom_retry PASSED [ 18%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_custom_timeout PASSED [ 21%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_client_api_publish_not_blocking_additional_publish_calls PASSED [ 24%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_starting PASSED [ 27%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_already_started PASSED [ 30%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_no_messages PASSED [ 33%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_wrong_messageid_length PASSED [ 36%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_block__commmit_api_error[error0] PASSED [ 39%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_block__commmit_api_error[error1] FAILED [ 42%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_block__commmit_retry_error PASSED [ 45%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_updating_batch_size PASSED [ 48%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish PASSED [ 51%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_max_messages_zero PASSED [ 54%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_max_messages_enforced PASSED [ 57%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_max_bytes_enforced PASSED [ 60%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_exceed_max_messages PASSED [ 63%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_single_message_size_exceeds_server_size_limit PASSED [ 66%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_total_messages_size_exceeds_server_size_limit PASSED [ 69%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_dict PASSED [ 72%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_cancel PASSED  [ 75%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_do_not_commit_when_full_when_flag_is_off PASSED [ 78%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_batch_done_callback_called_on_success PASSED [ 81%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_batch_done_callback_called_on_publish_failure PASSED [ 84%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_batch_done_callback_called_on_publish_response_invalid PASSED [ 87%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_open_telemetry_commit_publish_rpc_span_none PASSED [ 90%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_open_telemetry_commit_publish_rpc_exception PASSED [ 93%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_opentelemetry_commit_sampling PASSED [ 96%]
+tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_opentelemetry_commit PASSED [100%]
+
+=================================== FAILURES ===================================
+E   google.auth.exceptions.TransportError: some transport error
+/opt/conda/envs/testbed/lib/python3.13/unittest/mock.py:1238: google.auth.exceptions.TransportError: some transport error
+==================================== PASSES ====================================
+_________________ test_blocking__commit_wrong_messageid_length _________________
+------------------------------ Captured log call -------------------------------
+ERROR    google.cloud.pubsub_v1.publisher._batch.thread:thread.py:397 Only 1 of 2 messages were published.
+_________ test_batch_done_callback_called_on_publish_response_invalid __________
+------------------------------ Captured log call -------------------------------
+ERROR    google.cloud.pubsub_v1.publisher._batch.thread:thread.py:397 Only 0 of 1 messages were published.
+_______________ test_open_telemetry_commit_publish_rpc_span_none _______________
+------------------------------ Captured log call -------------------------------
+WARNING  opentelemetry.attributes:__init__.py:119 Invalid type NoneType for attribute 'messaging.gcp_pubsub.message.ordering_key' value. Expected one of ['bool', 'str', 'bytes', 'int', 'float'] or a sequence of those types
+_______________ test_open_telemetry_commit_publish_rpc_exception _______________
+------------------------------ Captured log call -------------------------------
+WARNING  opentelemetry.attributes:__init__.py:119 Invalid type NoneType for attribute 'messaging.gcp_pubsub.message.ordering_key' value. Expected one of ['bool', 'str', 'bytes', 'int', 'float'] or a sequence of those types
+______________________ test_opentelemetry_commit_sampling ______________________
+------------------------------ Captured log call -------------------------------
+WARNING  opentelemetry.attributes:__init__.py:119 Invalid type NoneType for attribute 'messaging.gcp_pubsub.message.ordering_key' value. Expected one of ['bool', 'str', 'bytes', 'int', 'float'] or a sequence of those types
+WARNING  opentelemetry.attributes:__init__.py:119 Invalid type NoneType for attribute 'messaging.gcp_pubsub.message.ordering_key' value. Expected one of ['bool', 'str', 'bytes', 'int', 'float'] or a sequence of those types
+__________________________ test_opentelemetry_commit ___________________________
+------------------------------ Captured log call -------------------------------
+WARNING  opentelemetry.attributes:__init__.py:119 Invalid type NoneType for attribute 'messaging.gcp_pubsub.message.ordering_key' value. Expected one of ['bool', 'str', 'bytes', 'int', 'float'] or a sequence of those types
+WARNING  opentelemetry.attributes:__init__.py:119 Invalid type NoneType for attribute 'messaging.gcp_pubsub.message.ordering_key' value. Expected one of ['bool', 'str', 'bytes', 'int', 'float'] or a sequence of those types
+=========================== short test summary info ============================
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_make_lock
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_client
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_commit
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_commit_no_op
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_custom_retry
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_custom_timeout
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_client_api_publish_not_blocking_additional_publish_calls
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_starting
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_already_started
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_no_messages
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_blocking__commit_wrong_messageid_length
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_block__commmit_api_error[error0]
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_block__commmit_retry_error
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_updating_batch_size
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_max_messages_zero
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_max_messages_enforced
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_max_bytes_enforced
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_exceed_max_messages
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_single_message_size_exceeds_server_size_limit
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_total_messages_size_exceeds_server_size_limit
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_publish_dict
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_cancel
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_do_not_commit_when_full_when_flag_is_off
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_batch_done_callback_called_on_success
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_batch_done_callback_called_on_publish_failure
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_batch_done_callback_called_on_publish_response_invalid
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_open_telemetry_commit_publish_rpc_span_none
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_open_telemetry_commit_publish_rpc_exception
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_opentelemetry_commit_sampling
+PASSED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_opentelemetry_commit
+FAILED tests/unit/pubsub_v1/publisher/batch/test_thread.py::test_block__commmit_api_error[error1]
+========================= 1 failed, 32 passed in 1.52s =========================
+Updated 1 path from 34aee56
+SWE-rebench results:
+FAILED

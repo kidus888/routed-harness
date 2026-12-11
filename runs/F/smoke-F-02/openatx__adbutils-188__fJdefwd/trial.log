@@ -1,0 +1,15 @@
+Skipping image OS validation for hb__bf4970cea3bbf66c3a3bad29d8a1dfa5: docker inspect returned 1
+Running command: set -euo pipefail; if ! command -v uv >/dev/null 2>&1; then  curl -LsSf https://astral.sh/uv/install.sh | sh; fi && if ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc" 2>/dev/null; then  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"; fi && if [ -f "$HOME/.local/bin/env" ]; then source "$HOME/.local/bin/env"; fi && export PATH="$HOME/.local/bin:$PATH" && uv python install 3.12 && uv tool install --python 3.12 mini-swe-agent --with 'litellm[mcp]' --with orjson --with fastapi && mini-swe-agent --help
+Command failed
+Trial openatx__adbutils-188__fJdefwd failed: Command failed (exit 1): set -euo pipefail; if ! command -v uv >/dev/null 2>&1; then  curl -LsSf https://astral.sh/uv/install.sh | sh; fi && if ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc" 2>/dev/null; then  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"; fi && if [ -f "$HOME/.local/bin/env" ]; then source "$HOME/.local/bin/env"; fi && export PATH="$HOME/.local/bin:$PATH" && uv python install 3.12 && uv tool install --python 3.12 mini-swe-agent --with 'litellm[mcp]' --with orjson --with fastapi && mini-swe-agent --help
+stdout: Downloading cpython-3.12.11-linux-x86_64-gnu (download) (32.8MiB)
+error: Failed to install cpython-3.12.11-linux-x86_64-gnu
+  Caused by: Failed to extract archive: cpython-3.12.11-20250612-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz
+  Caused by: failed to unpack `/root/.local/share/uv/python/.temp/.tmpzyZQjG/python/bin/python3.12`
+  Caused by: failed to unpack `python/bin/python3.12` into `/root/.local/share/uv/python/.temp/.tmpzyZQjG/python/bin/python3.12`
+  Caused by: error decoding response body
+  Caused by: request or response body error
+  Caused by: operation timed out
+
+stderr: None
+Collecting main service artifacts

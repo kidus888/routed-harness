@@ -1,0 +1,33 @@
+Updated 1 path from 895aebf
+============================= test session starts ==============================
+collecting ... collected 1 item
+
+tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_sign_in_state_serialization_deserialization _______________
+tests/hosting_core/app/_oauth/test_sign_in_state.py:36: in test_sign_in_state_serialization_deserialization
+    json.dump(json_data, f)
+/opt/conda/envs/testbed/lib/python3.12/json/__init__.py:179: in dump
+    for chunk in iterable:
+                 ^^^^^^^^
+/opt/conda/envs/testbed/lib/python3.12/json/encoder.py:432: in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+/opt/conda/envs/testbed/lib/python3.12/json/encoder.py:406: in _iterencode_dict
+    yield from chunks
+/opt/conda/envs/testbed/lib/python3.12/json/encoder.py:439: in _iterencode
+    o = _default(o)
+        ^^^^^^^^^^^
+/opt/conda/envs/testbed/lib/python3.12/json/encoder.py:180: in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+E   TypeError: Object of type Activity is not JSON serializable
+============================= slowest 10 durations =============================
+0.01s setup    tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization
+0.00s call     tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization
+0.00s teardown tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization
+=========================== short test summary info ============================
+FAILED tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization - TypeError: Object of type Activity is not JSON serializable
+============================== 1 failed in 6.67s ===============================
+Updated 1 path from 895aebf
+SWE-rebench results:
+FAILED

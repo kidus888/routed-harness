@@ -1,0 +1,165 @@
+Updated 1 path from 895aebf
+============================= test session starts ==============================
+collecting ... collected 1 item
+
+tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_sign_in_state_serialization_deserialization _______________
+tests/hosting_core/app/_oauth/test_sign_in_state.py:31: in test_sign_in_state_serialization_deserialization
+    assert (
+E   AssertionError: assert {'type': 'message', 'id': 'activity_456', 'timestamp': datetime.datetime(2024, 1, 1, 12, 0, tzinfo=TzInfo(0)), 'local_timestamp': None, 'local_timezone': None, 'service_url': 'https://service.url', 'from_property': {'id': 'user_1', 'name': None, 'aad_object_id': None, 'role': None, 'agentic_user_id': None, 'agentic_app_id': None, 'tenant_id': None}, 'conversation': {'is_group': None, 'conversation_type': None, 'id': 'conv_1', 'name': None, 'aad_object_id': None, 'role': None, 'tenant_id': None, 'properties': None}, 'recipient': {'id': 'bot_1', 'name': None, 'aad_object_id': None, 'role': None, 'agentic_user_id': None, 'agentic_app_id': None, 'tenant_id': None}, 'text_format': None, 'attachment_layout': None, 'members_added': None, 'members_removed': None, 'reactions_added': None, 'reactions_removed': None, 'topic_name': None, 'history_disclosed': None, 'locale': None, 'text': 'Hello, World!', 'speak': None, 'input_hint': None, 'summary': None, 'suggested_actions': None, 'attachments': None, 'entities': None, 'channel_data': None, 'action': None, 'reply_to_id': None, 'label': None, 'value_type': None, 'value': None, 'name': None, 'relates_to': None, 'code': None, 'expiration': None, 'importance': None, 'delivery_mode': None, 'listen_for': None, 'text_highlights': None, 'semantic_action': None, 'caller_id': None, 'channel_id': 'channel_789'} == Activity(type='message', id='activity_456', timestamp=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=TzInfo(0)), local_timestamp=None, local_timezone=None, service_url='https://service.url', from_property=ChannelAccount(id='user_1', name=None, aad_object_id=None, role=None, agentic_user_id=None, agentic_app_id=None, tenant_id=None), conversation=ConversationAccount(is_group=None, conversation_type=None, id='conv_1', name=None, aad_object_id=None, role=None, tenant_id=None, properties=None), recipient=ChannelAccount(id='bot_1', name=None, aad_object_id=None, role=None, agentic_user_id=None, agentic_app_id=None, tenant_id=None), text_format=None, attachment_layout=None, members_added=None, members_removed=None, reactions_added=None, reactions_removed=None, topic_name=None, history_disclosed=None, locale=None, text='Hello, World!', speak=None, input_hint=None, summary=None, suggested_actions=None, attachments=None, entities=None, channel_data=None, action=None, reply_to_id=None, label=None, value_type=None, value=None, name=None, relates_to=None, code=None, expiration=None, importance=None, delivery_mode=None, listen_for=None, text_highlights=None, semantic_action=None, caller_id=None, channel_id='channel_789')
+E     
+E     Full diff:
+E     - Activity(type='message', id='activity_456', timestamp=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=TzInfo(0)), local_timestamp=None, local_timezone=None, service_url='https://service.url', from_property=ChannelAccount(id='user_1', name=None, aad_object_id=None, role=None, agentic_user_id=None, agentic_app_id=None, tenant_id=None), conversation=ConversationAccount(is_group=None, conversation_type=None, id='conv_1', name=None, aad_object_id=None, role=None, tenant_id=None, properties=None), recipient=ChannelAccount(id='bot_1', name=None, aad_object_id=None, role=None, agentic_user_id=None, agentic_app_id=None, tenant_id=None), text_format=None, attachment_layout=None, members_added=None, members_removed=None, reactions_added=None, reactions_removed=None, topic_name=None, history_disclosed=None, locale=None, text='Hello, World!', speak=None, input_hint=None, summary=None, suggested_actions=None, attachments=None, entities=None, channel_data=None, action=None, reply_to_id=None, label=None, value_type=None, value=None, name=None, relates_to=None, code=None, expiration=None, importance=None, delivery_mode=None, listen_for=None, text_highlights=None, semantic_action=None, caller_id=None, channel_id='channel_789')
+E     + {
+E     +     'action': None,
+E     +     'attachment_layout': None,
+E     +     'attachments': None,
+E     +     'caller_id': None,
+E     +     'channel_data': None,
+E     +     'channel_id': 'channel_789',
+E     +     'code': None,
+E     +     'conversation': {
+E     +         'aad_object_id': None,
+E     +         'conversation_type': None,
+E     +         'id': 'conv_1',
+E     +         'is_group': None,
+E     +         'name': None,
+E     +         'properties': None,
+E     +         'role': None,
+E     +         'tenant_id': None,
+E     +     },
+E     +     'delivery_mode': None,
+E     +     'entities': None,
+E     +     'expiration': None,
+E     +     'from_property': {
+E     +         'aad_object_id': None,
+E     +         'agentic_app_id': None,
+E     +         'agentic_user_id': None,
+E     +         'id': 'user_1',
+E     +         'name': None,
+E     +         'role': None,
+E     +         'tenant_id': None,
+E     +     },
+E     +     'history_disclosed': None,
+E     +     'id': 'activity_456',
+E     +     'importance': None,
+E     +     'input_hint': None,
+E     +     'label': None,
+E     +     'listen_for': None,
+E     +     'local_timestamp': None,
+E     +     'local_timezone': None,
+E     +     'locale': None,
+E     +     'members_added': None,
+E     +     'members_removed': None,
+E     +     'name': None,
+E     +     'reactions_added': None,
+E     +     'reactions_removed': None,
+E     +     'recipient': {
+E     +         'aad_object_id': None,
+E     +         'agentic_app_id': None,
+E     +         'agentic_user_id': None,
+E     +         'id': 'bot_1',
+E     +         'name': None,
+E     +         'role': None,
+E     +         'tenant_id': None,
+E     +     },
+E     +     'relates_to': None,
+E     +     'reply_to_id': None,
+E     +     'semantic_action': None,
+E     +     'service_url': 'https://service.url',
+E     +     'speak': None,
+E     +     'suggested_actions': None,
+E     +     'summary': None,
+E     +     'text': 'Hello, World!',
+E     +     'text_format': None,
+E     +     'text_highlights': None,
+E     +     'timestamp': datetime.datetime(2024, 1, 1, 12, 0, tzinfo=TzInfo(0)),
+E     +     'topic_name': None,
+E     +     'type': 'message',
+E     +     'value': None,
+E     +     'value_type': None,
+E     + }
+============================= slowest 10 durations =============================
+0.01s setup    tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization
+0.00s call     tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization
+0.00s teardown tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization
+=========================== short test summary info ============================
+FAILED tests/hosting_core/app/_oauth/test_sign_in_state.py::test_sign_in_state_serialization_deserialization - AssertionError: assert {'type': 'message', 'id': 'activity_456', 'timestamp': datetime.datetime(2024, 1, 1, 12, 0, tzinfo=TzInfo(0)), 'local_timestamp': None, 'local_timezone': None, 'service_url': 'https://service.url', 'from_property': {'id': 'user_1', 'name': None, 'aad_object_id': None, 'role': None, 'agentic_user_id': None, 'agentic_app_id': None, 'tenant_id': None}, 'conversation': {'is_group': None, 'conversation_type': None, 'id': 'conv_1', 'name': None, 'aad_object_id': None, 'role': None, 'tenant_id': None, 'properties': None}, 'recipient': {'id': 'bot_1', 'name': None, 'aad_object_id': None, 'role': None, 'agentic_user_id': None, 'agentic_app_id': None, 'tenant_id': None}, 'text_format': None, 'attachment_layout': None, 'members_added': None, 'members_removed': None, 'reactions_added': None, 'reactions_removed': None, 'topic_name': None, 'history_disclosed': None, 'locale': None, 'text': 'Hello, World!', 'speak': None, 'input_hint': None, 'summary': None, 'suggested_actions': None, 'attachments': None, 'entities': None, 'channel_data': None, 'action': None, 'reply_to_id': None, 'label': None, 'value_type': None, 'value': None, 'name': None, 'relates_to': None, 'code': None, 'expiration': None, 'importance': None, 'delivery_mode': None, 'listen_for': None, 'text_highlights': None, 'semantic_action': None, 'caller_id': None, 'channel_id': 'channel_789'} == Activity(type='message', id='activity_456', timestamp=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=TzInfo(0)), local_timestamp=None, local_timezone=None, service_url='https://service.url', from_property=ChannelAccount(id='user_1', name=None, aad_object_id=None, role=None, agentic_user_id=None, agentic_app_id=None, tenant_id=None), conversation=ConversationAccount(is_group=None, conversation_type=None, id='conv_1', name=None, aad_object_id=None, role=None, tenant_id=None, properties=None), recipient=ChannelAccount(id='bot_1', name=None, aad_object_id=None, role=None, agentic_user_id=None, agentic_app_id=None, tenant_id=None), text_format=None, attachment_layout=None, members_added=None, members_removed=None, reactions_added=None, reactions_removed=None, topic_name=None, history_disclosed=None, locale=None, text='Hello, World!', speak=None, input_hint=None, summary=None, suggested_actions=None, attachments=None, entities=None, channel_data=None, action=None, reply_to_id=None, label=None, value_type=None, value=None, name=None, relates_to=None, code=None, expiration=None, importance=None, delivery_mode=None, listen_for=None, text_highlights=None, semantic_action=None, caller_id=None, channel_id='channel_789')
+  
+  Full diff:
+  - Activity(type='message', id='activity_456', timestamp=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=TzInfo(0)), local_timestamp=None, local_timezone=None, service_url='https://service.url', from_property=ChannelAccount(id='user_1', name=None, aad_object_id=None, role=None, agentic_user_id=None, agentic_app_id=None, tenant_id=None), conversation=ConversationAccount(is_group=None, conversation_type=None, id='conv_1', name=None, aad_object_id=None, role=None, tenant_id=None, properties=None), recipient=ChannelAccount(id='bot_1', name=None, aad_object_id=None, role=None, agentic_user_id=None, agentic_app_id=None, tenant_id=None), text_format=None, attachment_layout=None, members_added=None, members_removed=None, reactions_added=None, reactions_removed=None, topic_name=None, history_disclosed=None, locale=None, text='Hello, World!', speak=None, input_hint=None, summary=None, suggested_actions=None, attachments=None, entities=None, channel_data=None, action=None, reply_to_id=None, label=None, value_type=None, value=None, name=None, relates_to=None, code=None, expiration=None, importance=None, delivery_mode=None, listen_for=None, text_highlights=None, semantic_action=None, caller_id=None, channel_id='channel_789')
+  + {
+  +     'action': None,
+  +     'attachment_layout': None,
+  +     'attachments': None,
+  +     'caller_id': None,
+  +     'channel_data': None,
+  +     'channel_id': 'channel_789',
+  +     'code': None,
+  +     'conversation': {
+  +         'aad_object_id': None,
+  +         'conversation_type': None,
+  +         'id': 'conv_1',
+  +         'is_group': None,
+  +         'name': None,
+  +         'properties': None,
+  +         'role': None,
+  +         'tenant_id': None,
+  +     },
+  +     'delivery_mode': None,
+  +     'entities': None,
+  +     'expiration': None,
+  +     'from_property': {
+  +         'aad_object_id': None,
+  +         'agentic_app_id': None,
+  +         'agentic_user_id': None,
+  +         'id': 'user_1',
+  +         'name': None,
+  +         'role': None,
+  +         'tenant_id': None,
+  +     },
+  +     'history_disclosed': None,
+  +     'id': 'activity_456',
+  +     'importance': None,
+  +     'input_hint': None,
+  +     'label': None,
+  +     'listen_for': None,
+  +     'local_timestamp': None,
+  +     'local_timezone': None,
+  +     'locale': None,
+  +     'members_added': None,
+  +     'members_removed': None,
+  +     'name': None,
+  +     'reactions_added': None,
+  +     'reactions_removed': None,
+  +     'recipient': {
+  +         'aad_object_id': None,
+  +         'agentic_app_id': None,
+  +         'agentic_user_id': None,
+  +         'id': 'bot_1',
+  +         'name': None,
+  +         'role': None,
+  +         'tenant_id': None,
+  +     },
+  +     'relates_to': None,
+  +     'reply_to_id': None,
+  +     'semantic_action': None,
+  +     'service_url': 'https://service.url',
+  +     'speak': None,
+  +     'suggested_actions': None,
+  +     'summary': None,
+  +     'text': 'Hello, World!',
+  +     'text_format': None,
+  +     'text_highlights': None,
+  +     'timestamp': datetime.datetime(2024, 1, 1, 12, 0, tzinfo=TzInfo(0)),
+  +     'topic_name': None,
+  +     'type': 'message',
+  +     'value': None,
+  +     'value_type': None,
+  + }
+============================== 1 failed in 3.49s ===============================
+Updated 1 path from 895aebf
+SWE-rebench results:
+FAILED

@@ -1,0 +1,29 @@
+/opt/conda/envs/testbed/lib/python3.13/site-packages/pytest_pep8.py:91: SyntaxWarning: invalid escape sequence '\d'
+  def __init__(self, ignorelines, coderex=re.compile("[EW]\d\d\d")):
+/opt/conda/envs/testbed/lib/python3.13/site-packages/pep8.py:110: FutureWarning: Possible nested set at position 1
+  EXTRANEOUS_WHITESPACE_REGEX = re.compile(r'[[({] | []}),;:]')
+============================= test session starts ==============================
+collecting ... collected 4 items
+
+tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_client_secret FAILED [ 25%]
+tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_jwt_assertion FAILED [ 50%]
+tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_client_secret FAILED [ 75%]
+tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_jwt_assertion FAILED [100%]
+
+=================================== FAILURES ===================================
+E   AttributeError: 'ChannelAccessToken' object has no attribute 'issue_stateless_channel_token_by_client_secret'. Did you mean: 'issue_stateless_channel_token_with_http_info'?
+/testbed/tests/api/test_issue_stateless_channel_token.py:89: AttributeError: 'ChannelAccessToken' object has no attribute 'issue_stateless_channel_token_by_client_secret'. Did you mean: 'issue_stateless_channel_token_with_http_info'?
+E   AttributeError: 'ChannelAccessToken' object has no attribute 'issue_stateless_channel_token_by_jwt_assertion'. Did you mean: 'issue_stateless_channel_token_with_http_info'?
+/testbed/tests/api/test_issue_stateless_channel_token.py:50: AttributeError: 'ChannelAccessToken' object has no attribute 'issue_stateless_channel_token_by_jwt_assertion'. Did you mean: 'issue_stateless_channel_token_with_http_info'?
+E   AttributeError: 'ChannelAccessToken' object has no attribute 'issue_stateless_channel_token_with_http_info_by_client_secret'. Did you mean: 'issue_stateless_channel_token_with_http_info'?
+/testbed/tests/api/test_issue_stateless_channel_token.py:170: AttributeError: 'ChannelAccessToken' object has no attribute 'issue_stateless_channel_token_with_http_info_by_client_secret'. Did you mean: 'issue_stateless_channel_token_with_http_info'?
+E   AttributeError: 'ChannelAccessToken' object has no attribute 'issue_stateless_channel_token_with_http_info_by_jwt_assertion'. Did you mean: 'issue_stateless_channel_token_with_http_info'?
+/testbed/tests/api/test_issue_stateless_channel_token.py:129: AttributeError: 'ChannelAccessToken' object has no attribute 'issue_stateless_channel_token_with_http_info_by_jwt_assertion'. Did you mean: 'issue_stateless_channel_token_with_http_info'?
+=========================== short test summary info ============================
+FAILED tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_client_secret
+FAILED tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_by_jwt_assertion
+FAILED tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_client_secret
+FAILED tests/api/test_issue_stateless_channel_token.py::TestIssueStatelessChannelToken::test_issue_stateless_channel_token_with_http_info_by_jwt_assertion
+============================== 4 failed in 3.28s ===============================
+SWE-rebench results:
+FAILED
