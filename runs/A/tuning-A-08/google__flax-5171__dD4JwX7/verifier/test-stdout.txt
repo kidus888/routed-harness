@@ -1,0 +1,125 @@
+Updated 1 path from e131a26c
+============================= test session starts ==============================
+collecting ... collected 57 items
+
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_array_attributes PASSED [  1%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_cached_partial_docstring_example PASSED [  3%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_cached_unflatten PASSED [  5%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_cached_unflatten_add_self_reference PASSED [  7%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_cached_unflatten_swap_variables PASSED [  8%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_call_jit_update PASSED [ 10%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_data_after_init PASSED [ 12%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_find_duplicates PASSED [ 14%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_flatten PASSED       [ 15%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_flatten_no_paths PASSED [ 17%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_flatten_unflatten_unkown_leaves PASSED [ 19%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_getitem PASSED       [ 21%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_graphdef_hash_with_sequential PASSED [ 22%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_iter_graph PASSED    [ 24%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_jit_pytree_of_variables PASSED [ 26%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_jit_variable PASSED  [ 28%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_module_list PASSED   [ 29%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_object_state_propagation PASSED [ 31%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_object_state_propagation_nested PASSED [ 33%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_pop_dict PASSED      [ 35%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_pytree_flatten PASSED [ 36%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_pytree_node PASSED   [ 38%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_recursive_map_with_list PASSED [ 40%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_resursive_map PASSED [ 42%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_resursive_map_replace PASSED [ 43%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_shared_state_variables_shared_with_graph PASSED [ 45%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_shared_variables PASSED [ 47%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_simple_vmap PASSED   [ 49%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_filter_variable PASSED [ 50%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_context PASSED [ 52%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_context_example PASSED [ 54%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_context_nested PASSED [ 56%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_unkown_leaves PASSED [ 57%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_unkown_leaves_with_filters PASSED [ 59%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_update_context PASSED [ 61%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_update_filter_variable PASSED [ 63%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_update_variable PASSED [ 64%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_variable PASSED [ 66%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_state_variables_shared_with_graph PASSED [ 68%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_stateful_linear PASSED [ 70%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_tied_weights PASSED  [ 71%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_tied_weights_example PASSED [ 73%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_to_tree_consistent_prefix PASSED [ 75%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_to_tree_simple PASSED [ 77%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_to_tree_update_context PASSED [ 78%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_transform_array_attributes PASSED [ 80%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten PASSED     [ 82%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten_empty PASSED [ 84%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten_pure_dict PASSED [ 85%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten_pytree PASSED [ 87%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten_return_variables PASSED [ 89%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_update_dict PASSED   [ 91%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_update_dynamic PASSED [ 92%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_update_from_pure_dict PASSED [ 94%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_variable_reference_in_module PASSED [ 96%]
+tests/nnx/graph_utils_test.py::TestGraphUtils::test_variables_example PASSED [ 98%]
+tests/nnx/graph_utils_test.py::TestThreading::test_threading PASSED      [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_array_attributes
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_cached_partial_docstring_example
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_cached_unflatten
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_cached_unflatten_add_self_reference
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_cached_unflatten_swap_variables
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_call_jit_update
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_data_after_init
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_find_duplicates
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_flatten
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_flatten_no_paths
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_flatten_unflatten_unkown_leaves
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_getitem
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_graphdef_hash_with_sequential
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_iter_graph
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_jit_pytree_of_variables
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_jit_variable
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_module_list
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_object_state_propagation
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_object_state_propagation_nested
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_pop_dict
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_pytree_flatten
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_pytree_node
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_recursive_map_with_list
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_resursive_map
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_resursive_map_replace
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_shared_state_variables_shared_with_graph
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_shared_variables
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_simple_vmap
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_filter_variable
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_context
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_context_example
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_context_nested
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_unkown_leaves
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_unkown_leaves_with_filters
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_merge_update_context
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_update_filter_variable
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_update_variable
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_split_variable
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_state_variables_shared_with_graph
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_stateful_linear
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_tied_weights
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_tied_weights_example
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_to_tree_consistent_prefix
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_to_tree_simple
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_to_tree_update_context
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_transform_array_attributes
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten_empty
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten_pure_dict
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten_pytree
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_unflatten_return_variables
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_update_dict
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_update_dynamic
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_update_from_pure_dict
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_variable_reference_in_module
+PASSED tests/nnx/graph_utils_test.py::TestGraphUtils::test_variables_example
+PASSED tests/nnx/graph_utils_test.py::TestThreading::test_threading
+============================= 57 passed in 21.54s ==============================
+Updated 1 path from e131a26c
+SWE-rebench results:
+PASSED

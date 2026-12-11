@@ -1,0 +1,47 @@
+Updated 0 paths from f3409c8
+/tmp/test_patch.diff:28: trailing whitespace.
+    
+/tmp/test_patch.diff:34: trailing whitespace.
+    
+/tmp/test_patch.diff:39: trailing whitespace.
+    
+/tmp/test_patch.diff:43: trailing whitespace.
+    
+/tmp/test_patch.diff:54: trailing whitespace.
+    
+warning: squelched 3 whitespace errors
+warning: 8 lines add whitespace errors.
+============================= test session starts ==============================
+collecting ... collected 6 items
+
+tests/test_devices.py::test_host_devices PASSED                          [ 16%]
+tests/test_devices.py::test_host_devices_invalid PASSED                  [ 33%]
+tests/test_devices.py::test_host_devices_extended PASSED                 [ 50%]
+tests/test_devices.py::test_host_devices_extended_invalid PASSED         [ 66%]
+tests/test_devices.py::test_reverse_list_empty_output PASSED             [ 83%]
+tests/test_devices.py::test_reverse_list_invalid_lines PASSED            [100%]
+
+==================================== PASSES ====================================
+______________________________ test_host_devices _______________________________
+---------------------------- Captured stdout setup -----------------------------
+ADB server listening on ('127.0.0.1', 7305)
+__________________________ test_host_devices_invalid ___________________________
+---------------------------- Captured stdout setup -----------------------------
+ADB server listening on ('127.0.0.1', 7305)
+__________________________ test_host_devices_extended __________________________
+---------------------------- Captured stdout setup -----------------------------
+ADB server listening on ('127.0.0.1', 7305)
+______________________ test_host_devices_extended_invalid ______________________
+---------------------------- Captured stdout setup -----------------------------
+ADB server listening on ('127.0.0.1', 7305)
+=========================== short test summary info ============================
+PASSED tests/test_devices.py::test_host_devices
+PASSED tests/test_devices.py::test_host_devices_invalid
+PASSED tests/test_devices.py::test_host_devices_extended
+PASSED tests/test_devices.py::test_host_devices_extended_invalid
+PASSED tests/test_devices.py::test_reverse_list_empty_output
+PASSED tests/test_devices.py::test_reverse_list_invalid_lines
+============================== 6 passed in 0.65s ===============================
+Updated 1 path from f3409c8
+SWE-rebench results:
+PASSED

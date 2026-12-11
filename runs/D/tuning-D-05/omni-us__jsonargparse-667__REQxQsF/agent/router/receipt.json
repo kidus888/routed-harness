@@ -1,0 +1,46 @@
+{
+  "modelMix": [
+    {
+      "model": "nvidia/poolside/laguna-xs-2.1",
+      "calls": 38,
+      "usd": 0.05008356
+    }
+  ],
+  "tokens": {
+    "input": 87964,
+    "cacheRead": 1479728,
+    "cacheWrite": 0,
+    "output": 3449
+  },
+  "usd": {
+    "cachedInput": 0.044391839999999995,
+    "uncachedInput": 0.00527784,
+    "cacheWrite": 0,
+    "output": 0.00041387999999999993,
+    "total": 0.05008356
+  },
+  "unpricedCalls": 0,
+  "cacheHitRate": 0.9438894884964648,
+  "pinnedModel": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+  "pinnedEstimateUsd": 0.11686463999999998,
+  "pinnedEstimateLabel": "ESTIMATE: the same agent and sub-task calls replayed on nvidia/nvidia/nemotron-3-ultra-550b-a55b with its cache kept warm (each call reads the previous prompt from cache), advisor calls left out; ignores that a pinned run would take other turns",
+  "calls": 38,
+  "decisions": 38,
+  "switches": 0,
+  "decideMsTotal": 56,
+  "subtasks": 0,
+  "byKind": {
+    "call": {
+      "calls": 38,
+      "usd": 0.05008356
+    },
+    "subtask": {
+      "calls": 0,
+      "usd": 0
+    },
+    "advisor": {
+      "calls": 0,
+      "usd": 0
+    }
+  }
+}
