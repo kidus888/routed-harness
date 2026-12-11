@@ -41,4 +41,67 @@ left out).
 
 ## Result
 
-Not run yet.
+Run on 2026-12-11 at about 13:30 UTC, after the prediction was committed (`cd3e862`). Command:
+
+```sh
+uv run scripts/analysis/replay_policy.py --policy replay/policy-failures-3.yaml runs/D/tuning-D-0{1..7}
+```
+
+`replay/policy-failures-3.yaml` is `policy/policy.yaml` with the one threshold changed (and its version
+set to 1.2.1). The full per-trial tables are in `replay/`:
+
+| Replay | Calls | Changed | Switches | Modelled cost, published prices (est.) | File |
+|---|---|---|---|---|---|
+| Unchanged 1.2.0, session as recorded | 552 | 10 (1.8%) | 9 → 9 | $0.7234 → $0.7155 | `replay/unchanged-1.2.0.errors-kept.md` |
+| Unchanged 1.2.0, failed requests dropped | 423 | **0** | 9 → 9 | $0.7234 → $0.7234 | `replay/unchanged-1.2.0.errors-dropped.md` |
+| **Threshold 3, failed requests dropped** | 423 | **39 (9.2%)**, all large → small | **9 → 9** | $0.7234 → $0.6398 (**−11.6%**) | `replay/failures-3.errors-dropped.md` |
+| Threshold 3, session as recorded | 552 | 74 (13.4%) | 9 → 9 | $0.7234 → $0.6534 (−9.7%) | `replay/failures-3.errors-kept.md` |
+
+### The fidelity check failed first, and why
+
+Replaying the unchanged policy should change nothing; on the recorded files it changed 10 calls in
+three trials (D-01, D-03, D-07), all from large to small, each a step down that came too early.
+All three had rate-limited requests; D-02 had them too but replayed unchanged, and the three trials
+without any (D-04, D-05, D-06) replayed exactly. The NVIDIA free API refused many requests with HTTP 429, and Pi
+retried them. Pi's session file keeps each refused request's error reply. The live plugin never
+counted those as turns: a retry keeps its turn number and stays on the same model
+(`no_switch.retry_sticky`). The replay counts every assistant message in the session as a turn, so
+its counts of calm turns run ahead of the live ones. In D-07, call 25 ran at live turn 18 but replay
+turn 24; D-07 had 6 refused requests.
+
+The replay code is part of the frozen plugin, so it was not changed. Instead,
+`scripts/analysis/replay_policy.py` (default `--drop-errors`) gives it a copy of the session without
+the error replies, and the decision records without the requests that got them; the retry that
+succeeded takes over the reason and time of the first request of its chain. With that, the
+unchanged policy reproduces all 423 live decisions exactly. The candidate is judged on that
+replay.
+
+### The candidate: step-ups come later, not less often
+
+Call numbers below count only the requests that got a reply (the numbering of the replay with the
+refused requests dropped).
+
+- **D-01 and D-07:** the agent failed again on the next turn, so the third failure arrived one call
+  later and the step-up came one call later (1 changed call each).
+- **D-03 (flax):** the agent never had three failed commands in three turns. The live run stepped up at
+  call 15 on two failures. Under the candidate it stays on the small model until call 52, where a
+  different rule steps it up (the same file edited 4 times in 8 turns), then steps down at call 55,
+  as the live run did. That one trial holds 37 of the 39 changed calls and most of the cost saving
+  (−34% for the trial).
+- The other step-up rules (same-file edits, turns without progress) act as a backstop, so the
+  number of switches stays at 9.
+
+### Prediction against result
+
+| # | Predicted | Result | Held? |
+|---|---|---|---|
+| 1 | Unchanged policy changes 0 calls | 10 changed on the recorded files; 0 after dropping the refused requests | **No** as stated: I did not foresee the retries |
+| 2 | Switches 9 → about 5 (3 to 7) | 9 → 9 | **No**: step-ups were delayed, not removed |
+| 3 | About 10% of calls change (3% to 20%), at least 90% large → small | 9.2%, all large → small | Yes |
+| 4 | Modelled cost 5% to 15% lower | 11.6% lower | Yes |
+| 5 | Changes concentrate in D-01; trials with no switch unchanged | Concentrated in D-03 (37 of 39); D-01 had 1; no-switch trials unchanged | **Half**: wrong trial |
+
+What the replay cannot say is whether D-03 would still have passed with 37 more calls on the small
+model. The live run passed after stepping up at call 15. The candidate is not adopted: the policy
+is frozen for the held-out runs, and a saving that rests on one trial, with an unknown effect on
+its outcome, is not evidence enough to change it.

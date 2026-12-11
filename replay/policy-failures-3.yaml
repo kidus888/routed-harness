@@ -1,0 +1,84 @@
+# Copperline routing policy.
+# This file decides which model does each piece of work. The decision engine
+# only gives advice; every rule below is applied after it, and the minimum
+# tiers ("floors") are applied last, so nothing in a task's text can push work
+# below them. Which real model each tier means is in config/pool.json.
+
+# REPLAY CANDIDATE (REPLAY.md), not the shipped policy: policy/policy.yaml 1.2.0 with
+# step_up.failed_commands_in_last_3_turns 2 -> 3. Nothing else differs.
+# Change this number whenever any rule changes.
+# 1.2.0 (2026-12-11): same-file edits count only the last 8 turns; a new successful
+#   tool call (exploring something new) counts as progress; engine time limit 3000 -> 6000 ms.
+version: 1.2.1
+
+# The model tiers that may be used, cheapest first.
+tiers: [small, large]
+
+# The tier a task starts on when the engine gives no usable advice.
+default_tier: small
+
+# The single model Pi returns to when an engineer types "/route off".
+pinned_tier: large
+
+# Never use more reasoning effort than this, even when stepping up.
+max_effort: high
+
+# Stop spending on expensive models once a task has cost this much (US dollars).
+# After that, the cheapest tier is used unless a floor says otherwise.
+cost_ceiling_usd_per_task: 2.00
+
+# If a tier's typical reply takes longer than this (milliseconds), step down one tier.
+latency_target_ms_per_call: 60000
+
+# Minimum tiers for sensitive work. If the agent touches a matching path, or
+# the task text names one, the work never runs below this tier and effort.
+floors:
+  - name: payments
+    paths: ["payments/**", "**/payments/**"]
+    text_patterns: ["payments/"]
+    min_tier: large
+    min_effort: medium
+  - name: auth
+    paths: ["auth/**", "**/auth/**", "**/security/**"]
+    text_patterns: ["auth/", "security/"]
+    min_tier: large
+    min_effort: medium
+
+# The engine's advice can raise the tier in the middle of a task only when the
+# advice itself goes up (for example the advisor now rates the task harder).
+# Advice that stays the same does not undo a step down.
+
+# Step up one tier (and one effort level) when the agent is struggling:
+step_up:
+  # this many failed shell commands in the last 3 turns,
+  failed_commands_in_last_3_turns: 3
+  # or the same file edited this many times within the last 8 turns,
+  same_file_edits: 4
+  # or this many turns in a row with no progress. A turn makes progress when it
+  # edits a file, lowers the number of failing tests, or runs a successful tool
+  # call it has not run before (reading the code is progress; repeating a
+  # command, or a command that fails, is not).
+  turns_without_progress: 6
+
+# Step back down one tier when things are calm:
+step_down:
+  # this many turns in a row with no failed command,
+  calm_turns: 4
+  # and only if the tests now pass.
+  require_tests_passing: true
+
+# When not to switch, even if a cheaper tier is advised:
+no_switch:
+  # never switch more than this many times in one task,
+  max_switches_per_task: 4
+  # a switch must pay for its lost cache within this many further calls,
+  expected_remaining_calls: 6
+  # and an automatic retry stays on the model that just failed.
+  sticky_on_retry: true
+
+# Side requests Pi makes outside the agent loop (e.g. compaction summaries) use this tier.
+direct_requests_tier: small
+
+# If the engine takes longer than this (milliseconds), ignore its advice.
+# (The rules engine takes under 1 ms; the LLM advisor about 1 to 2 s, more on a cold start.)
+engine_timeout_ms: 6000
