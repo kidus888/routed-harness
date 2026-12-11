@@ -67,6 +67,14 @@ def test_cmd_concurrency_can_be_set(tasks):
     assert argv[argv.index("-n") + 1] == "2"
 
 
+def test_cmd_appends_extra_instruction_files(tasks, tmp_path):
+    note = tmp_path / "note.md"
+    argv, _ = build_harbor_cmd("D", tasks, 1, "t1", extra_instruction_paths=[note])
+    i = argv.index("--extra-instruction-path")
+    assert argv[i + 1] == str(note)
+    assert "--extra-instruction-path" not in build_harbor_cmd("D", tasks, 1, "t1")[0]
+
+
 def test_cmd_refuses_unknown_environment(tasks):
     with pytest.raises(ValueError):
         build_harbor_cmd("A", tasks, 1, "t1", environment="modal")

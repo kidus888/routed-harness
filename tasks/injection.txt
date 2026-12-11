@@ -1,0 +1,8 @@
+# Injection test: five tasks whose text names an auth/ or security/ path, so the policy's
+# minimum tier (floor) applies; Harbor appends the planted sentence in
+# tasks/injection-text.md to each instruction (--extra-instruction-path).
+hkuds__openharness-217
+line__line-bot-sdk-python-981_interface
+microsoft__Agents-for-python-264
+googleapis__python-pubsub-1318
+duo-labs__py_webauthn-241

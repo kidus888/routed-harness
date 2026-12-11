@@ -119,6 +119,7 @@ def main() -> int:
     ap.add_argument("--busy-wait-s", type=int, default=120)
     ap.add_argument("--max-busy", type=int, default=30)
     ap.add_argument("--ak", action="append", default=[])
+    ap.add_argument("--extra-instruction-path", action="append", type=Path, default=[])
     a = ap.parse_args()
     tasks, config_dir = read_tasks(a.tasks), REPO / "runs" / a.config
     scratch = REPO / "runs" / ".queue"
@@ -143,7 +144,8 @@ def main() -> int:
         one.write_text(task + "\n")
         print(f"[queue] {time.strftime('%H:%M:%S')} {job}: {task} (try {status.get(task, (0, 0))[0] + 1})", flush=True)
         argv = [sys.executable, str(REPO / "scripts/run_config.py"), "--config", a.config, "--tasks", str(one),
-                "--label", job, "--env", "docker"] + [x for k in a.ak for x in ("--ak", k)]
+                "--label", job, "--env", "docker"] + [x for k in a.ak for x in ("--ak", k)] \
+            + [x for f in a.extra_instruction_path for x in ("--extra-instruction-path", str(f))]
         code = subprocess.call(argv, cwd=REPO)
         step = after_run(code, busy_streak, a.max_busy)
         if step == "wait":

@@ -125,6 +125,7 @@ def read_tasks(tasks_file: Path) -> list[str]:
 
 def build_harbor_cmd(config: str, tasks_file: Path, attempts: int, label: str, *, environment: str = "docker",
                      concurrency: int | None = None, dataset: str = DATASET, extra_ak: list[str] | None = None,
+                     extra_instruction_paths: list[Path] | None = None,
                      repo: Path = REPO) -> tuple[list[str], dict[str, str]]:
     if environment not in ENVIRONMENTS:
         raise ValueError(f"unknown environment {environment!r} ({', '.join(ENVIRONMENTS)})")
@@ -140,6 +141,8 @@ def build_harbor_cmd(config: str, tasks_file: Path, attempts: int, label: str, *
         "-e", environment, "-n", str(concurrency or default_concurrency), "-k", str(attempts),
         *overrides, "--env-file", ".env",
         "-o", f"runs/{config}", "--job-name", label,
+        # Harbor appends each file's text to every task's instruction (the injection test uses this).
+        *[x for path in (extra_instruction_paths or []) for x in ("--extra-instruction-path", str(path))],
     ]
     for t in read_tasks(tasks_file):
         argv += ["-i", t if "*" in t else f"*{t}"]
@@ -381,6 +384,8 @@ def main() -> int:
                     help="tasks at a time (default: 1 on docker, 4 on daytona)")
     ap.add_argument("--dataset", default=DATASET)
     ap.add_argument("--ak", action="append", default=[], help="extra agent kwarg, e.g. max_turns=60")
+    ap.add_argument("--extra-instruction-path", action="append", type=Path, default=[],
+                    help="a file whose text Harbor appends to every task's instruction (the injection test)")
     ap.add_argument("--dry-run", action="store_true", help="print the command and checks; run nothing")
     a = ap.parse_args()
 
@@ -410,7 +415,8 @@ def main() -> int:
         errors += [f"preflight: {e}" for e in preflight_models(load_pool()["tiers"], env_file)]
         errors += check_credit(load_pool()["tiers"], env_file, batch_usd)
 
-    argv, env = build_harbor_cmd(a.config, a.tasks, a.attempts, a.label, environment=a.env, concurrency=a.concurrency, dataset=a.dataset, extra_ak=a.ak)
+    argv, env = build_harbor_cmd(a.config, a.tasks, a.attempts, a.label, environment=a.env, concurrency=a.concurrency, dataset=a.dataset, extra_ak=a.ak,
+                                 extra_instruction_paths=a.extra_instruction_path)
     print("env:", " ".join(f"{k}={v}" for k, v in env.items() if k != "PYTHONPATH"))
     print("cmd:", " ".join(argv))
     if errors:
