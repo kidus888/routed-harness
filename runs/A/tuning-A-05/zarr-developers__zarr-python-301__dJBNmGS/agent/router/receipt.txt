@@ -1,0 +1,8 @@
+Routing receipt
+  Calls: 81   decisions: 0   switches: 0   sub-tasks: 0
+  Model mix:
+    nvidia/nvidia/nemotron-3-ultra-550b-a55b   81 calls  $0.2378
+  Cost: $0.2378  (cached input $0.1499, uncached input $0.0693, cache writes $0.0000, output $0.0185)
+  Cache hit rate: 91.5%  (cache-read tokens / all prompt tokens)
+  Pinned to nvidia/nvidia/nemotron-3-ultra-550b-a55b: $0.1973  [ESTIMATE: the same calls replayed on nvidia/nvidia/nemotron-3-ultra-550b-a55b with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns]
+  Time spent deciding: 0.00 s
