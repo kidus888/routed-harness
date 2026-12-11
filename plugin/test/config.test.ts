@@ -26,9 +26,9 @@ const prices = {
 };
 
 describe("config", () => {
-  test("loads policy v1.1.0 with tiers in order and max effort", () => {
+  test("loads policy v1.2.0 with tiers in order and max effort", () => {
     const p = loadPolicy(POLICY);
-    expect(p.version).toBe("1.1.0");
+    expect(p.version).toBe("1.2.0");
     expect(p.maxEffort).toBe("high");
     expect(p.tiers).toEqual(["small", "large"]);
     expect(p.floors.map((f) => f.name)).toEqual(["payments", "auth"]);

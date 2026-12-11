@@ -37,10 +37,25 @@ describe("extractFeatures", () => {
     expect(f.touchedPaths.sort()).toEqual(["a.py", "b.py"]);
   });
 
-  test("turnsWithoutProgress resets on a successful edit", () => {
-    const m = [user("t"), ...ok("ls"), ...edit("a.py"), ...ok("ls"), ...ok("cat x"), ...fail("make")];
+  test("turnsWithoutProgress resets on a successful edit; repeated and failed commands are not progress", () => {
+    const m = [user("t"), ...ok("ls"), ...edit("a.py"), ...ok("ls"), ...ok("ls"), ...fail("make")];
     expect(extractFeatures(m).turnsWithoutProgress).toBe(3);
-    expect(extractFeatures([user("t"), ...ok("ls"), ...ok("ls")]).turnsWithoutProgress).toBe(2);
+    expect(extractFeatures([user("t"), ...ok("ls"), ...ok("ls")]).turnsWithoutProgress).toBe(1);
+  });
+
+  test("exploring something new is progress (reading the code at the start does not look like being stuck)", () => {
+    const m = [user("t"), ...ok("ls"), ...ok("cat a.py"), ...turn("read", { path: "b.py" }, "x = 1"), ...ok("grep -rn foo ."), ...ok("cat c.py"), ...ok("cat d.py")];
+    expect(extractFeatures(m).turnsWithoutProgress).toBe(0);
+    const failing = [user("t"), ...fail("make a"), ...fail("make b"), ...fail("make c")];
+    expect(extractFeatures(failing).turnsWithoutProgress).toBe(3);
+  });
+
+  test("same-file edits count only the last 8 turns, so a finished burst of edits stops counting", () => {
+    const burst = [user("t"), ...edit("a.py"), ...edit("a.py"), ...edit("a.py"), ...edit("a.py")];
+    expect(extractFeatures(burst).maxEditsSameFile).toBe(4);
+    const later = [...burst, ...ok("pytest -q", "5 passed"), ...ok("cat a.py"), ...ok("git diff"), ...ok("ls"), ...ok("cat b.py"), ...ok("cat c.py")];
+    expect(extractFeatures(later).maxEditsSameFile).toBe(2);
+    expect(extractFeatures([...later, ...ok("cat d.py"), ...ok("cat e.py")]).maxEditsSameFile).toBe(0);
   });
 
   test("a drop in the failing-test count is progress", () => {

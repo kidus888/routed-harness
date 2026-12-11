@@ -5,7 +5,9 @@
 # below them. Which real model each tier means is in config/pool.json.
 
 # Change this number whenever any rule changes.
-version: 1.1.0
+# 1.2.0 (2026-12-11): same-file edits count only the last 8 turns; a new successful
+#   tool call (exploring something new) counts as progress; engine time limit 3000 -> 6000 ms.
+version: 1.2.0
 
 # The model tiers that may be used, cheapest first.
 tiers: [small, large]
@@ -48,9 +50,12 @@ floors:
 step_up:
   # this many failed shell commands in the last 3 turns,
   failed_commands_in_last_3_turns: 2
-  # or the same file edited this many times,
+  # or the same file edited this many times within the last 8 turns,
   same_file_edits: 4
-  # or this many turns with no successful edit and no fewer failing tests.
+  # or this many turns in a row with no progress. A turn makes progress when it
+  # edits a file, lowers the number of failing tests, or runs a successful tool
+  # call it has not run before (reading the code is progress; repeating a
+  # command, or a command that fails, is not).
   turns_without_progress: 6
 
 # Step back down one tier when things are calm:
@@ -73,4 +78,5 @@ no_switch:
 direct_requests_tier: small
 
 # If the engine takes longer than this (milliseconds), ignore its advice.
-engine_timeout_ms: 3000
+# (The rules engine takes under 1 ms; the LLM advisor about 1 to 2 s, more on a cold start.)
+engine_timeout_ms: 6000

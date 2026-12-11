@@ -7,23 +7,27 @@
 //
 // Environment:
 //   ROUTER_MODE=auto|off    auto (default) selects routed/auto at session start
-//   ROUTER_ENGINE=rules|llm decision engine (default rules)
+//   ROUTER_ENGINE=rules|llm decision engine (default rules; llm asks the pool's cheapest model)
 //   ROUTER_POLICY, ROUTER_PRICES, ROUTER_POOL   file paths (default: repo files)
 //   ROUTER_TRACE_DIR        where decision records go
 //   ROUTER_RUN_META         JSON {config, taskId, attempt}
 //   ROUTER_CHILD=1          set in sub-task children (no delegation, no auto-select)
+//   ROUTER_SUBTASK_TIMEOUT_S time limit for one sub-task child (default 900)
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Usage } from "@earendil-works/pi-ai";
 import { getAgentDir, VERSION, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { loadPolicy, loadPool, loadPrices } from "./config.ts";
+import { loadPolicy, loadPool, loadPrices, priceFor } from "./config.ts";
+import { priceUsage } from "./cost/switch-cost.ts";
 import { CacheTracker } from "./cost/cache-state.ts";
 import { createEngine, withTimeout, type EngineName } from "./engines/engine.ts";
 import { Router, type RouterState } from "./router.ts";
 import { parseRunMeta, TraceWriter } from "./trace.ts";
 import { explainDecisions } from "./ui/explain.ts";
+import { registerDelegate } from "./subtask/delegate.ts";
 import { buildReceipt, formatReceipt } from "./ui/receipt.ts";
 
-export const PLUGIN_VERSION = "0.1.0";
+export const PLUGIN_VERSION = "0.2.0";
 const VIRTUAL = { provider: "routed", id: "auto" } as const;
 
 export default function (pi: ExtensionAPI): void {
@@ -42,8 +46,44 @@ export default function (pi: ExtensionAPI): void {
   const pinned = pool.tiers.find((t) => t.name === policy.pinnedTier)!;
   const traceDir = env.ROUTER_TRACE_DIR ?? join(getAgentDir(), "routed-harness", new Date().toISOString().replace(/[:.]/g, "-"));
   const trace = new TraceWriter(traceDir, parseRunMeta(env.ROUTER_RUN_META));
-  const engine = withTimeout(createEngine(engineName, {}), policy.engineTimeoutMs);
+  // Engine 2 asks the pool's cheapest tier through Pi's own model registry (so Pi resolves its key);
+  // the registry is only reachable from a route() call, which always comes before the engine runs.
+  let registry: ExtensionContext["modelRegistry"] | undefined;
+  const advisorTier = pool.tiers[0];
+  const complete = async (prompt: string, signal?: AbortSignal): Promise<{ text: string; usage: Usage }> => {
+    const model = registry?.find(advisorTier.provider, advisorTier.modelId);
+    if (!registry || !model) throw new Error(`advisor model ${advisorTier.provider}/${advisorTier.modelId} not available`);
+    const msg = await registry.complete(model, { messages: [{ role: "user", content: prompt, timestamp: Date.now() }] }, { signal, maxTokens: 1024 });
+    if (msg.stopReason === "error" || msg.stopReason === "aborted") throw new Error(msg.errorMessage ?? `advisor call ${msg.stopReason}`);
+    return { text: msg.content.map((c) => (c.type === "text" ? c.text : "")).join(""), usage: msg.usage };
+  };
+  const onUsage = (usage: Usage, latencyMs: number) => {
+    const p = priceFor(prices, advisorTier.provider, advisorTier.modelId);
+    trace.usage({
+      schema: "route-usage/1", ts: new Date().toISOString(), decisionId: null, kind: "advisor",
+      provider: advisorTier.provider, model: advisorTier.modelId, usage, pricedUsd: p ? priceUsage(p, usage).total : null, latencyMs,
+    });
+  };
+  const engine = withTimeout(createEngine(engineName, engineName === "llm" ? { complete, onUsage } : {}), policy.engineTimeoutMs);
   const router = new Router({ policy, tiers: pool.tiers, prices, engine, tracker: new CacheTracker(), trace, now: Date.now });
+
+  // Level 2: sub-tasks. Only the routed configurations get the delegate tool (A and B stay plain Pi),
+  // and a child never does, so it cannot delegate again.
+  let routingOn = mode === "auto";
+  if (mode === "auto" && !isChild) {
+    registerDelegate(pi, {
+      router,
+      floorsInEffect: () => {
+        const last = [...trace.decisions].reverse().find((d) => d.level === "call");
+        return (last?.policy.floorsApplied ?? []).map((f) => {
+          const fl = policy.floors.find((x) => `floor:${x.name}` === f);
+          return fl ? `${fl.name}: at least ${fl.minTier}${fl.minEffort ? `/${fl.minEffort}` : ""}` : f;
+        });
+      },
+      pinnedWhenOff: () => (routingOn ? undefined : { tier: pinned.name, provider: pinned.provider, modelId: pinned.modelId, effort: pinned.defaultEffort }),
+      timeoutS: Number(env.ROUTER_SUBTASK_TIMEOUT_S) || undefined,
+    });
+  }
 
   pi.registerFlag("route-off", { description: "Start with routing off, pinned to the policy's pinned model", type: "boolean", default: false });
 
@@ -54,6 +94,7 @@ export default function (pi: ExtensionAPI): void {
     thinkingLevels: ["medium"],
     contextWindow: Math.min(...pool.tiers.map((t) => t.contextWindow)),
     async route(request, ctx) {
+      registry = ctx.modelRegistry;
       router.hydrate(request.state);
       const out = await router.route(request, (p, id) => ctx.modelRegistry.find(p, id));
       return { model: out.model, thinkingLevel: out.thinkingLevel, state: request.reason === "direct" ? undefined : structuredClone(router.state) };
@@ -78,7 +119,10 @@ export default function (pi: ExtensionAPI): void {
     };
     trace.writeJson("loaded.json", loaded);
     trace.event("loaded", loaded);
-    if (routeOff) await setPinned(ctx);
+    if (routeOff) {
+      routingOn = false;
+      await setPinned(ctx);
+    }
     else if (mode === "auto" && !isChild) await setRouted(ctx);
   });
 
@@ -106,10 +150,12 @@ export default function (pi: ExtensionAPI): void {
       const arg = args.trim();
       if (arg === "off") {
         await setPinned(ctx);
+        routingOn = false;
         trace.event("routing_off", { pinned: `${pinned.provider}/${pinned.modelId}` });
         ctx.ui.notify(`Routing is off. Pi is pinned to ${pinned.provider}/${pinned.modelId}. /route on turns it back on.`, "info");
       } else if (arg === "on") {
         await setRouted(ctx);
+        routingOn = true;
         trace.event("routing_on", {});
         ctx.ui.notify(`Routing is on (policy v${policy.version}, engine ${engine.name}).`, "info");
       } else if (arg === "receipt") {

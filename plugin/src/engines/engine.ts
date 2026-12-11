@@ -4,6 +4,7 @@
 import type { Usage } from "@earendil-works/pi-ai";
 import type { Advice, EngineInput } from "../types.ts";
 import { RulesEngine } from "./rules.ts";
+import { LlmAdvisorEngine } from "./llm-advisor.ts";
 
 export interface DecisionEngine {
   readonly name: string;
@@ -13,6 +14,8 @@ export interface DecisionEngine {
 export interface EngineDeps {
   /** Only the "llm" engine needs this: one completion from the advisor model. */
   complete?: (prompt: string, signal?: AbortSignal) => Promise<{ text: string; usage: Usage }>;
+  /** Only the "llm" engine: told the advisor's own usage after each call. */
+  onUsage?: (usage: Usage, latencyMs: number) => void;
 }
 
 export type EngineName = "rules" | "llm";
@@ -21,8 +24,7 @@ export function createEngine(name: EngineName, deps: EngineDeps): DecisionEngine
   if (name === "rules") return new RulesEngine();
   if (name === "llm") {
     if (!deps.complete) throw new Error("engine llm needs a complete() function");
-    // Loaded lazily so the rules engine has no dependency on it.
-    throw new Error("engine llm: not implemented yet");
+    return new LlmAdvisorEngine({ complete: deps.complete, onUsage: deps.onUsage });
   }
   throw new Error(`unknown engine "${name}" (rules | llm)`);
 }

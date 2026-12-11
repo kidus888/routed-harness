@@ -26,7 +26,9 @@ export interface SessionFeatures {
   failedCommandsLast3: number;
   failingTestsSeen: boolean;
   testsNowPassing: boolean;
+  /** Most successful edits to one file in the last 8 turns (SAME_FILE_WINDOW_TURNS). */
   maxEditsSameFile: number;
+  /** Trailing turns with no successful edit, no drop in failing tests and no new successful tool call. */
   turnsWithoutProgress: number;
   calmTurns: number;
   touchedPaths: string[];

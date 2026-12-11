@@ -19,6 +19,8 @@ export interface Receipt {
   switches: number;
   decideMsTotal: number;
   subtasks: number;
+  /** Agent calls, sub-task child calls and engine-2 advisor calls, counted apart. */
+  byKind: Record<"call" | "subtask" | "advisor", { calls: number; usd: number | null }>;
 }
 
 export function buildReceipt(usage: UsageRecord[], decisions: DecisionRecord[], prices: PriceTable, pinnedModelKey: string): Receipt {
@@ -29,9 +31,14 @@ export function buildReceipt(usage: UsageRecord[], decisions: DecisionRecord[], 
   const [pp, ...pid] = pinnedModelKey.split("/");
   const pinnedPrice = priceFor(prices, pp, pid.join("/"));
   let pinnedUsd: number | null = pinnedPrice ? 0 : null;
-  let prevPrompt: number | null = null;
+  // One cache chain for the agent, one per sub-task child (a separate session).
+  const prevPrompt = new Map<string, number>();
+  const byKind: Receipt["byKind"] = { call: { calls: 0, usd: 0 }, subtask: { calls: 0, usd: 0 }, advisor: { calls: 0, usd: 0 } };
 
   for (const r of usage) {
+    const k = byKind[r.kind] ?? byKind.call;
+    k.calls++;
+    if (k.usd !== null) k.usd = r.pricedUsd === null ? null : k.usd + r.pricedUsd;
     const key = `${r.provider}/${r.model}`;
     const m = mix.get(key) ?? { calls: 0, usd: 0 };
     m.calls++;
@@ -47,14 +54,17 @@ export function buildReceipt(usage: UsageRecord[], decisions: DecisionRecord[], 
     }
     // Replay the call on the pinned model with its cache kept warm: the previous
     // call's prompt is cached, the rest is fresh. Switching caused the routed
-    // run's cache misses; a pinned run would not have had them.
+    // run's cache misses; a pinned run would not have had them. Advisor calls
+    // are left out: a pinned run makes none.
     const prompt = r.usage.input + r.usage.cacheRead + r.usage.cacheWrite;
-    if (pinnedPrice && pinnedUsd !== null && prompt > 0) {
-      const cache = prevPrompt === null
+    const chain = r.kind === "subtask" ? `subtask:${r.decisionId}` : "agent";
+    if (pinnedPrice && pinnedUsd !== null && prompt > 0 && r.kind !== "advisor") {
+      const prev = prevPrompt.get(chain);
+      const cache = prev === undefined
         ? { warm: false, ageS: null, ttlS: pinnedPrice.ttlS, resetReason: "never" as const }
-        : { warm: true, ageS: 0, ttlS: pinnedPrice.ttlS, cachedTokens: prevPrompt };
+        : { warm: true, ageS: 0, ttlS: pinnedPrice.ttlS, cachedTokens: prev };
       pinnedUsd += estimateCall(pinnedPrice, cache, prompt, 0, r.usage.output);
-      prevPrompt = prompt;
+      prevPrompt.set(chain, prompt);
     }
     mix.set(key, m);
   }
@@ -67,12 +77,13 @@ export function buildReceipt(usage: UsageRecord[], decisions: DecisionRecord[], 
     cacheHitRate: promptTokens ? tokens.cacheRead / promptTokens : null,
     pinnedModel: pinnedModelKey,
     pinnedEstimateUsd: pinnedUsd,
-    pinnedEstimateLabel: `ESTIMATE: the same calls replayed on ${pinnedModelKey} with its cache kept warm (each call reads the previous prompt from cache); ignores that a pinned run would take other turns`,
+    pinnedEstimateLabel: `ESTIMATE: the same agent and sub-task calls replayed on ${pinnedModelKey} with its cache kept warm (each call reads the previous prompt from cache), advisor calls left out; ignores that a pinned run would take other turns`,
     calls: usage.length,
     decisions: decisions.length,
     switches: decisions.filter((d) => d.policy.switched).length,
     decideMsTotal: decisions.reduce((n, d) => n + d.decideMs, 0),
     subtasks: decisions.filter((d) => d.level === "subtask").length,
+    byKind,
   };
 }
 
@@ -85,6 +96,7 @@ export function formatReceipt(r: Receipt): string {
     `  Calls: ${r.calls}   decisions: ${r.decisions}   switches: ${r.switches}   sub-tasks: ${r.subtasks}`,
     "  Model mix:",
     ...r.modelMix.map((m) => `    ${m.model.padEnd(36)} ${String(m.calls).padStart(4)} calls  ${$(m.usd)}`),
+    `  By kind: agent ${r.byKind.call.calls} calls ${$(r.byKind.call.usd)}, sub-task ${r.byKind.subtask.calls} calls ${$(r.byKind.subtask.usd)}, advisor ${r.byKind.advisor.calls} calls ${$(r.byKind.advisor.usd)}`,
     `  Cost: ${$(r.usd.total)}  (cached input ${$(r.usd.cachedInput)}, uncached input ${$(r.usd.uncachedInput)}, cache writes ${$(r.usd.cacheWrite)}, output ${$(r.usd.output)})`,
     `  Cache hit rate: ${pct(r.cacheHitRate)}  (cache-read tokens / all prompt tokens)`,
     `  Pinned to ${r.pinnedModel}: ${$(r.pinnedEstimateUsd)}  [${r.pinnedEstimateLabel}]`,

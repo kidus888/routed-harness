@@ -1,0 +1,4 @@
+Last 3 of 3 decisions (0 switches so far, policy v1.1.0):
+Call 1 [user]: Started on nvidia/poolside/laguna-xs-2.1 (medium) because the engine's advice at the start of the request. First call of the task: no cache yet. Switching cost no more than staying. Engine llm-advisor advised small/medium (confidence 0.0), but failed: timeout.
+Call 1 [subtask]: sub-task "Count the lines of every .js file in the current directory with wc -l and report": Started on nvidia/poolside/laguna-xs-2.1 (low) because the engine's advice at the start of the request. First call of the task: no cache yet. Switching cost no more than staying. Engine llm-advisor advised small/low (confidence 0.9).
+Call 2 [continuation]: Stayed on nvidia/poolside/laguna-xs-2.1 (medium). Stay ≈ $0.0001, nvidia/nvidia/nemotron-3-ultra-550b-a55b ≈ $0.0006 for the next call. The cache was warm (1.6k tokens, 7 s old). Engine llm-advisor advised small/low (confidence 0.9).

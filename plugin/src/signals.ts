@@ -22,6 +22,12 @@ function text(content: unknown): string {
 const approxTokens = (chars: number) => Math.ceil(chars / 4);
 const normPath = (p: string) => p.replace(/^\.\//, "");
 
+function maxSameFile(turns: TurnInfo[]): number {
+  const n = new Map<string, number>();
+  for (const t of turns) for (const p of t.edits) n.set(p, (n.get(p) ?? 0) + 1);
+  return Math.max(0, ...n.values());
+}
+
 /** Number of failing tests reported in test output, or null if it gives no count. */
 function failedCount(out: string): number | null {
   const m = out.match(/\b(\d+) failed\b/);
@@ -34,14 +40,18 @@ function failedCount(out: string): number | null {
 interface TurnInfo {
   failedCommands: number;
   progress: boolean;
+  edits: string[];
 }
+
+/** Same-file edits are counted over this many recent turns: a burst of edits that ended is not thrashing. */
+export const SAME_FILE_WINDOW_TURNS = 8;
 
 export function extractFeatures(messages: readonly Message[], opts: { lastUsage?: Usage; currentModelKey?: string } = {}): SessionFeatures {
   const turns: TurnInfo[] = [];
   const callTurn = new Map<string, number>(); // toolCallId -> turn index (0-based)
   const callArgs = new Map<string, Record<string, any>>();
-  const editsPerFile = new Map<string, number>();
   const touched = new Set<string>();
+  const callsSeen = new Set<string>();
   let taskText = "";
   let failingTestsSeen = false;
   let testsNowPassing = false;
@@ -53,7 +63,7 @@ export function extractFeatures(messages: readonly Message[], opts: { lastUsage?
     if (m.role === "user" && !taskText) taskText = text(m.content);
     if (m.role === "assistant") {
       lastAssistantIdx = i;
-      turns.push({ failedCommands: 0, progress: false });
+      turns.push({ failedCommands: 0, progress: false, edits: [] });
       const key = `${m.provider}/${m.model}`;
       for (const b of m.content ?? []) {
         if (b.type === "toolCall") {
@@ -69,10 +79,16 @@ export function extractFeatures(messages: readonly Message[], opts: { lastUsage?
       const args = callArgs.get(m.toolCallId) ?? {};
       if (PATH_TOOLS.has(m.toolName) && typeof args.path === "string") touched.add(normPath(args.path));
       if (EDIT_TOOLS.has(m.toolName) && !m.isError && typeof args.path === "string") {
-        const p = normPath(args.path);
-        editsPerFile.set(p, (editsPerFile.get(p) ?? 0) + 1);
-        if (turn) turn.progress = true;
+        if (turn) {
+          turn.edits.push(normPath(args.path));
+          turn.progress = true;
+        }
       }
+      // A successful call the agent has not made before explores something new: progress.
+      // Repeating a call, or a call that fails, is not.
+      const callKey = `${m.toolName} ${JSON.stringify(args)}`;
+      if (!m.isError && !callsSeen.has(callKey) && turn) turn.progress = true;
+      callsSeen.add(callKey);
       if (m.toolName === "bash") {
         const out = text(m.content);
         if (m.isError && turn) turn.failedCommands++;
@@ -117,7 +133,7 @@ export function extractFeatures(messages: readonly Message[], opts: { lastUsage?
     failedCommandsLast3: turns.slice(-3).reduce((n, t) => n + t.failedCommands, 0),
     failingTestsSeen,
     testsNowPassing,
-    maxEditsSameFile: Math.max(0, ...editsPerFile.values()),
+    maxEditsSameFile: maxSameFile(turns.slice(-SAME_FILE_WINDOW_TURNS)),
     turnsWithoutProgress,
     calmTurns,
     touchedPaths: [...touched],

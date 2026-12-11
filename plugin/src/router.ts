@@ -1,5 +1,6 @@
 // The body of route(): signals → engine advice → policy (floors last) → one
 // decision record. Testable without Pi: the model lookup is passed in.
+import { createHash } from "node:crypto";
 import type { Api, Message, Model, Usage } from "@earendil-works/pi-ai";
 import type { Policy, PriceTable } from "./config.ts";
 import { priceFor } from "./config.ts";
@@ -53,6 +54,9 @@ export class Router {
   state: RouterState = { switches: 0, spentUsd: 0, latencyMsByTier: {}, outputTokens: [] };
   private pending?: { decisionId: string; at: number; tier: string };
   private seq = 0;
+  /** What the parent has touched and its task text, so policy floors carry over to its sub-tasks. */
+  private parentFloorText = "";
+  private parentTouched: string[] = [];
 
   constructor(readonly deps: RouterDeps) {}
 
@@ -67,6 +71,10 @@ export class Router {
     const current = this.state.lastChoice;
     const currentKey = current ? `${current.provider}/${current.modelId}` : undefined;
     const features = extractFeatures(req.messages, { currentModelKey: currentKey });
+    if (req.reason !== "direct") {
+      this.parentFloorText = features.taskText;
+      this.parentTouched = features.touchedPaths;
+    }
     const advice = await this.deps.engine.advise({ features, current, reason: req.reason, tiers }, req.signal);
 
     const outs = this.state.outputTokens.slice(-10);
@@ -131,6 +139,77 @@ export class Router {
       this.pending = { decisionId, at: this.deps.now(), tier: choice.tier };
     }
     return { model, thinkingLevel: choice.effort, record };
+  }
+
+  /**
+   * Second level of routing: pick a model and effort for a sub-task the agent
+   * delegates. The engine sees only the spec (what the child will see); the
+   * policy also sees the parent's task text and touched paths, so a floor that
+   * holds for the task holds for its sub-tasks. The parent's model, switch
+   * count and cache state are not changed: the child is a separate session,
+   * so its cache starts cold.
+   */
+  async routeSubtask(goal: string, spec: string, find: FindModel, signal?: AbortSignal): Promise<{ choice: RouteChoice; model: Model<Api>; record: DecisionRecord }> {
+    const { policy, tiers, prices, trace } = this.deps;
+    const t0 = this.deps.now();
+    const features = extractFeatures([{ role: "user", content: spec, timestamp: t0 } as Message]);
+    const advice = await this.deps.engine.advise({ features, reason: "subtask", tiers }, signal);
+    const floorFeatures = {
+      ...features,
+      taskText: `${spec}\n${this.parentFloorText}`,
+      touchedPaths: [...new Set([...this.parentTouched, ...features.touchedPaths])],
+    };
+    const cold = new CacheTracker();
+    const estimateFor = (next: RouteChoice) => estimateStayVsSwitch({
+      current: next, next, prices, tracker: cold, nowMs: t0,
+      prefixTokens: 0, newTokens: Math.ceil(spec.length / 4), expectedOutputTokens: DEFAULT_OUTPUT_TOKENS,
+    });
+    const decisionId = `${trace.meta.taskId}#${trace.meta.attempt}#${++this.seq}`;
+    const d = applyPolicy({
+      id: decisionId, advice, features: floorFeatures, reason: "subtask", policy, tiers,
+      spentUsd: this.state.spentUsd, switchesSoFar: 0, medianLatencyMsCurrent: null, estimateFor,
+    });
+    let choice = d.choice;
+    let model = find(choice.provider, choice.modelId);
+    let error: string | undefined;
+    if (!model) {
+      const pinned = tiers.find((t) => t.name === policy.pinnedTier)!;
+      error = `model ${choice.provider}/${choice.modelId} not found; fell back to pinned ${pinned.provider}/${pinned.modelId}`;
+      choice = { tier: pinned.name, provider: pinned.provider, modelId: pinned.modelId, effort: choice.effort };
+      model = find(choice.provider, choice.modelId);
+      if (!model) throw new Error(`routed-harness: ${error}, which is also missing`);
+    }
+    const record: DecisionRecord = {
+      schema: "route-decision/1",
+      ts: new Date(t0).toISOString(),
+      runMeta: trace.meta,
+      decisionId,
+      turnIndex: features.turnIndex,
+      reason: "subtask",
+      level: "subtask",
+      engine: { name: advice.engine, input: { features, reason: "subtask" }, output: advice },
+      policy: { version: policy.version, rulesFired: d.rulesFired, floorsApplied: d.floorsApplied, final: choice, switched: false },
+      estimate: d.estimate,
+      contextLoss: { crossProvider: false, thinkingBlocksDropped: 0, cacheResetReason: "new child session" },
+      summary: `sub-task "${goal.slice(0, 80)}": ${d.summary}`,
+      decideMs: this.deps.now() - t0,
+      subtask: { specChars: spec.length, specSha256: createHash("sha256").update(spec).digest("hex"), contextReceived: "spec only" },
+      ...(error ? { error } : {}),
+    };
+    trace.decision(record);
+    return { choice, model, record };
+  }
+
+  /** A sub-task child's assistant message: counted in the task's cost, linked to the sub-task decision. */
+  onSubtaskUsage(decisionId: string, msg: { provider: string; model: string; usage: Usage; stopReason?: string }, latencyMs: number | null = null): void {
+    const { prices, trace, now } = this.deps;
+    const p = priceFor(prices, msg.provider, msg.model);
+    const priced = p ? priceUsage(p, msg.usage).total : null;
+    trace.usage({
+      schema: "route-usage/1", ts: new Date(now()).toISOString(), decisionId, kind: "subtask",
+      provider: msg.provider, model: msg.model, stopReason: msg.stopReason, usage: msg.usage, pricedUsd: priced, latencyMs,
+    });
+    this.state.spentUsd += priced ?? msg.usage.cost?.total ?? 0;
   }
 
   /** Call on every assistant message_end, routed or not (configs A and B record usage too). */

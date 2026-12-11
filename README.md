@@ -46,7 +46,20 @@ uv run scripts/run_config.py --config A --tasks tasks/smoke.txt --label smoke --
 
 # After a batch: which trials are valid results, and which tasks to run again
 uv run scripts/analysis/trial_health.py runs/A/tuning-1 --rerun tasks/rerun.txt
+
+# Replay a finished run's conversation through the current policy (engine 1) and compare the tiers
+plugin/node_modules/.bin/tsx plugin/scripts/replay.ts <trial>/agent/pi/sessions/<file>.jsonl <trial>/agent/router/decisions.jsonl
 ```
+
+Two engines advise; `policy/policy.yaml` decides. Engine 1 (`ROUTER_ENGINE=rules`, config D) reads cue
+words in the task text and uses no LLM. Engine 2 (`ROUTER_ENGINE=llm`, config E) asks the pool's cheapest
+model for `{tier, effort, confidence, rationale}` as JSON on the first call, every 8 turns and when the
+session's signals change, and reuses its last advice otherwise; its calls show as `advisor` in the receipt.
+Two levels of routing: every LLM call, and every sub-task the agent hands to the `delegate` tool (D and
+E only; A and B stay plain Pi). The router picks a sub-task's model from its spec alone, with the parent's
+floors still applying, and a fresh Pi process (`--no-extensions`, `ROUTER_CHILD=1`) runs it seeing only
+that spec; its calls show as `sub-task`. The best configuration, chosen before the held-out draw, is in
+`config/best.json` (D, with the reasons).
 
 A trial is invalid, and must be re-run rather than counted as unsolved, when Harbor recorded an
 exception or Pi's session ended on an infrastructure error: the provider unreachable (network), no
@@ -92,5 +105,8 @@ against a scripted fake provider (see `experiments/fake/README.md`).
 - `experiments/fake/` and everything under `plugin/`, `harbor_ext/` and `scripts/` are ours.
 - Harbor's `Pi` adapter is subclassed, not copied (`harbor_ext/routed_pi.py`).
 - Pi's `examples/extensions/jev-router.ts` was read as a reference for `pi.registerVirtualModel`; no
-  code was copied. The sub-task tool (still to come) will adapt Pi's `examples/extensions/subagent`;
-  the adapted lines will be marked here.
+  code was copied.
+- `plugin/src/subtask/delegate.ts` adapts two parts of Pi's `examples/extensions/subagent/index.ts`:
+  `piEntry` (from its `getPiInvocation`: rerun Pi through `process.execPath` and `process.argv[1]`) and
+  `readChildEvents` (reading the child's `--mode json` `message_end` events). Both are rewritten and
+  shortened; the rest of the tool is ours.
