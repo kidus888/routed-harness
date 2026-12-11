@@ -118,6 +118,11 @@ export function registerDelegate(pi: ExtensionAPI, deps: {
       "It works in the same repository and can change files. Returns the sub-agent's final report.",
     ].join(" "),
     promptSnippet: "delegate: hand a self-contained sub-task (e.g. run tests and summarize failures) to a fresh, often cheaper sub-agent",
+    // The one nudge: in the first graded run the agent never delegated. Test output is the long,
+    // low-reasoning text a cheaper model can read for the expensive one.
+    promptGuidelines: [
+      "To run a test suite whose output may be long, use delegate with a goal like \"run <the exact test command>, do not change any files, and report which tests fail with the key error line for each\": the long output then stays out of your context and a cheaper model reads it.",
+    ],
     parameters: DelegateParams,
     async execute(_id, params, signal, _onUpdate, ctx: ExtensionContext) {
       const spec = buildSpec({ goal: params.goal, acceptance: params.acceptance, files: params.files, lastError: params.last_error }, deps.floorsInEffect());

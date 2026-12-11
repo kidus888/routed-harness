@@ -2,7 +2,7 @@
   "config": "D",
   "decided": "2026-12-11T10:30Z",
   "policy_version": "1.2.0",
-  "plugin_version": "0.2.0",
+  "plugin_version": "0.2.1",
   "decided_before": "the held-out draw, and before any run of E through Harbor",
   "why": [
     "D has run through Harbor and E has not: E was checked only in one container session (experiments/container/delegate-check-0940).",
@@ -11,7 +11,7 @@
     "D's engine reads fixed cue words in the task text; E's advisor reads the task text itself, so planted text can move its advice (the policy floors still hold)."
   ],
   "evidence_at_decision": [
-    "runs/D/tuning-D-01 (zarr-python-3015, policy 1.2.0): solved, 51 calls (27 large, 24 small), 1 switch, 18 min, $0.1685 at published prices.",
+    "runs/smoke/D-v0.2.0-before-nudge/tuning-D-01 (zarr-python-3015, policy 1.2.0, plugin 0.2.0, before the delegate nudge): solved, 51 calls (27 large, 24 small), 1 switch, 18 min, $0.1685 at published prices.",
     "runs/A/tuning-A-05 (same task): solved, 81 calls, 25 min, $0.2378 at published prices.",
     "runs/smoke/nvidia2-routed-D-sqlmetadata-553 (policy 1.1.0): solved, but 104 of 114 calls on large; replayed through policy 1.2.0, 16 of 114 would be."
   ],

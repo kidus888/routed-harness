@@ -27,7 +27,7 @@ import { explainDecisions } from "./ui/explain.ts";
 import { registerDelegate } from "./subtask/delegate.ts";
 import { buildReceipt, formatReceipt } from "./ui/receipt.ts";
 
-export const PLUGIN_VERSION = "0.2.0";
+export const PLUGIN_VERSION = "0.2.1";
 const VIRTUAL = { provider: "routed", id: "auto" } as const;
 
 export default function (pi: ExtensionAPI): void {
