@@ -1,0 +1,35 @@
+{
+  "plugin": "routed-harness",
+  "pluginVersion": "0.2.1",
+  "piVersion": "1.8.0",
+  "policyVersion": "1.2.0",
+  "mode": "off",
+  "engine": "rules",
+  "child": false,
+  "pool": [
+    {
+      "name": "small",
+      "provider": "nvidia",
+      "modelId": "poolside/laguna-xs-2.1",
+      "defaultEffort": "medium",
+      "contextWindow": 262144
+    },
+    {
+      "name": "large",
+      "provider": "nvidia",
+      "modelId": "nvidia/nemotron-3-ultra-550b-a55b",
+      "defaultEffort": "medium",
+      "contextWindow": 1000000
+    }
+  ],
+  "pinned": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+  "traceDir": "/logs/agent/router",
+  "runMeta": {
+    "config": "B",
+    "taskId": "sympy__sympy-28075",
+    "attempt": "4TwBMJZ",
+    "trial": "sympy__sympy-28075__4TwBMJZ"
+  },
+  "selectedAtStart": "nvidia/poolside/laguna-xs-2.1",
+  "ts": "2026-12-12T02:10:36.019Z"
+}

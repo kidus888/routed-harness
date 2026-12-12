@@ -1,0 +1,748 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a267ec-54eb-77ba-a9f8-0c39374e9306",
+  "agent": {
+    "name": "routed-pi",
+    "version": "1.8.0",
+    "model_name": "routed/auto"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-12T01:44:34.794Z",
+      "source": "user",
+      "message": "to_process.run_sync fails to set up __main__ in worker process when run from an entry point\n### Things to check first\n\n- [x] I have searched the existing issues and didn't find my bug already reported there\n\n- [x] I have checked that my bug is still present in the latest release\n\n\n### AnyIO version\n\n4.11\n\n### Python version\n\n3.11\n\n### What happened?\n\nI have a package with an entry point defined in `pyproject.toml` and I want to run a function in a worker process. The function imports `dill`, which raises\n\n```python\n[snip]\n\n  File \"/data/ilia/envs/famo/lib/python3.11/site-packages/dill/_dill.py\", line 80, in <module>\n    import __main__ as _main_module\n          ^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named '__main__'\n```\n\nI've tried to debug this a bit, and it turns out that `importlib.util.spec_from_file_location` (used [in the worker process to set up `__main__`](https://github.com/agronholm/anyio/blob/08737af202f6610cdb8ba53fecaefd9c03269637/src/anyio/to_process.py#L230)) always returns `None` if the path does not end in `.py` or `.pyc`.\n\n`sys.modules[\"__main__\"].__spec__` is also `None` in that case.\n\n### How can we reproduce the bug?\n\nWrite a small dummy package with an entry point defined in `pyproject.toml` that runs a function in a worker process.",
+      "extra": {
+        "pi_event_id": "71e7f98e",
+        "pi_parent_id": "a1fffadd"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-12T01:44:38.024Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "I'll investigate this issue with `to_process.run_sync` and how it handles `__main__` in worker processes when run from an entry point.\n\nLet me start by examining the relevant code in the anyio repository.",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-61ed09e2-9804-4318-8a71-04a15dc033d0",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/src/anyio/to_process.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-61ed09e2-9804-4318-8a71-04a15dc033d0",
+            "content": "from __future__ import annotations\n\n__all__ = (\n    \"current_default_process_limiter\",\n    \"process_worker\",\n    \"run_sync\",\n)\n\nimport os\nimport pickle\nimport subprocess\nimport sys\nfrom collections import deque\nfrom collections.abc import Callable\nfrom importlib.util import module_from_spec, spec_from_file_location\nfrom typing import TypeVar, cast\n\nfrom ._core._eventloop import current_time, get_async_backend, get_cancelled_exc_class\nfrom ._core._exceptions import BrokenWorkerProcess\nfrom ._core._subprocesses import open_process\nfrom ._core._synchronization import CapacityLimiter\nfrom ._core._tasks import CancelScope, fail_after\nfrom .abc import ByteReceiveStream, ByteSendStream, Process\nfrom .lowlevel import RunVar, checkpoint_if_cancelled\nfrom .streams.buffered import BufferedByteReceiveStream\n\nif sys.version_info >= (3, 11):\n    from typing import TypeVarTuple, Unpack\nelse:\n    from typing_extensions import TypeVarTuple, Unpack\n\nWORKER_MAX_IDLE_TIME = 300  # 5 minutes\n\nT_Retval = TypeVar(\"T_Retval\")\nPosArgsT = TypeVarTuple(\"PosArgsT\")\n\n_process_pool_workers: RunVar[set[Process]] = RunVar(\"_process_pool_workers\")\n_process_pool_idle_workers: RunVar[deque[tuple[Process, float]]] = RunVar(\n    \"_process_pool_idle_workers\"\n)\n_default_process_limiter: RunVar[CapacityLimiter] = RunVar(\"_default_process_limiter\")\n\n\nasync def run_sync(  # type: ignore[return]\n    func: Callable[[Unpack[PosArgsT]], T_Retval],\n    *args: Unpack[PosArgsT],\n    cancellable: bool = False,\n    limiter: CapacityLimiter | None = None,\n) -> T_Retval:\n    \"\"\"\n    Call the given function with the given arguments in a worker process.\n\n    If the ``cancellable`` option is enabled and the task waiting for its completion is\n    cancelled, the worker process running it will be abruptly terminated using SIGKILL\n    (or ``terminateProcess()`` on Windows).\n\n    :param func: a callable\n    :param args: positional arguments for the callable\n    :param cancellable: ``True`` to allow cancellation of the operation while it's\n        running\n    :param limiter: capacity limiter to use to limit the total amount of processes\n        running (if omitted, the default limiter is used)\n    :raises NoEventLoopError: if no supported asynchronous event loop is running in the\n        current thread\n    :return: an awaitable that yields the return value of the function.\n\n    \"\"\"\n\n    async def send_raw_command(pickled_cmd: bytes) -> object:\n        try:\n            await stdin.send(pickled_cmd)\n            response = await buffered.receive_until(b\"\\n\", 50)\n            status, length = response.split(b\" \")\n            if status not in (b\"RETURN\", b\"EXCEPTION\"):\n                raise RuntimeError(\n                    f\"Worker process returned unexpected response: {response!r}\"\n                )\n\n            pickled_response = await buffered.receive_exactly(int(length))\n        except BaseException as exc:\n            workers.discard(process)\n            try:\n                process.kill()\n                with CancelScope(shield=True):\n                    await process.aclose()\n            except ProcessLookupError:\n                pass\n\n            if isinstance(exc, get_cancelled_exc_class()):\n                raise\n            else:\n                raise BrokenWorkerProcess from exc\n\n        retval = pickle.loads(pickled_response)\n        if status == b\"EXCEPTION\":\n            assert isinstance(retval, BaseException)\n            raise retval\n        else:\n            return retval\n\n    # First pickle the request before trying to reserve a worker process\n    await checkpoint_if_cancelled()\n    request = pickle.dumps((\"run\", func, args), protocol=pickle.HIGHEST_PROTOCOL)\n\n    # If this is the first run in this event loop thread, set up the necessary variables\n    try:\n        workers = _process_pool_workers.get()\n        idle_workers = _process_pool_idle_workers.get()\n    except LookupError:\n        workers = set()\n        idle_workers = deque()\n        _process_pool_workers.set(workers)\n        _process_pool_idle_workers.set(idle_workers)\n        get_async_backend().setup_process_pool_exit_at_shutdown(workers)\n\n    async with limiter or current_default_process_limiter():\n        # Pop processes from the pool (starting from the most recently used) until we\n        # find one that hasn't exited yet\n        process: Process\n        while idle_workers:\n            process, idle_since = idle_workers.pop()\n            if process.returncode is None:\n                stdin = cast(ByteSendStream, process.stdin)\n                buffered = BufferedByteReceiveStream(\n                    cast(ByteReceiveStream, process.stdout)\n                )\n\n                # Prune any other workers that have been idle for WORKER_MAX_IDLE_TIME\n                # seconds or longer\n                now = current_time()\n                killed_processes: list[Process] = []\n                while idle_workers:\n                    if now - idle_workers[0][1] < WORKER_MAX_IDLE_TIME:\n                        break\n\n                    process_to_kill, idle_since = idle_workers.popleft()\n                    process_to_kill.kill()\n                    workers.remove(process_to_kill)\n                    killed_processes.append(process_to_kill)\n\n                with CancelScope(shield=True):\n                    for killed_process in killed_processes:\n                        await killed_process.aclose()\n\n                break\n\n            workers.remove(process)\n        else:\n            command = [sys.executable, \"-u\", \"-m\", __name__]\n            process = await open_process(\n                command, stdin=subprocess.PIPE, stdout=subprocess.PIPE\n            )\n            try:\n                stdin = cast(ByteSendStream, process.stdin)\n                buffered = BufferedByteReceiveStream(\n                    cast(ByteReceiveStream, process.stdout)\n                )\n                with fail_after(20):\n                    message = await buffered.receive(6)\n\n                if message != b\"READY\\n\":\n                    raise BrokenWorkerProcess(\n                        f\"Worker process returned unexpected response: {message!r}\"\n                    )\n\n                main_module_path = getattr(sys.modules[\"__main__\"], \"__file__\", None)\n                pickled = pickle.dumps(\n                    (\"init\", sys.path, main_module_path),\n                    protocol=pickle.HIGHEST_PROTOCOL,\n                )\n                await send_raw_command(pickled)\n            except (BrokenWorkerProcess, get_cancelled_exc_class()):\n                raise\n            except BaseException as exc:\n                process.kill()\n                raise BrokenWorkerProcess(\n                    \"Error during worker process initialization\"\n                ) from exc\n\n            workers.add(process)\n\n        with CancelScope(shield=not cancellable):\n            try:\n                return cast(T_Retval, await send_raw_command(request))\n            finally:\n                if process in workers:\n                    idle_workers.append((process, current_time()))\n\n\ndef current_default_process_limiter() -> CapacityLimiter:\n    \"\"\"\n    Return the capacity limiter that is used by default to limit the number of worker\n    processes.\n\n    :return: a capacity limiter object\n\n    \"\"\"\n    try:\n        return _default_process_limiter.get()\n    except LookupError:\n        limiter = CapacityLimiter(os.cpu_count() or 2)\n        _default_process_limiter.set(limiter)\n        return limiter\n\n\ndef process_worker() -> None:\n    # Redirect standard streams to os.devnull so that user code won't interfere with the\n    # parent-worker communication\n    stdin = sys.stdin\n    stdout = sys.stdout\n    sys.stdin = open(os.devnull)\n    sys.stdout = open(os.devnull, \"w\")\n\n    stdout.buffer.write(b\"READY\\n\")\n    while True:\n        retval = exception = None\n        try:\n            command, *args = pickle.load(stdin.buffer)\n        except EOFError:\n            return\n        except BaseException as exc:\n            exception = exc\n        else:\n            if command == \"run\":\n                func, args = args\n                try:\n                    retval = func(*args)\n                except BaseException as exc:\n                    exception = exc\n            elif command == \"init\":\n                main_module_path: str | None\n                sys.path, main_module_path = args\n                del sys.modules[\"__main__\"]\n                if main_module_path and os.path.isfile(main_module_path):\n                    # Load the parent's main module but as __mp_main__ instead of\n                    # __main__ (like multiprocessing does) to avoid infinite recursion\n                    try:\n                        spec = spec_from_file_location(\"__mp_main__\", main_module_path)\n                        if spec and spec.loader:\n                            main = module_from_spec(spec)\n                            spec.loader.exec_module(main)\n                            sys.modules[\"__main__\"] = main\n                    except BaseException as exc:\n                        exception = exc\n        try:\n            if exception is not None:\n                status = b\"EXCEPTION\"\n                pickled = pickle.dumps(exception, pickle.HIGHEST_PROTOCOL)\n            else:\n                status = b\"RETURN\"\n                pickled = pickle.dumps(retval, pickle.HIGHEST_PROTOCOL)\n        except BaseException as exc:\n            exception = exc\n            status = b\"EXCEPTION\"\n            pickled = pickle.dumps(exc, pickle.HIGHEST_PROTOCOL)\n\n        stdout.buffer.write(b\"%s %d\\n\" % (status, len(pickled)))\n        stdout.buffer.write(pickled)\n\n        # Respect SIGTERM\n        if isinstance(exception, SystemExit):\n            raise exception\n\n\nif __name__ == \"__main__\":\n    process_worker()",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 2808,
+        "completion_tokens": 73,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 2881
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "dae47806",
+        "pi_parent_id": "cdc5b476",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-9342f41f-2f07-43d2-a1ab-70cc54870afe",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-12T01:44:41.196Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "Now I can see the issue. Let me examine the worker process setup more closely. The problem is in lines 221-237 of the `process_worker()` function. When `spec_from_file_location` is called with a path that doesn't end in `.py` or `.pyc`, it returns `None`, and then the code doesn't properly handle this case.\n\nLet me also check if there are any related tests:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-eb4df2cc-220e-461d-be40-1bc4ee740169",
+          "function_name": "bash",
+          "arguments": {
+            "command": "find /testbed/tests -name \"*.py\" -exec grep -l \"to_process\\|process_worker\\|run_sync\" {} \\;"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-eb4df2cc-220e-461d-be40-1bc4ee740169",
+            "content": "/testbed/tests/test_to_interpreter.py\n/testbed/tests/test_from_thread.py\n/testbed/tests/test_to_thread.py\n/testbed/tests/test_to_process.py\n/testbed/tests/streams/test_tls.py\n/testbed/tests/test_signals.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5000,
+        "completion_tokens": 137,
+        "cached_tokens": 2800,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 5137
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "28e9df2d",
+        "pi_parent_id": "4bb71a9a",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-f9c80812-bf48-4187-821b-bbaf9589481b",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-12T01:44:43.698Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-7751646c-e6ca-4a36-a3fc-63844ea58410",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/tests/test_to_process.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-7751646c-e6ca-4a36-a3fc-63844ea58410",
+            "content": "from __future__ import annotations\n\nimport os\nimport sys\nimport time\nfrom functools import partial\nfrom pathlib import Path\nfrom unittest.mock import Mock\n\nimport pytest\nfrom pytest import MonkeyPatch\n\nfrom anyio import (\n    CancelScope,\n    create_task_group,\n    fail_after,\n    to_process,\n    wait_all_tasks_blocked,\n)\nfrom anyio.abc import Process\n\n\nasync def test_run_sync_in_process_pool() -> None:\n    \"\"\"\n    Test that the function runs in a different process, and the same process in both\n    calls.\n\n    \"\"\"\n    worker_pid = await to_process.run_sync(os.getpid)\n    assert worker_pid != os.getpid()\n    assert await to_process.run_sync(os.getpid) == worker_pid\n\n\nasync def test_identical_sys_path() -> None:\n    \"\"\"Test that partial() can be used to pass keyword arguments.\"\"\"\n    assert await to_process.run_sync(eval, \"sys.path\") == sys.path\n\n\nasync def test_partial() -> None:\n    \"\"\"Test that partial() can be used to pass keyword arguments.\"\"\"\n    assert await to_process.run_sync(partial(sorted, reverse=True), [\"a\", \"b\"]) == [\n        \"b\",\n        \"a\",\n    ]\n\n\nasync def test_exception() -> None:\n    \"\"\"Test that exceptions are delivered properly.\"\"\"\n    with pytest.raises(ValueError, match=\"invalid literal for int\"):\n        assert await to_process.run_sync(int, \"a\")\n\n\nasync def test_print() -> None:\n    \"\"\"Test that print() won't interfere with parent-worker communication.\"\"\"\n    worker_pid = await to_process.run_sync(os.getpid)\n    await to_process.run_sync(print, \"hello\")\n    await to_process.run_sync(print, \"world\")\n    assert await to_process.run_sync(os.getpid) == worker_pid\n\n\nasync def test_cancel_before() -> None:\n    \"\"\"\n    Test that starting to_process.run_sync() in a cancelled scope does not cause a\n    worker process to be reserved.\n\n    \"\"\"\n    with CancelScope() as scope:\n        scope.cancel()\n        await to_process.run_sync(os.getpid)\n\n    pytest.raises(LookupError, to_process._process_pool_workers.get)\n\n\n@pytest.mark.usefixtures(\"deactivate_blockbuster\")\nasync def test_cancel_during() -> None:\n    \"\"\"\n    Test that cancelling an operation on the worker process causes the process to be\n    killed.\n\n    \"\"\"\n    worker_pid = await to_process.run_sync(os.getpid)\n    with fail_after(4):\n        async with create_task_group() as tg:\n            tg.start_soon(partial(to_process.run_sync, cancellable=True), time.sleep, 5)\n            await wait_all_tasks_blocked()\n            tg.cancel_scope.cancel()\n\n    # The previous worker was killed so we should get a new one now\n    assert await to_process.run_sync(os.getpid) != worker_pid\n\n\nasync def test_exec_while_pruning() -> None:\n    \"\"\"\n    Test that in the case when one or more idle workers are pruned, the originally\n    selected idle worker is re-added to the queue of idle workers.\n    \"\"\"\n\n    worker_pid1 = await to_process.run_sync(os.getpid)\n    workers = to_process._process_pool_workers.get()\n    idle_workers = to_process._process_pool_idle_workers.get()\n    real_worker = next(iter(workers))\n\n    fake_idle_process = Mock(Process)\n    workers.add(fake_idle_process)\n    try:\n        # Add a mock worker process that's guaranteed to be eligible for pruning\n        idle_workers.appendleft(\n            (fake_idle_process, -to_process.WORKER_MAX_IDLE_TIME - 1)\n        )\n\n        worker_pid2 = await to_process.run_sync(os.getpid)\n        assert worker_pid1 == worker_pid2\n        fake_idle_process.kill.assert_called_once_with()\n        assert idle_workers[0][0] is real_worker\n    finally:\n        workers.discard(fake_idle_process)\n\n\nasync def test_nonexistent_main_module(\n    monkeypatch: MonkeyPatch, tmp_path: Path\n) -> None:\n    \"\"\"\n    Test that worker process creation won't fail if the detected path to the `__main__`\n    module doesn't exist. Regression test for #696.\n    \"\"\"\n\n    script_path = tmp_path / \"badscript\"\n    script_path.touch()\n    monkeypatch.setattr(\"__main__.__file__\", str(script_path / \"__main__.py\"))\n    await to_process.run_sync(os.getpid)",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 5198,
+        "completion_tokens": 27,
+        "cached_tokens": 4992,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 5225
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "8c6ad56b",
+        "pi_parent_id": "2f6ea8b2",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-b768c362-e2ca-497f-a840-ca26719bce1d",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-12T01:44:45.192Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "Let me also check the version history to understand the context better:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-cd7de5ee-7cf6-40f9-9dd3-8717ce174171",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/docs/versionhistory.rst"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-cd7de5ee-7cf6-40f9-9dd3-8717ce174171",
+            "content": "Version history\n===============\n\nThis library adheres to `Semantic Versioning 2.0 <http://semver.org/>`_.\n\n**UNRELEASED**\n\n- Added the ``local_port`` parameter to :func:`connect_tcp` to allow binding to a\n  specific local port before connecting\n  (`#1067 <https://github.com/agronholm/anyio/issues/1067>`_; PR by @nullwiz)\n- Added support for custom capacity limiters in async path and file I/O\n  functions and classes\n- Added the ``create_task()`` task group method for easier asyncio migration\n  and to allow retrieving task return values more easily\n- Improved the error message when a known backend is not installed to suggest the\n  install command\n  (`#1115 <https://github.com/agronholm/anyio/pull/1115>`_; PR by @EmmanuelNiyonshuti)\n- Improved ``anyio.Path`` to preserve subclass types by returning ``Self`` in methods\n  that return path objects\n  (`#1130 <https://github.com/agronholm/anyio/issues/1130>`_; PR by @EmmanuelNiyonshuti)\n- Changed the parameter type annotation in ``anyio.Path.write_bytes()`` to accept\n  any ``ReadableBuffer``, thus allowing it to accept ``bytearray`` and ``memoryview`` to\n  match ``pathlib.Path.write_bytes()``\n  (`#1135 <https://github.com/agronholm/anyio/issues/1135>`_; PR by @SAY-5)\n- Fixed cancellation exception escaping a cancel scope when triggered via\n  ``check_cancelled()`` in a worker thread\n  (`#1113 <https://github.com/agronholm/anyio/issues/1113>`_)\n- Fixed ``TaskGroup`` raising ``AttributeError`` instead of a clear error when entered\n  more than once\n  (`#1109 <https://github.com/agronholm/anyio/issues/1109>`_; PR by @bahtya)\n- Fixed lost type information when passing arguments to ``lru_cache``\n  (`#1104 <https://github.com/agronholm/anyio/pull/1104>`_; PR by @Graeme22)\n- Fixed test resumption after ``KeyboardInterrupt`` in async generator fixtures on the\n  asyncio backend\n  (`#1060 <https://github.com/agronholm/anyio/issues/1060>`_; PR by @EmmanuelNiyonshuti)\n- Fixed ``SocketListener.from_socket()`` returning a TCP listener for ``AF_UNIX``\n  listening sockets, causing ``accept()`` to fail with ``ENOTSUP``\n  (`#1132 <https://github.com/agronholm/anyio/issues/1132>`_; PR by @kudato)\n\n**4.13.0**\n\n- Dropped support for Python 3.9\n- Added a ``ttl`` parameter to the ``anyio.functools.lru_cache`` wrapper\n  (`#1073 <https://github.com/agronholm/anyio/pull/1073>`_; PR by @Graeme22)\n- Widened the type annotations of file I/O streams to accept ``IO[bytes]``\n  instead of just ``BinaryIO``\n  (`#1078 <https://github.com/agronholm/anyio/issues/1078>`_)\n- Fixed ``anyio.Path`` not being compatible with Python 3.15 due to the removal of\n  ``pathlib.Path.is_reserved()`` and the addition of ``pathlib.Path.__vfspath__()``\n  (`#1061 <https://github.com/agronholm/anyio/issues/1061>`_; PR by @veeceey)\n- Fixed the ``BrokenResourceError`` raised by the asyncio ``SocketStream`` not having\n  the original exception as its cause\n  (`#1055 <https://github.com/agronholm/anyio/issues/1055>`_; PR by @veeceey)\n- Fixed the ``TypeError`` raised when using \"func\" as a parameter name in\n  ``pytest.mark.parametrize`` when using the pytest plugin\n  (`#1068 <https://github.com/agronholm/anyio/pull/1068>`_; PR by @JohnnyDeuss)\n- Fixed the pytest plugin not running tests that had the ``anyio`` marker added\n  programmatically via ``pytest_collection_modifyitems``\n  (`#422 <https://github.com/agronholm/anyio/issues/422>`_; PR by @chbndrhnns)\n- Fixed cancellation exceptions leaking from a ``CancelScope`` on asyncio when they are\n  contained in an exception group alongside non-cancellation exceptions (`#1091\n  <https://github.com/agronholm/anyio/issues/1091>`_; PR by @gschaffner)\n- Fixed ``Condition.wait()`` not passing on a notification when the task is cancelled\n  but already received a notification\n- Fixed inverted condition in the process pool shutdown phase which would cause\n  still-running pooled processes not to be terminated\n  (`#1074 <https://github.com/agronholm/anyio/pull/1074>`_; PR by @bysiber)\n\n**4.12.1**\n\n- Changed all functions currently raising the private ``NoCurrentAsyncBackend``\n  exception (since v4.12.0) to instead raise the public ``NoEventLoopError`` exception\n  (`#1048 <https://github.com/agronholm/anyio/issues/1048>`_)\n- Fixed ``anyio.functools.lru_cache`` not working with instance methods\n  (`#1042 <https://github.com/agronholm/anyio/issues/1042>`_)\n\n**4.12.0**\n\n- Added support for asyncio's `task call graphs`_ on Python 3.14 and later when using\n  AnyIO's task groups\n  (`#1025 <https://github.com/agronholm/anyio/pull/1025>`_)\n- Added an asynchronous implementation of the ``functools`` module\n  (`#1001 <https://github.com/agronholm/anyio/pull/1001>`_)\n- Added support for ``uvloop=True`` on Windows via the winloop_ implementation\n  (`#960 <https://github.com/agronholm/anyio/pull/960>`_; PR by @Vizonex)\n- Added support for use as a context manager to ``anyio.lowlevel.RunVar``\n  (`#1003 <https://github.com/agronholm/anyio/pull/1003>`_)\n- Added ``__all__`` declarations to public submodules (``anyio.lowlevel`` etc.)\n  (`#1009 <https://github.com/agronholm/anyio/pull/1009>`_)\n- Added the ability to set the token count of a ``CapacityLimiter`` to zero\n  (`#1019 <https://github.com/agronholm/anyio/pull/1019>`_; requires Python 3.10 or\n  later when using Trio)\n- Added parameters ``case_sensitive`` and ``recurse_symlinks`` along with support for\n  path-like objects to ``anyio.Path.glob()`` and ``anyio.Path.rglob()``\n  (`#1033 <https://github.com/agronholm/anyio/pull/1033>`_; PR by @northisup)\n- Dropped ``sniffio`` as a direct dependency and added the ``get_available_backends()``\n  function (`#1021 <https://github.com/agronholm/anyio/pull/1021>`_)\n- Fixed ``Process.stdin.send()`` not raising ``ClosedResourceError`` and\n  ``BrokenResourceError`` on asyncio. Previously, a non-AnyIO exception was raised in\n  such cases (`#671 <https://github.com/agronholm/anyio/issues/671>`_; PR by\n  @gschaffner)\n- Fixed ``Process.stdin.send()`` not checkpointing before writing data on asyncio\n  (`#1002 <https://github.com/agronholm/anyio/issues/1002>`_; PR by @gschaffner)\n- Fixed a race condition where cancelling a ``Future`` from\n  ``BlockingPortal.start_task_soon()`` would sometimes not cancel the async function\n  (`#1011 <https://github.com/agronholm/anyio/issues/1011>`_; PR by @gschaffner)\n- Fixed the presence of the pytest plugin causing breakage with older versions of\n  pytest (<= 6.1.2)\n  (`#1028 <https://github.com/agronholm/anyio/issues/1028>`_; PR by @saper)\n- Fixed a rarely occurring ``RuntimeError: Set changed size during iteration`` while\n  shutting down the process pool when using the asyncio backend\n  (`#985 <https://github.com/agronholm/anyio/issues/985>`_)\n\n.. _task call graphs: https://docs.python.org/3/library/asyncio-graph.html\n.. _winloop: https://github.com/Vizonex/Winloop\n\n**4.11.0**\n\n- Added support for cancellation reasons (the ``reason`` parameter to\n  ``CancelScope.cancel()``)\n  (`#975 <https://github.com/agronholm/anyio/pull/975>`_)\n- Bumped the minimum version of Trio to v0.31.0\n- Added the ability to enter the event loop from foreign (non-worker) threads by\n  passing the return value of ``anyio.lowlevel.current_token()`` to\n  ``anyio.from_thread.run()`` and ``anyio.from_thread.run_sync()`` as the ``token``\n  keyword argument (`#256 <https://github.com/agronholm/anyio/issues/256>`_)\n- Added pytest option (``anyio_mode = \"auto\"``) to make the pytest plugin automatically\n  handle all async tests\n  (`#971 <https://github.com/agronholm/anyio/pull/971>`_)\n- Added the ``anyio.Condition.wait_for()`` method for feature parity with asyncio\n  (`#974 <https://github.com/agronholm/anyio/pull/974>`_)\n- Changed the default type argument of ``anyio.abc.TaskStatus`` from ``Any`` to ``None``\n  (`#964 <https://github.com/agronholm/anyio/pull/964>`_)\n- Fixed TCP listener behavior to guarantee the same ephemeral port is used for all\n  socket listeners when ``local_port=0``\n  (`#857 <https://github.com/agronholm/anyio/issues/857>`_; PR by @11kkw and @agronholm)\n- Fixed inconsistency between Trio and asyncio where a TCP stream that previously\n  raised a ``BrokenResourceError`` on ``send()`` would still raise\n  ``BrokenResourceError`` after the stream was closed on asyncio, but\n  ``ClosedResourceError`` on Trio. They now both raise a ``ClosedResourceError`` in this\n  scenario. (`#671 <https://github.com/agronholm/anyio/issues/671>`_)\n\n**4.10.0**\n\n- Added the ``feed_data()`` method to the ``BufferedByteReceiveStream`` class, allowing\n  users to inject data directly into the buffer\n- Added various class methods to wrap existing sockets as listeners or socket streams:\n\n  * ``SocketListener.from_socket()``\n  * ``SocketStream.from_socket()``\n  * ``UNIXSocketStream.from_socket()``\n  * ``UDPSocket.from_socket()``\n  * ``ConnectedUDPSocket.from_socket()``\n  * ``UNIXDatagramSocket.from_socket()``\n  * ``ConnectedUNIXDatagramSocket.from_socket()``\n- Added a hierarchy of connectable stream classes for transparently connecting to\n  various remote or local endpoints for exchanging bytes or objects\n- Added ``BufferedByteStream``, a full-duplex variant of ``BufferedByteReceiveStream``\n- Added context manager mix-in classes (``anyio.ContextManagerMixin`` and\n  ``anyio.AsyncContextManagerMixin``) to help write classes that embed other context\n  managers, particularly cancel scopes or task groups\n  (`#905 <https://github.com/agronholm/anyio/pull/905>`_; PR by @agronholm and\n  @tapetersen)\n- Added the ability to specify the thread name in ``start_blocking_portal()``\n  (`#818 <https://github.com/agronholm/anyio/issues/818>`_; PR by @davidbrochart)\n- Added ``anyio.notify_closing`` to allow waking ``anyio.wait_readable``\n  and ``anyio.wait_writable`` before closing a socket. Among other things,\n  this prevents an OSError on the ``ProactorEventLoop``.\n  (`#896 <https://github.com/agronholm/anyio/pull/896>`_; PR by @graingert)\n- Incorporated several documentation improvements from the EuroPython 2025 sprint\n  (special thanks to the sprinters: Emmanuel Okedele, Jan Murre, Euxenia Miruna Goia and\n  Christoffer Fjord)\n- Added a documentation page explaining why one might want to use AnyIO's APIs instead\n  of asyncio's\n- Updated the ``to_interpreters`` module to use the public ``concurrent.interpreters``\n  API on Python 3.14 or later\n- Fixed ``anyio.Path.copy()`` and ``anyio.Path.copy_into()`` failing on Python 3.14.0a7\n- Fixed return annotation of ``__aexit__`` on async context managers. CMs which can\n  suppress exceptions should return ``bool``, or ``None`` otherwise.\n  (`#913 <https://github.com/agronholm/anyio/pull/913>`_; PR by @Enegg)\n- Fixed rollover boundary check in ``SpooledTemporaryFile`` so that rollover\n  only occurs when the buffer size exceeds ``max_size``\n  (`#915 <https://github.com/agronholm/anyio/pull/915>`_; PR by @11kkw)\n- Migrated testing and documentation dependencies from extras to dependency groups\n- Fixed compatibility of ``anyio.to_interpreter`` with Python 3.14.0b2\n  (`#926 <https://github.com/agronholm/anyio/issues/926>`_; PR by @hroncok)\n- Fixed ``SyntaxWarning`` on Python 3.14 about ``return`` in ``finally``\n  (`#816 <https://github.com/agronholm/anyio/issues/816>`_)\n- Fixed RunVar name conflicts. RunVar instances with the same name should not share\n  storage (`#880 <https://github.com/agronholm/anyio/issues/880>`_; PR by @vimfu)\n- Renamed the ``BrokenWorkerIntepreter`` exception to ``BrokenWorkerInterpreter``.\n  The old name is available as a deprecated alias.\n  (`#938 <https://github.com/agronholm/anyio/pull/938>`_; PR by @ayussh-verma)\n- Fixed an edge case in ``CapacityLimiter`` on asyncio where a task, waiting to acquire\n  a limiter gets cancelled and is subsequently granted a token from the limiter, but\n  before the cancellation is delivered, and then fails to notify the next waiting task\n  (`#947 <https://github.com/agronholm/anyio/issues/947>`_)\n\n**4.9.0**\n\n- Added async support for temporary file handling\n  (`#344 <https://github.com/agronholm/anyio/issues/344>`_; PR by @11kkw)\n- Added 4 new fixtures for the AnyIO ``pytest`` plugin:\n\n  * ``free_tcp_port_factory``: session scoped fixture returning a callable that\n    generates unused TCP port numbers\n  * ``free_udp_port_factory``: session scoped fixture returning a callable that\n    generates unused UDP port numbers\n  * ``free_tcp_port``: function scoped fixture that invokes the\n    ``free_tcp_port_factory`` fixture to generate a free TCP port number\n  * ``free_udp_port``: function scoped fixture that invokes the\n    ``free_udp_port_factory`` fixture to generate a free UDP port number\n- Added ``stdin`` argument to ``anyio.run_process()`` akin to what\n  ``anyio.open_process()``, ``asyncio.create_subprocess_\u2026()``, ``trio.run_process()``,\n  and ``subprocess.run()`` already accept (PR by @jmehnle)\n- Added the ``info`` property to ``anyio.Path`` on Python 3.14\n- Changed ``anyio.getaddrinfo()`` to ignore (invalid) IPv6 name resolution results when\n  IPv6 support is disabled in Python\n- Changed ``EndOfStream`` raised from ``MemoryObjectReceiveStream.receive()`` to leave\n  out the ``AttributeError`` from the exception chain which was merely an implementation\n  detail and caused some confusion\n- Fixed traceback formatting growing quadratically with level of ``TaskGroup``\n  nesting on asyncio due to exception chaining when raising ``ExceptionGroups``\n  in ``TaskGroup.__aexit__``\n  (`#863 <https://github.com/agronholm/anyio/issues/863>`_; PR by @tapetersen)\n- Fixed ``anyio.Path.iterdir()`` making a blocking call in Python 3.13\n  (`#873 <https://github.com/agronholm/anyio/issues/873>`_; PR by @cbornet and\n  @agronholm)\n- Fixed ``connect_tcp()`` producing cyclic references in tracebacks when raising\n  exceptions (`#809 <https://github.com/agronholm/anyio/pull/809>`_; PR by @graingert)\n- Fixed ``anyio.to_thread.run_sync()`` needlessly holding on to references of the\n  context, function, arguments and others until the next work item on asyncio\n  (PR by @Wankupi)\n\n**4.8.0**\n\n- Added **experimental** support for running functions in subinterpreters on Python\n  3.13 and later\n- Added support for the ``copy()``, ``copy_into()``, ``move()`` and ``move_into()``\n  methods in ``anyio.Path``, available in Python 3.14\n- Changed ``TaskGroup`` on asyncio to always spawn tasks non-eagerly, even if using a\n  task factory created via ``asyncio.create_eager_task_factory()``, to preserve expected\n  Trio-like task scheduling semantics (PR by @agronholm and @graingert)\n- Configure ``SO_RCVBUF``, ``SO_SNDBUF`` and ``TCP_NODELAY`` on the selector\n  thread waker socket pair (this should improve the performance of ``wait_readable()``)\n  and ``wait_writable()`` when using the ``ProactorEventLoop``\n  (`#836 <https://github.com/agronholm/anyio/pull/836>`_; PR by @graingert)\n- Fixed ``AssertionError`` when using ``nest-asyncio``\n  (`#840 <https://github.com/agronholm/anyio/issues/840>`_)\n- Fixed return type annotation of various context managers' ``__exit__`` method\n  (`#847 <https://github.com/agronholm/anyio/issues/847>`_; PR by @Enegg)\n\n**4.7.0**\n\n- Updated ``TaskGroup`` to work with asyncio's eager task factories\n  (`#764 <https://github.com/agronholm/anyio/issues/764>`_)\n- Added the ``wait_readable()`` and ``wait_writable()`` functions which will accept\n  an object with a ``.fileno()`` method or an integer handle, and deprecated\n  their now obsolete versions (``wait_socket_readable()`` and\n  ``wait_socket_writable()``) (PR by @davidbrochart)\n- Changed ``EventAdapter`` (an ``Event`` with no bound async backend) to allow ``set()``\n  to work even before an async backend is bound to it\n  (`#819 <https://github.com/agronholm/anyio/issues/819>`_)\n- Added support for ``wait_readable()`` and ``wait_writable()`` on ``ProactorEventLoop``\n  (used on asyncio + Windows by default)\n- Fixed a misleading ``ValueError`` in the context of DNS failures\n  (`#815 <https://github.com/agronholm/anyio/issues/815>`_; PR by @graingert)\n- Fixed the return type annotations of ``readinto()`` and ``readinto1()`` methods in the\n  ``anyio.AsyncFile`` class\n  (`#825 <https://github.com/agronholm/anyio/issues/825>`_)\n- Fixed ``TaskInfo.has_pending_cancellation()`` on asyncio returning false positives in\n  cleanup code on Python >= 3.11\n  (`#832 <https://github.com/agronholm/anyio/issues/832>`_; PR by @gschaffner)\n- Fixed cancelled cancel scopes on asyncio calling ``asyncio.Task.uncancel`` when\n  propagating a ``CancelledError`` on exit to a cancelled parent scope\n  (`#790 <https://github.com/agronholm/anyio/pull/790>`_; PR by @gschaffner)\n\n**4.6.2**\n\n- Fixed regression caused by (`#807 <https://github.com/agronholm/anyio/pull/807>`_)\n  that prevented the use of parametrized async fixtures\n\n**4.6.1**\n\nThis release contains all the changes from both v4.5.1 and v4.6.0, plus:\n\n- Fixed TaskGroup and CancelScope producing cyclic references in tracebacks\n  when raising exceptions (`#806 <https://github.com/agronholm/anyio/pull/806>`_)\n  (PR by @graingert)\n\n**4.6.0**\n\nThis release is the successor to v4.5.0 with Python 3.8 support dropped, and does not\ncontain the changes from v4.5.1.\n\n- Dropped support for Python 3.8\n  (as `#698 <https://github.com/agronholm/anyio/issues/698>`_ cannot be resolved\n  without cancel message support)\n- Fixed 100% CPU use on asyncio while waiting for an exiting task group to finish while\n  said task group is within a cancelled cancel scope\n  (`#695 <https://github.com/agronholm/anyio/issues/695>`_)\n- Fixed cancel scopes on asyncio not propagating ``CancelledError`` on exit when the\n  enclosing cancel scope has been effectively cancelled\n  (`#698 <https://github.com/agronholm/anyio/issues/698>`_)\n- Fixed asyncio task groups not yielding control to the event loop at exit if there were\n  no child tasks to wait on\n- Fixed inconsistent task uncancellation with asyncio cancel scopes belonging to a\n  task group when said task group has child tasks running\n\n**4.5.1**\n\nAs Python 3.8 support was dropped in v4.6.0, this interim release was created to bring a\nregression fix to Python 3.8, and adds a few other fixes also present in v4.6.1.\n\n- Fixed acquiring a lock twice in the same task on asyncio hanging instead of raising a\n  ``RuntimeError`` (`#798 <https://github.com/agronholm/anyio/issues/798>`_)\n- Fixed an async fixture's ``self`` being different than the test's ``self`` in\n  class-based tests (`#633 <https://github.com/agronholm/anyio/issues/633>`_)\n  (PR by @agronholm and @graingert)\n- Fixed ``TypeError`` with ``TLSStream`` on Windows when a certificate verification\n  error occurs when using a `truststore <https://github.com/sethmlarson/truststore>`_\n  SSL certificate (`#795 <https://github.com/agronholm/anyio/issues/795>`_)\n- Corrected documentation on ``anyio.Path`` regarding the limitations imposed by the\n  current Python version on several of its methods, and made the ``is_junction`` method\n  unavailable on Python versions earlier than 3.12\n  (`#794 <https://github.com/agronholm/anyio/issues/794>`_)\n\n**4.5.0**\n\n- Improved the performance of ``anyio.Lock`` and ``anyio.Semaphore`` on asyncio (even up\n  to 50 %)\n- Added the ``fast_acquire`` parameter to ``anyio.Lock`` and ``anyio.Semaphore`` to\n  further boost performance at the expense of safety (``acquire()`` will not yield\n  control back if there is no contention)\n- Added support for the ``from_uri()``, ``full_match()``, ``parser`` methods/properties\n  in ``anyio.Path``, newly added in Python 3.13\n  (`#737 <https://github.com/agronholm/anyio/issues/737>`_)\n- Added support for more keyword arguments for ``run_process()`` and ``open_process()``:\n  ``startupinfo``, ``creationflags``, ``pass_fds``, ``user``, ``group``,\n  ``extra_groups`` and ``umask``\n  (`#742 <https://github.com/agronholm/anyio/issues/742>`_)\n- Improved the type annotations and support for ``PathLike`` in ``run_process()`` and\n  ``open_process()`` to allow for path-like arguments, just like ``subprocess.Popen``\n- Changed the ``ResourceWarning`` from an unclosed memory object stream to include its\n  address for easier identification\n- Changed ``start_blocking_portal()`` to always use daemonic threads, to accommodate the\n  \"loitering event loop\" use case\n- Bumped the minimum version of Trio to v0.26.1\n- Fixed ``__repr__()`` of ``MemoryObjectItemReceiver``, when ``item`` is not defined\n  (`#767 <https://github.com/agronholm/anyio/pull/767>`_; PR by @Danipulok)\n- Fixed ``to_process.run_sync()`` failing to initialize if ``__main__.__file__`` pointed\n  to a file in a nonexistent directory\n  (`#696 <https://github.com/agronholm/anyio/issues/696>`_)\n- Fixed ``AssertionError: feed_data after feed_eof`` on asyncio when a subprocess is\n  closed early, before its output has been read\n  (`#490 <https://github.com/agronholm/anyio/issues/490>`_)\n- Fixed ``TaskInfo.has_pending_cancellation()`` on asyncio not respecting shielded\n  scopes (`#771 <https://github.com/agronholm/anyio/issues/771>`_; PR by @gschaffner)\n- Fixed ``SocketStream.receive()`` returning ``bytearray`` instead of ``bytes`` when\n  using asyncio with ``ProactorEventLoop`` (Windows)\n  (`#776 <https://github.com/agronholm/anyio/issues/776>`_)\n- Fixed quitting the debugger in a pytest test session while in an active task group\n  failing the test instead of exiting the test session (because the exit exception\n  arrives in an exception group)\n- Fixed support for Linux abstract namespaces in UNIX sockets that was broken in v4.2\n  (`#781 <https://github.com/agronholm/anyio/issues/781>`_; PR by @tapetersen)\n- Fixed ``KeyboardInterrupt`` (ctrl+c) hanging the asyncio pytest runner\n\n**4.4.0**\n\n- Added the ``BlockingPortalProvider`` class to aid with constructing synchronous\n  counterparts to asynchronous interfaces that would otherwise require multiple blocking\n  portals\n- Added ``__slots__`` to ``AsyncResource`` so that child classes can use ``__slots__``\n  (`#733 <https://github.com/agronholm/anyio/pull/733>`_; PR by Justin Su)\n- Added the ``TaskInfo.has_pending_cancellation()`` method\n- Fixed erroneous ``RuntimeError: called 'started' twice on the same task status``\n  when cancelling a task in a TaskGroup created with the ``start()`` method before\n  the first checkpoint is reached after calling ``task_status.started()``\n  (`#706 <https://github.com/agronholm/anyio/issues/706>`_; PR by Dominik Schwabe)\n- Fixed two bugs with ``TaskGroup.start()`` on asyncio:\n\n  * Fixed erroneous ``RuntimeError: called 'started' twice on the same task status``\n    when cancelling a task in a TaskGroup created with the ``start()`` method before\n    the first checkpoint is reached after calling ``task_status.started()``\n    (`#706 <https://github.com/agronholm/anyio/issues/706>`_; PR by Dominik Schwabe)\n  * Fixed the entire task group being cancelled if a ``TaskGroup.start()`` call gets\n    cancelled (`#685 <https://github.com/agronholm/anyio/issues/685>`_,\n    `#710 <https://github.com/agronholm/anyio/issues/710>`_)\n- Fixed a race condition that caused crashes when multiple event loops of the same\n  backend were running in separate threads and simultaneously attempted to use AnyIO for\n  their first time (`#425 <https://github.com/agronholm/anyio/issues/425>`_; PR by David\n  Jiricek and Ganden Schaffner)\n- Fixed cancellation delivery on asyncio incrementing the wrong cancel scope's\n  cancellation counter when cascading a cancel operation to a child scope, thus failing\n  to uncancel the host task (`#716 <https://github.com/agronholm/anyio/issues/716>`_)\n- Fixed erroneous ``TypedAttributeLookupError`` if a typed attribute getter raises\n  ``KeyError``\n- Fixed the asyncio backend not respecting the ``PYTHONASYNCIODEBUG`` environment\n  variable when setting the ``debug`` flag in ``anyio.run()``\n- Fixed ``SocketStream.receive()`` not detecting EOF on asyncio if there is also data in\n  the read buffer (`#701 <https://github.com/agronholm/anyio/issues/701>`_)\n- Fixed ``MemoryObjectStream`` dropping an item if the item is delivered to a recipient\n  that is waiting to receive an item but has a cancellation pending\n  (`#728 <https://github.com/agronholm/anyio/issues/728>`_)\n- Emit a ``ResourceWarning`` for ``MemoryObjectReceiveStream`` and\n  ``MemoryObjectSendStream`` that were garbage collected without being closed (PR by\n  Andrey Kazantcev)\n- Fixed ``MemoryObjectSendStream.send()`` not raising ``BrokenResourceError`` when the\n  last corresponding ``MemoryObjectReceiveStream`` is closed while waiting to send a\n  falsey item (`#731 <https://github.com/agronholm/anyio/issues/731>`_; PR by Ganden\n  Schaffner)\n\n**4.3.0**\n\n- Added support for the Python 3.12 ``walk_up`` keyword argument in\n  ``anyio.Path.relative_to()`` (PR by Colin Taylor)\n- Fixed passing ``total_tokens`` to ``anyio.CapacityLimiter()`` as a keyword argument\n  not working on the ``trio`` backend\n  (`#515 <https://github.com/agronholm/anyio/issues/515>`_)\n- Fixed ``Process.aclose()`` not performing the minimum level of necessary cleanup when\n  cancelled. Previously:\n\n  - Cancellation of ``Process.aclose()`` could leak an orphan process\n  - Cancellation of ``run_process()`` could very briefly leak an orphan process.\n  - Cancellation of ``Process.aclose()`` or ``run_process()`` on Trio could leave\n    standard streams unclosed\n\n  (PR by Ganden Schaffner)\n- Fixed ``Process.stdin.aclose()``, ``Process.stdout.aclose()``, and\n  ``Process.stderr.aclose()`` not including a checkpoint on asyncio (PR by Ganden\n  Schaffner)\n- Fixed documentation on how to provide your own typed attributes\n\n**4.2.0**\n\n- Add support for ``byte``-based paths in ``connect_unix``, ``create_unix_listeners``,\n  ``create_unix_datagram_socket``, and ``create_connected_unix_datagram_socket``. (PR by\n  Lura Skye)\n- Enabled the ``Event`` and ``CapacityLimiter`` classes to be instantiated outside an\n  event loop thread\n- Broadly improved/fixed the type annotations. Among other things, many functions and\n  methods that take variadic positional arguments now make use of PEP 646\n  ``TypeVarTuple`` to allow the positional arguments to be validated by static type\n  checkers. These changes affected numerous methods and functions, including:\n\n  * ``anyio.run()``\n  * ``TaskGroup.start_soon()``\n  * ``anyio.from_thread.run()``\n  * ``anyio.from_thread.run_sync()``\n  * ``anyio.to_thread.run_sync()``\n  * ``anyio.to_process.run_sync()``\n  * ``BlockingPortal.call()``\n  * ``BlockingPortal.start_task_soon()``\n  * ``BlockingPortal.start_task()``\n\n  (also resolves `#560 <https://github.com/agronholm/anyio/issues/560>`_)\n- Fixed various type annotations of ``anyio.Path`` to match Typeshed:\n\n  * ``anyio.Path.__lt__()``\n  * ``anyio.Path.__le__()``\n  * ``anyio.Path.__gt__()``\n  * ``anyio.Path.__ge__()``\n  * ``anyio.Path.__truediv__()``\n  * ``anyio.Path.__rtruediv__()``\n  * ``anyio.Path.hardlink_to()``\n  * ``anyio.Path.samefile()``\n  * ``anyio.Path.symlink_to()``\n  * ``anyio.Path.with_segments()``\n\n  (PR by Ganden Schaffner)\n- Fixed adjusting the total number of tokens in a ``CapacityLimiter`` on asyncio failing\n  to wake up tasks waiting to acquire the limiter in certain edge cases (fixed with help\n  from Egor Blagov)\n- Fixed ``loop_factory`` and ``use_uvloop`` options not being used on the asyncio\n  backend (`#643 <https://github.com/agronholm/anyio/issues/643>`_)\n- Fixed cancellation propagating on asyncio from a task group to child tasks if the task\n  hosting the task group is in a shielded cancel scope\n  (`#642 <https://github.com/agronholm/anyio/issues/642>`_)\n\n**4.1.0**\n\n- Adapted to API changes made in Trio v0.23:\n\n  - Call ``trio.to_thread.run_sync()`` using the ``abandon_on_cancel`` keyword argument\n    instead of ``cancellable``\n  - Removed a checkpoint when exiting a task group\n  - Renamed the ``cancellable`` argument in ``anyio.to_thread.run_sync()`` to\n    ``abandon_on_cancel`` (and deprecated the old parameter name)\n  - Bumped minimum version of Trio to v0.23\n- Added support for voluntary thread cancellation via\n  ``anyio.from_thread.check_cancelled()``\n- Bumped minimum version of trio to v0.23\n- Exposed the ``ResourceGuard`` class in the public API\n  (`#627 <https://github.com/agronholm/anyio/issues/627>`_)\n- Fixed ``RuntimeError: Runner is closed`` when running higher-scoped async generator\n  fixtures in some cases (`#619 <https://github.com/agronholm/anyio/issues/619>`_)\n- Fixed discrepancy between ``asyncio`` and ``trio`` where reraising a cancellation\n  exception in an ``except*`` block would incorrectly bubble out of its cancel scope\n  (`#634 <https://github.com/agronholm/anyio/issues/634>`_)\n\n**4.0.0**\n\n- **BACKWARDS INCOMPATIBLE** Replaced AnyIO's own ``ExceptionGroup`` class with the PEP\n  654 ``BaseExceptionGroup`` and ``ExceptionGroup``\n- **BACKWARDS INCOMPATIBLE** Changes to cancellation semantics:\n\n  - Any exceptions raising out of a task groups are now nested inside an\n    ``ExceptionGroup`` (or ``BaseExceptionGroup`` if one or more ``BaseException`` were\n    included)\n  - Fixed task group not raising a cancellation exception on asyncio at exit if no child\n    tasks were spawned and an outer cancellation scope had been cancelled before\n  - Ensured that exiting a ``TaskGroup`` always hits a yield point, regardless of\n    whether there are running child tasks to be waited on\n  - On asyncio, cancel scopes will defer cancelling tasks that are scheduled to resume\n    with a finished future\n  - On asyncio and Python 3.9/3.10, cancel scopes now only suppress cancellation\n    exceptions if the cancel message matches the scope\n  - Task groups on all backends now raise a single cancellation exception when an outer\n    cancel scope is cancelled, and no exceptions other than cancellation exceptions are\n    raised in the group\n- **BACKWARDS INCOMPATIBLE** Changes the pytest plugin to run all tests and fixtures in\n  the same task, allowing fixtures to set context variables for tests and other fixtures\n- **BACKWARDS INCOMPATIBLE** Changed ``anyio.Path.relative_to()`` and\n  ``anyio.Path.is_relative_to()`` to only accept one argument, as passing multiple\n  arguments is deprecated as of Python 3.12\n- **BACKWARDS INCOMPATIBLE** Dropped support for spawning tasks from old-style coroutine\n  functions (``@asyncio.coroutine``)\n- **BACKWARDS INCOMPATIBLE** The ``policy`` option on the ``asyncio`` backend was\n  changed to ``loop_factory`` to accommodate ``asyncio.Runner``\n- Changed ``anyio.run()`` to use ``asyncio.Runner`` (or a back-ported version of it on\n  Pythons older than 3.11) on the ``asyncio`` backend\n- Dropped support for Python 3.7\n- Added support for Python 3.12\n- Bumped minimum version of trio to v0.22\n- Added the ``anyio.Path.is_junction()`` and ``anyio.Path.walk()`` methods\n- Added ``create_unix_datagram_socket`` and ``create_connected_unix_datagram_socket`` to\n  create UNIX datagram sockets (PR by Jean Hominal)\n- Fixed ``from_thread.run`` and ``from_thread.run_sync`` not setting sniffio on asyncio.\n  As a result:\n\n  - Fixed ``from_thread.run_sync`` failing when used to call sniffio-dependent functions\n    on asyncio\n  - Fixed ``from_thread.run`` failing when used to call sniffio-dependent functions on\n    asyncio from a thread running trio or curio\n  - Fixed deadlock when using ``from_thread.start_blocking_portal(backend=\"asyncio\")``\n    in a thread running trio or curio (PR by Ganden Schaffner)\n- Improved type annotations:\n\n  - The ``item_type`` argument of ``create_memory_object_stream`` was deprecated.\n    To indicate the item type handled by the stream, use\n    ``create_memory_object_stream[T_Item]()`` instead. Type checking should no longer\n    fail when annotating memory object streams with uninstantiable item types (PR by\n    Ganden Schaffner)\n- Added the ``CancelScope.cancelled_caught`` property which tells users if the cancel\n  scope suppressed a cancellation exception\n- Fixed ``fail_after()`` raising an unwarranted ``TimeoutError`` when the cancel scope\n  was cancelled before reaching its deadline\n- Fixed ``MemoryObjectReceiveStream.receive()`` causing the receiving task on asyncio to\n  remain in a cancelled state if the operation was cancelled after an item was queued to\n  be received by the task (but before the task could actually receive the item)\n- Fixed ``TaskGroup.start()`` on asyncio not responding to cancellation from the outside\n- Fixed tasks started from ``BlockingPortal`` not notifying synchronous listeners\n  (``concurrent.futures.wait()``) when they're cancelled\n- Removed unnecessary extra waiting cycle in ``Event.wait()`` on asyncio in the case\n  where the event was not yet set\n- Fixed processes spawned by ``anyio.to_process()`` being \"lost\" as unusable to the\n  process pool when processes that have idled over 5 minutes are pruned at part of the\n  ``to_process.run_sync()`` call, leading to increased memory consumption\n  (PR by Anael Gorfinkel)\n\nChanges since 4.0.0rc1:\n\n- Fixed the type annotation of ``TaskGroup.start_soon()`` to accept any awaitables\n  (already in v3.7.0 but was missing from 4.0.0rc1)\n- Changed ``CancelScope`` to also consider the cancellation count (in addition to the\n  cancel message) on asyncio to determine if a cancellation exception should be\n  swallowed on scope exit, to combat issues where third party libraries catch the\n  ``CancelledError`` and raise another, thus erasing the original cancel message\n- Worked around a `CPython bug <https://github.com/python/cpython/issues/108668>`_ that\n  caused ``TLSListener.handle_handshake_error()`` on asyncio to log ``\"NoneType: None\"``\n  instead of the error (PR by Ganden Schaffner)\n- Re-added the ``item_type`` argument to ``create_memory_object_stream()`` (but using it\n  raises a deprecation warning and does nothing with regards to the static types of the\n  returned streams)\n- Fixed processes spawned by ``anyio.to_process()`` being \"lost\" as unusable to the\n  process pool when processes that have idled over 5 minutes are pruned at part of the\n  ``to_process.run_sync()`` call, leading to increased memory consumption\n  (PR by Anael Gorfinkel)\n\n**3.7.1**\n\n- Fixed sending large buffers via UNIX stream sockets on asyncio\n- Fixed several minor documentation issues (broken links to classes, missing classes or\n  attributes)\n\n**3.7.0**\n\n- Dropped support for Python 3.6\n- Improved type annotations:\n\n  - Several functions and methods that were previously annotated as accepting\n    ``Coroutine[Any, Any, Any]`` as the return type of the callable have been amended to\n    accept ``Awaitable[Any]`` instead, to allow a slightly broader set of coroutine-like\n    inputs, like ``async_generator_asend`` objects returned from the ``asend()`` method\n    of async generators, and to match the ``trio`` annotations:\n\n    - ``anyio.run()``\n    - ``anyio.from_thread.run()``\n    - ``TaskGroup.start_soon()``\n    - ``TaskGroup.start()``\n    - ``BlockingPortal.call()``\n    - ``BlockingPortal.start_task_soon()``\n    - ``BlockingPortal.start_task()``\n\n    Note that this change involved only changing the type annotations; run-time\n    functionality was not altered.\n\n  - The ``TaskStatus`` class is now a generic protocol, and should be parametrized to\n    indicate the type of the value passed to ``task_status.started()``\n  - The ``Listener`` class is now covariant in its stream type\n  - ``create_memory_object_stream()`` now allows passing only ``item_type``\n  - Object receive streams are now covariant and object send streams are correspondingly\n    contravariant\n- Changed ``TLSAttribute.shared_ciphers`` to match the documented semantics of\n  ``SSLSocket.shared_ciphers`` of always returning ``None`` for client-side streams\n- Fixed ``CapacityLimiter`` on the asyncio backend to order waiting tasks in the FIFO\n  order (instead of LIFO) (PR by Conor Stevenson)\n- Fixed ``CancelScope.cancel()`` not working on asyncio if called before entering the\n  scope\n- Fixed ``open_signal_receiver()`` inconsistently yielding integers instead of\n  ``signal.Signals`` instances on the ``trio`` backend\n- Fixed ``to_thread.run_sync()`` hanging on asyncio if the target callable raises\n  ``StopIteration``\n- Fixed ``start_blocking_portal()`` raising an unwarranted\n  ``RuntimeError: This portal is not running`` if a task raises an exception that causes\n  the event loop to be closed\n- Fixed ``current_effective_deadline()`` not returning ``-inf`` on asyncio when the\n  currently active cancel scope has been cancelled (PR by Ganden Schaffner)\n- Fixed the ``OP_IGNORE_UNEXPECTED_EOF`` flag in an SSL context created by default in\n  ``TLSStream.wrap()`` being inadvertently set on Python 3.11.3 and 3.10.11\n- Fixed ``CancelScope`` to properly handle asyncio task uncancellation on Python 3.11\n  (PR by Nikolay Bryskin)\n- Fixed ``OSError`` when trying to use ``create_tcp_listener()`` to bind to a link-local\n  IPv6 address (and worked around related bugs in ``uvloop``)\n- Worked around a `PyPy bug <https://foss.heptapod.net/pypy/pypy/-/issues/3938>`_\n  when using ``anyio.getaddrinfo()`` with for IPv6 link-local addresses containing\n  interface names\n\n**3.6.2**\n\n- Pinned Trio to < 0.22 to avoid incompatibility with AnyIO's ``ExceptionGroup`` class\n  causing ``AttributeError: 'NonBaseMultiError' object has no attribute '_exceptions'``\n\n**3.6.1**\n\n- Fixed exception handler in the asyncio test runner not properly handling a context\n  that does not contain the ``exception`` key\n\n**3.6.0**\n\n- Fixed ``TypeError`` in ``get_current_task()`` on asyncio when using a custom ``Task``\n  factory\n- Updated type annotations on ``run_process()`` and ``open_process()``:\n\n  * ``command`` now accepts accepts bytes and sequences of bytes\n  * ``stdin``, ``stdout`` and ``stderr`` now accept file-like objects\n    (PR by John T. Wodder II)\n- Changed the pytest plugin to run both the setup and teardown phases of asynchronous\n  generator fixtures within a single task to enable use cases such as cancel scopes and\n  task groups where a context manager straddles the ``yield``\n\n**3.5.0**\n\n- Added ``start_new_session`` keyword argument to ``run_process()`` and\n  ``open_process()`` (PR by Jordan Speicher)\n- Fixed deadlock in synchronization primitives on asyncio which can happen if a task\n  acquiring a primitive is hit with a native (not AnyIO) cancellation with just the\n  right timing, leaving the next acquiring task waiting forever\n  (`#398 <https://github.com/agronholm/anyio/issues/398>`_)\n- Added workaround for bpo-46313_ to enable compatibility with OpenSSL 3.0\n\n.. _bpo-46313: https://bugs.python.org/issue46313\n\n**3.4.0**\n\n- Added context propagation to/from worker threads in ``to_thread.run_sync()``,\n  ``from_thread.run()`` and ``from_thread.run_sync()``\n  (`#363 <https://github.com/agronholm/anyio/issues/363>`_; partially based on a PR by\n  Sebasti\u00e1n Ram\u00edrez)\n\n  **NOTE**: Requires Python 3.7 to work properly on asyncio!\n- Fixed race condition in ``Lock`` and ``Semaphore`` classes when a task waiting on\n  ``acquire()`` is cancelled while another task is waiting to acquire the same primitive\n  (`#387 <https://github.com/agronholm/anyio/issues/387>`_)\n- Fixed async context manager's ``__aexit__()`` method not being called in\n  ``BlockingPortal.wrap_async_context_manager()`` if the host task is cancelled\n  (`#381 <https://github.com/agronholm/anyio/issues/381>`_; PR by Jonathan Slenders)\n- Fixed worker threads being marked as being event loop threads in sniffio\n- Fixed task parent ID not getting set to the correct value on asyncio\n- Enabled the test suite to run without IPv6 support, trio or pytest plugin autoloading\n\n**3.3.4**\n\n- Fixed ``BrokenResourceError`` instead of ``EndOfStream`` being raised in ``TLSStream``\n  when the peer abruptly closes the connection while ``TLSStream`` is receiving data\n  with ``standard_compatible=False`` set\n\n**3.3.3**\n\n- Fixed UNIX socket listener not setting accepted sockets to non-blocking mode on\n  asyncio\n- Changed unconnected UDP sockets to be always bound to a local port (on \"any\"\n  interface) to avoid errors on asyncio + Windows\n\n**3.3.2**\n\n- Fixed cancellation problem on asyncio where level-triggered cancellation for **all**\n  parent cancel scopes would not resume after exiting a shielded nested scope\n  (`#370 <https://github.com/agronholm/anyio/issues/370>`_)\n\n**3.3.1**\n\n- Added missing documentation for the ``ExceptionGroup.exceptions`` attribute\n- Changed the asyncio test runner not to use uvloop by default (to match the behavior of\n  ``anyio.run()``)\n- Fixed ``RuntimeError`` on asyncio when a ``CancelledError`` is raised from a task\n  spawned through a ``BlockingPortal``\n  (`#357 <https://github.com/agronholm/anyio/issues/357>`_)\n- Fixed asyncio warning about a ``Future`` with an exception that was never retrieved\n  which happened when a socket was already written to but the peer abruptly closed the\n  connection\n\n**3.3.0**\n\n- Added asynchronous ``Path`` class\n- Added the ``wrap_file()`` function for wrapping existing files as asynchronous file\n  objects\n- Relaxed the type of the ``path`` initializer argument to ``FileReadStream`` and\n  ``FileWriteStream`` so they accept any path-like object (including the new\n  asynchronous ``Path`` class)\n- Dropped unnecessary dependency on the ``async_generator`` library\n- Changed the generics in ``AsyncFile`` so that the methods correctly return either\n  ``str`` or ``bytes`` based on the argument to ``open_file()``\n- Fixed an asyncio bug where under certain circumstances, a stopping worker thread would\n  still accept new assignments, leading to a hang\n\n**3.2.1**\n\n- Fixed idle thread pruning on asyncio sometimes causing an expired worker thread to be\n  assigned a task\n\n**3.2.0**\n\n- Added Python 3.10 compatibility\n- Added the ability to close memory object streams synchronously (including support for\n  use as a synchronous context manager)\n- Changed the default value of the ``use_uvloop`` asyncio backend option to ``False`` to\n  prevent unsafe event loop policy changes in different threads\n- Fixed ``to_thread.run_sync()`` hanging on the second call on asyncio when used with\n  ``loop.run_until_complete()``\n- Fixed ``to_thread.run_sync()`` prematurely marking a worker thread inactive when a\n  task await on the result is cancelled\n- Fixed ``ResourceWarning`` about an unclosed socket when UNIX socket connect fails on\n  asyncio\n- Fixed the type annotation of ``open_signal_receiver()`` as a synchronous context\n  manager\n- Fixed the type annotation of ``DeprecatedAwaitable(|List|Float).__await__`` to match\n  the ``typing.Awaitable`` protocol\n\n**3.1.0**\n\n- Added ``env`` and ``cwd`` keyword arguments to ``run_process()`` and ``open_process``.\n- Added support for mutation of ``CancelScope.shield`` (PR by John Belmonte)\n- Added the ``sleep_forever()`` and ``sleep_until()`` functions\n- Changed asyncio task groups so that if the host and child tasks have only raised\n  ``CancelledErrors``, just one ``CancelledError`` will now be raised instead of an\n  ``ExceptionGroup``, allowing asyncio to ignore it when it propagates out of the task\n- Changed task names to be converted to ``str`` early on asyncio (PR by Thomas Grainger)\n- Fixed ``sniffio._impl.AsyncLibraryNotFoundError: unknown async library, or not in\n  async context`` on asyncio and Python 3.6 when ``to_thread.run_sync()`` is used from\n  ``loop.run_until_complete()``\n- Fixed odd ``ExceptionGroup: 0 exceptions were raised in the task group`` appearing\n  under certain circumstances on asyncio\n- Fixed ``wait_all_tasks_blocked()`` returning prematurely on asyncio when a previously\n  blocked task is cancelled (PR by Thomas Grainger)\n- Fixed declared return type of ``TaskGroup.start()`` (it was declared as ``None``, but\n  anything can be returned from it)\n- Fixed ``TextStream.extra_attributes`` raising ``AttributeError`` (PR by Thomas\n  Grainger)\n- Fixed ``await maybe_async(current_task())`` returning ``None`` (PR by Thomas Grainger)\n- Fixed: ``pickle.dumps(current_task())`` now correctly raises ``TypeError`` instead of\n  pickling to ``None`` (PR by Thomas Grainger)\n- Fixed return type annotation of ``Event.wait()`` (``bool`` \u2192 ``None``) (PR by Thomas\n  Grainger)\n- Fixed return type annotation of ``RunVar.get()`` to return either the type of the\n  default value or the type of the contained value (PR by Thomas Grainger)\n- Fixed a deprecation warning message to refer to ``maybe_async()`` and not\n  ``maybe_awaitable()`` (PR by Thomas Grainger)\n- Filled in argument and return types for all functions and methods previously missing\n  them (PR by Thomas Grainger)\n\n**3.0.1**\n\n- Fixed ``to_thread.run_sync()`` raising ``RuntimeError`` on asyncio when no \"root\" task\n  could be found for setting up a cleanup callback. This was a problem at least on\n  Tornado and possibly also Twisted in asyncio compatibility mode. The life of worker\n  threads is now bound to the the host task of the topmost cancel scope hierarchy\n  starting from the current one, or if no cancel scope is active, the current task.\n\n**3.0.0**\n\n- Curio support has been dropped (see the :doc:`FAQ <faq>` as for why)\n- API changes:\n\n  * **BACKWARDS INCOMPATIBLE** Submodules under ``anyio.abc.`` have been made private\n    (use only ``anyio.abc`` from now on).\n  * **BACKWARDS INCOMPATIBLE** The following method was previously a coroutine method\n    and has been converted into a synchronous one:\n\n    * ``MemoryObjectReceiveStream.receive_nowait()``\n\n  * The following functions and methods are no longer asynchronous but can still be\n    awaited on (doing so will emit a deprecation warning):\n\n    * ``current_time()``\n    * ``current_effective_deadline()``\n    * ``get_current_task()``\n    * ``get_running_tasks()``\n    * ``CancelScope.cancel()``\n    * ``CapacityLimiter.acquire_nowait()``\n    * ``CapacityLimiter.acquire_on_behalf_of_nowait()``\n    * ``Condition.release()``\n    * ``Event.set()``\n    * ``Lock.release()``\n    * ``MemoryObjectSendStream.send_nowait()``\n    * ``Semaphore.release()``\n  * The following functions now return synchronous context managers instead of\n    asynchronous context managers (and emit deprecation warnings if used as async\n    context managers):\n\n    * ``fail_after()``\n    * ``move_on_after()``\n    * ``open_cancel_scope()`` (now just ``CancelScope()``; see below)\n    * ``open_signal_receiver()``\n\n  * The following functions and methods have been renamed/moved (will now emit\n    deprecation warnings when you use them by their old names):\n\n    * ``create_blocking_portal()`` \u2192 ``anyio.from_thread.BlockingPortal()``\n    * ``create_capacity_limiter()`` \u2192 ``anyio.CapacityLimiter()``\n    * ``create_event()`` \u2192 ``anyio.Event()``\n    * ``create_lock()`` \u2192 ``anyio.Lock()``\n    * ``create_condition()`` \u2192 ``anyio.Condition()``\n    * ``create_semaphore()`` \u2192 ``anyio.Semaphore()``\n    * ``current_default_worker_thread_limiter()`` \u2192\n      ``anyio.to_thread.current_default_thread_limiter()``\n    * ``open_cancel_scope()`` \u2192 ``anyio.CancelScope()``\n    * ``run_sync_in_worker_thread()`` \u2192 ``anyio.to_thread.run_sync()``\n    * ``run_async_from_thread()`` \u2192 ``anyio.from_thread.run()``\n    * ``run_sync_from_thread()`` \u2192 ``anyio.from_thread.run_sync()``\n    * ``BlockingPortal.spawn_task`` \u2192 ``BlockingPortal.start_task_soon``\n    * ``CapacityLimiter.set_total_tokens()`` \u2192 ``limiter.total_tokens = ...``\n    * ``TaskGroup.spawn()`` \u2192 ``TaskGroup.start_soon()``\n\n  * **BACKWARDS INCOMPATIBLE** ``start_blocking_portal()`` must now be used as a context\n    manager (it no longer returns a BlockingPortal, but a context manager that yields\n    one)\n  * **BACKWARDS INCOMPATIBLE** The ``BlockingPortal.stop_from_external_thread()`` method\n    (use ``portal.call(portal.stop)`` instead now)\n  * **BACKWARDS INCOMPATIBLE** The ``SocketStream`` and ``SocketListener`` classes were\n    made non-generic\n  * Made all non-frozen dataclasses hashable with ``eq=False``\n  * Removed ``__slots__`` from ``BlockingPortal``\n\n  See the :doc:`migration documentation <migration>` for instructions on how to deal\n  with these changes.\n- Improvements to running synchronous code:\n\n  * Added the ``run_sync_from_thread()`` function\n  * Added the ``run_sync_in_process()`` function for running code in worker processes\n    (big thanks to Richard Sheridan for his help on this one!)\n- Improvements to sockets and streaming:\n\n  * Added the ``UNIXSocketStream`` class which is capable of sending and receiving file\n    descriptors\n  * Added the ``FileReadStream`` and ``FileWriteStream`` classes\n  * ``create_unix_listener()`` now removes any existing socket at the given path before\n    proceeding (instead of raising ``OSError: Address already in use``)\n- Improvements to task groups and cancellation:\n\n  * Added the ``TaskGroup.start()`` method and a corresponding\n    ``BlockingPortal.start_task()`` method\n  * Added the ``name`` argument to ``BlockingPortal.start_task_soon()``\n    (renamed from ``BlockingPortal.spawn_task()``)\n  * Changed ``CancelScope.deadline`` to be writable\n  * Added the following functions in the ``anyio.lowlevel`` module:\n\n    * ``checkpoint()``\n    * ``checkpoint_if_cancelled()``\n    * ``cancel_shielded_checkpoint()``\n- Improvements and changes to synchronization primitives:\n\n  * Added the ``Lock.acquire_nowait()``, ``Condition.acquire_nowait()`` and\n    ``Semaphore.acquire_nowait()`` methods\n  * Added the ``statistics()`` method to ``Event``, ``Lock``, ``Condition``, ``Semaphore``,\n    ``CapacityLimiter``, ``MemoryObjectReceiveStream`` and ``MemoryObjectSendStream``\n  * ``Lock`` and ``Condition`` can now only be released by the task that acquired them.\n    This behavior is now consistent on all backends whereas previously only Trio\n    enforced this.\n  * The ``CapacityLimiter.total_tokens`` property is now writable and\n    ``CapacityLimiter.set_total_tokens()`` has been deprecated\n  * Added the ``max_value`` property to ``Semaphore``\n- Asyncio specific improvements (big thanks to Thomas Grainger for his effort on most of\n  these!):\n\n  * Cancel scopes are now properly enforced with native asyncio coroutine functions\n    (without any explicit AnyIO checkpoints)\n  * Changed the asyncio ``CancelScope`` to raise a ``RuntimeError`` if a cancel scope is\n    being exited before it was even entered\n  * Changed the asyncio test runner to capture unhandled exceptions from asynchronous\n    callbacks and unbound native tasks which are then raised after the test function (or\n    async fixture setup or teardown) completes\n  * Changed the asyncio ``TaskGroup.start_soon()`` (formerly ``spawn()``) method to call\n    the target function immediately before starting the task, for consistency across\n    backends\n  * Changed the asyncio ``TaskGroup.start_soon()`` (formerly ``spawn()``) method to\n    avoid the use of a coroutine wrapper on Python 3.8+ and added a hint for hiding the\n    wrapper in tracebacks on earlier Pythons (supported by Pytest, Sentry etc.)\n  * Changed the default thread limiter on asyncio to use a ``RunVar`` so it is  scoped\n    to the current event loop, thus avoiding potential conflict among multiple running\n    event loops\n  * Thread pooling is now used on asyncio with ``run_sync_in_worker_thread()``\n  * Fixed ``current_effective_deadline()`` raising ``KeyError`` on asyncio when no\n    cancel scope is active\n- Added the ``RunVar`` class for scoping variables to the running event loop\n\n**2.2.0**\n\n\n[Showing lines 1-939 of 1285 (50.0KB limit). Use offset=940 to continue.]",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 6213,
+        "completion_tokens": 39,
+        "cached_tokens": 5184,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 6252
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "99fdd878",
+        "pi_parent_id": "d85b791e",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-9a2a33b3-059c-4afa-863b-46e6c2b5e69b",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-12T01:44:49.487Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "Let me also look at how Python's multiprocessing module handles this case:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-9a1a28b5-f854-46ea-b38e-6a03de901fda",
+          "function_name": "bash",
+          "arguments": {
+            "command": "python3 -c \"import multiprocessing.spawn; import inspect; print(inspect.getsourcefile(multiprocessing.spawn))\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-9a1a28b5-f854-46ea-b38e-6a03de901fda",
+            "content": "/opt/conda/lib/python3.12/multiprocessing/spawn.py",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 19926,
+        "completion_tokens": 56,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 19982
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "fa060909",
+        "pi_parent_id": "73739f7a",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-ecbf883a-8016-4ef4-bb90-79cf1bab08c4",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-12T01:44:52.429Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-418f4b95-4c40-4a75-b503-cdd83bc41873",
+          "function_name": "bash",
+          "arguments": {
+            "command": "python3 -c \"from importlib import util; help(util.spec_from_file_location)\" 2>/dev/null | head -50"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-418f4b95-4c40-4a75-b503-cdd83bc41873",
+            "content": "Help on function spec_from_file_location in module importlib._bootstrap_external:\n\nspec_from_file_location(name, location=None, *, loader=None, submodule_search_locations=<object object at 0x7f580cdbc140>)\n    Return a module spec based on a file location.\n\n    To indicate that the module is a package, set\n    submodule_search_locations to a list of directory paths.  An\n    empty list is sufficient, though its not otherwise useful to the\n    import system.\n\n    The loader must take a spec as its only __init__() arg.",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 20009,
+        "completion_tokens": 48,
+        "cached_tokens": 19920,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 20057
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "81cd454c",
+        "pi_parent_id": "44cbade6",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-119936b9-4f30-4b76-98bd-8264620ff438",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-12T01:44:59.479Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "Let me create a test case to reproduce the issue:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-c423856f-da79-4afb-b3c7-be701464fe36",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && python3 -c \"\nimport sys\nimport os\nimport tempfile\nfrom importlib.util import spec_from_file_location\n\n# Test 1: spec_from_file_location with a .py file\nwith tempfile.NamedTemporaryFile(suffix='.py', delete=False) as f:\n    f.write(b'print(\\\"hello\\\")')\n    py_path = f.name\n    \n# Test 2: spec_from_file_location with a path without extension (like entry points)\nwith tempfile.NamedTemporaryFile(delete=False) as f:\n    script_path = f.name\n\ntry:\n    print('Testing spec_from_file_location with .py file:')\n    spec = spec_from_file_location('test', py_path)\n    print(f'  spec: {spec}')\n    print(f'  spec.loader: {spec.loader if spec else None}')\n    \n    print()\n    print('Testing spec_from_file_location with no extension:')\n    spec = spec_from_file_location('test', script_path)\n    print(f'  spec: {spec}')\n    print(f'  spec.loader: {spec.loader if spec else None}')\nfinally:\n    os.unlink(py_path)\n    os.unlink(script_path)\n\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-c423856f-da79-4afb-b3c7-be701464fe36",
+            "content": "Testing spec_from_file_location with .py file:\n  spec: ModuleSpec(name='test', loader=<_frozen_importlib_external.SourceFileLoader object at 0x7f9afbd54c80>, origin='/tmp/tmpo1vpt41w.py')\n  spec.loader: <_frozen_importlib_external.SourceFileLoader object at 0x7f9afbd54c80>\n\nTesting spec_from_file_location with no extension:\n  spec: None\n  spec.loader: None",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 20192,
+        "completion_tokens": 292,
+        "cached_tokens": 20000,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 20484
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "9d863d0d",
+        "pi_parent_id": "94be8d09",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-01512124-3f1d-4d2c-a7f1-f6b91b5b8d47",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-12T01:45:04.646Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "Now I understand the issue. When a package is run from an entry point, the `__main__.__file__` attribute might point to a file without a `.py` extension (or the path might be a symlink or other special path). When `spec_from_file_location` is called with such a path, it returns `None` because it only works with `.py` or `.pyc` files.\n\nLet me look at how the test for issue #696 works to understand the expected behavior:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-ccfecd27-31c2-4263-82f4-8b35f11d38bf",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/tests/test_to_process.py",
+            "offset": 100
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-ccfecd27-31c2-4263-82f4-8b35f11d38bf",
+            "content": "idle_workers = to_process._process_pool_idle_workers.get()\n    real_worker = next(iter(workers))\n\n    fake_idle_process = Mock(Process)\n    workers.add(fake_idle_process)\n    try:\n        # Add a mock worker process that's guaranteed to be eligible for pruning\n        idle_workers.appendleft(\n            (fake_idle_process, -to_process.WORKER_MAX_IDLE_TIME - 1)\n        )\n\n        worker_pid2 = await to_process.run_sync(os.getpid)\n        assert worker_pid1 == worker_pid2\n        fake_idle_process.kill.assert_called_once_with()\n        assert idle_workers[0][0] is real_worker\n    finally:\n        workers.discard(fake_idle_process)\n\n\nasync def test_nonexistent_main_module(\n    monkeypatch: MonkeyPatch, tmp_path: Path\n) -> None:\n    \"\"\"\n    Test that worker process creation won't fail if the detected path to the `__main__`\n    module doesn't exist. Regression test for #696.\n    \"\"\"\n\n    script_path = tmp_path / \"badscript\"\n    script_path.touch()\n    monkeypatch.setattr(\"__main__.__file__\", str(script_path / \"__main__.py\"))\n    await to_process.run_sync(os.getpid)",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 20605,
+        "completion_tokens": 146,
+        "cached_tokens": 20176,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 20751
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "27c4eb4d",
+        "pi_parent_id": "20aeea4d",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-6884723e-f876-43e1-9274-9bb623598dc9",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-12T01:45:08.772Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "Now let me understand the actual fix needed. The issue is in the `process_worker()` function. When `spec_from_file_location` returns `None` (because the path doesn't end in `.py` or `.pyc`), the code should handle this gracefully.\n\nLet me look at the actual problem more closely:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-daa9d393-0fd1-44a1-b46d-9a619a48f7f2",
+          "function_name": "read",
+          "arguments": {
+            "path": "/testbed/src/anyio/to_process.py",
+            "offset": 200
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-daa9d393-0fd1-44a1-b46d-9a619a48f7f2",
+            "content": "except LookupError:\n        limiter = CapacityLimiter(os.cpu_count() or 2)\n        _default_process_limiter.set(limiter)\n        return limiter\n\n\ndef process_worker() -> None:\n    # Redirect standard streams to os.devnull so that user code won't interfere with the\n    # parent-worker communication\n    stdin = sys.stdin\n    stdout = sys.stdout\n    sys.stdin = open(os.devnull)\n    sys.stdout = open(os.devnull, \"w\")\n\n    stdout.buffer.write(b\"READY\\n\")\n    while True:\n        retval = exception = None\n        try:\n            command, *args = pickle.load(stdin.buffer)\n        except EOFError:\n            return\n        except BaseException as exc:\n            exception = exc\n        else:\n            if command == \"run\":\n                func, args = args\n                try:\n                    retval = func(*args)\n                except BaseException as exc:\n                    exception = exc\n            elif command == \"init\":\n                main_module_path: str | None\n                sys.path, main_module_path = args\n                del sys.modules[\"__main__\"]\n                if main_module_path and os.path.isfile(main_module_path):\n                    # Load the parent's main module but as __mp_main__ instead of\n                    # __main__ (like multiprocessing does) to avoid infinite recursion\n                    try:\n                        spec = spec_from_file_location(\"__mp_main__\", main_module_path)\n                        if spec and spec.loader:\n                            main = module_from_spec(spec)\n                            spec.loader.exec_module(main)\n                            sys.modules[\"__main__\"] = main\n                    except BaseException as exc:\n                        exception = exc\n        try:\n            if exception is not None:\n                status = b\"EXCEPTION\"\n                pickled = pickle.dumps(exception, pickle.HIGHEST_PROTOCOL)\n            else:\n                status = b\"RETURN\"\n                pickled = pickle.dumps(retval, pickle.HIGHEST_PROTOCOL)\n        except BaseException as exc:\n            exception = exc\n            status = b\"EXCEPTION\"\n            pickled = pickle.dumps(exc, pickle.HIGHEST_PROTOCOL)\n\n        stdout.buffer.write(b\"%s %d\\n\" % (status, len(pickled)))\n        stdout.buffer.write(pickled)\n\n        # Respect SIGTERM\n        if isinstance(exception, SystemExit):\n            raise exception\n\n\nif __name__ == \"__main__\":\n    process_worker()",
+            "extra": {
+              "tool_name": "read",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 21034,
+        "completion_tokens": 111,
+        "cached_tokens": 20592,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 21145
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "0f507cb5",
+        "pi_parent_id": "5a0bc6e1",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-d57c5851-f414-49aa-b523-619e1603acc9",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-12-12T01:45:13.957Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "Now I understand the issue completely. Let me trace through the problem:\n\n1. When a package is run from an entry point, `sys.modules[\"__main__\"].__file__` might be a path that doesn't end in `.py` or `.pyc`\n2. The code checks `if main_module_path and os.path.isfile(main_module_path)` - this passes\n3. Then `spec_from_file_location(\"__mp_main__\", main_module_path)` returns `None` because the path doesn't end in `.py` or `.pyc`\n4. The current code handles this by not setting `sys.modules[\"__main__\"]` at all\n\nThe problem is that `importlib.util.spec_from_file_location` only works with files that have `.py` or `.pyc` extensions. But when run from an entry point, the `__main__.__file__` might be something like `/path/to/package/__main__.py` which is fine, but it could also be a path like `/some/weird/path`.\n\nActually, let me re-read the issue more carefully:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-ca62cd02-998c-42ea-aa82-4f32b8774016",
+          "function_name": "bash",
+          "arguments": {
+            "command": "cd /testbed && python3 -c \"\nimport sys\n# Simulate what happens when an entry point script is run\n# The __main__.__file__ is typically a wrapper script that doesn't end in .py\n\n# When pip installs an entry point, it creates a script that looks like:\n# #! /path/to/python\n# # -*- coding: utf-8 -*-\n# import re\n# import sys\n# from package import main\n# if __name__ == '__main__':\n#     sys.exit(main())\n\n# In this case, __file__ would be something like /path/to/bin/script_name\n# which does NOT end in .py\n\n# Let's check what spec_from_file_location does with a binary file\nimport tempfile\nimport os\nfrom importlib.util import spec_from_file_location\n\nwith tempfile.NamedTemporaryFile(delete=False) as f:\n    f.write(b'#!/usr/bin/env python3\\nprint(\\\"hello\\\")')\n    temp_path = f.name\n\ntry:\n    print(f'Testing with path: {temp_path}')\n    spec = spec_from_file_location('test', temp_path)\n    print(f'spec: {spec}')\nfinally:\n    os.unlink(temp_path)\n\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-ca62cd02-998c-42ea-aa82-4f32b8774016",
+            "content": "Testing with path: /tmp/tmp67lh28yd\nspec: None",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 21683,
+        "completion_tokens": 497,
+        "cached_tokens": 21024,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 22180
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "cffd790f",
+        "pi_parent_id": "7a2f0607",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-f55b7d8b-dd4e-4797-86a2-d15f8e8e159e",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 12,
+      "timestamp": "2026-12-12T01:45:19.664Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "Now I understand. The issue is that when running from an entry point, the `__main__.__file__` could be a script that doesn't end in `.py`, and `spec_from_file_location` returns `None` for such files.\n\nBut wait, let me re-read the issue again. The error happens in `dill` which tries to import `__main__`:\n\n```python\nFile \"/data/ilia/envs/famo/lib/python3.11/site-packages/dill/_dill.py\", line 80, in <module>\n    import __main__ as _main_module\n          ^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named '__main__'\n```\n\nThis happens because when `spec_from_file_location` returns `None`, the code doesn't set `sys.modules[\"__main__\"]` at all. But `dill` (and possibly other libraries) expect `__main__` to exist as a proper module with a `__spec__` attribute.\n\nLet me look at how multiprocessing handles this:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-95734d8a-7a99-4d78-a9fc-80e7dc2a386c",
+          "function_name": "bash",
+          "arguments": {
+            "command": "python3 -c \"\nimport multiprocessing.spawn\nimport inspect\n\n# Get the source of the main_module_path handling in multiprocessing\nsource = inspect.getsource(multiprocessing.spawn.get_preparation_data)\nprint(source[:3000])\n\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-95734d8a-7a99-4d78-a9fc-80e7dc2a386c",
+            "content": "def get_preparation_data(name):\n    '''\n    Return info about parent needed by child to unpickle process object\n    '''\n    _check_not_importing_main()\n    d = dict(\n        log_to_stderr=util._log_to_stderr,\n        authkey=process.current_process().authkey,\n        )\n\n    if util._logger is not None:\n        d['log_level'] = util._logger.getEffectiveLevel()\n\n    sys_path=sys.path.copy()\n    try:\n        i = sys_path.index('')\n    except ValueError:\n        pass\n    else:\n        sys_path[i] = process.ORIGINAL_DIR\n\n    d.update(\n        name=name,\n        sys_path=sys_path,\n        sys_argv=sys.argv,\n        orig_dir=process.ORIGINAL_DIR,\n        dir=os.getcwd(),\n        start_method=get_start_method(),\n        )\n\n    # Figure out whether to initialise main in the subprocess as a module\n    # or through direct execution (or to leave it alone entirely)\n    main_module = sys.modules['__main__']\n    main_mod_name = getattr(main_module.__spec__, \"name\", None)\n    if main_mod_name is not None:\n        d['init_main_from_name'] = main_mod_name\n    elif sys.platform != 'win32' or (not WINEXE and not WINSERVICE):\n        main_path = getattr(main_module, '__file__', None)\n        if main_path is not None:\n            if (not os.path.isabs(main_path) and\n                        process.ORIGINAL_DIR is not None):\n                main_path = os.path.join(process.ORIGINAL_DIR, main_path)\n            d['init_main_from_path'] = os.path.normpath(main_path)\n\n    return d",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 22210,
+        "completion_tokens": 277,
+        "cached_tokens": 21680,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 22487
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "8eb0678a",
+        "pi_parent_id": "29f8ef8e",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-91fecc85-7244-4b75-8d62-52ef83fa29b4",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 13,
+      "timestamp": "2026-12-12T01:45:24.826Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-08d02b27-ed1b-4bf2-bee9-12dce8dd3eb4",
+          "function_name": "bash",
+          "arguments": {
+            "command": "python3 -c \"\nimport multiprocessing.spawn\nimport inspect\n\n# Get the source of how multiprocessing loads main from path\nsource = inspect.getsource(multiprocessing.spawn._init_from_path)\nprint(source)\n\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-08d02b27-ed1b-4bf2-bee9-12dce8dd3eb4",
+            "content": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\nAttributeError: module 'multiprocessing.spawn' has no attribute '_init_from_path'\n\n\nCommand exited with code 1",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": true
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 22880,
+        "completion_tokens": 63,
+        "cached_tokens": 22208,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 22943
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "60f6c2ef",
+        "pi_parent_id": "a5285040",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-77d8d26d-0bb1-4483-be85-8ea423d5a4c2",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 14,
+      "timestamp": "2026-12-12T01:45:27.725Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-973ab2f1-eecf-4ae4-812e-05f801f0a710",
+          "function_name": "bash",
+          "arguments": {
+            "command": "python3 -c \"\nimport multiprocessing.spawn\nimport inspect\n\n# Find functions related to init\nfor name in dir(multiprocessing.spawn):\n    if 'init' in name.lower() or 'main' in name.lower():\n        print(f'=== {name} ===')\n        try:\n            source = inspect.getsource(getattr(multiprocessing.spawn, name))\n            print(source[:2000])\n        except:\n            pass\n        print()\n\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-973ab2f1-eecf-4ae4-812e-05f801f0a710",
+            "content": "=== _check_not_importing_main ===\ndef _check_not_importing_main():\n    if getattr(process.current_process(), '_inheriting', False):\n        raise RuntimeError('''\n        An attempt has been made to start a new process before the\n        current process has finished its bootstrapping phase.\n\n        This probably means that you are not using fork to start your\n        child processes and you have forgotten to use the proper idiom\n        in the main module:\n\n            if __name__ == '__main__':\n                freeze_support()\n                ...\n\n        The \"freeze_support()\" line can be omitted if the program\n        is not going to be frozen to produce an executable.\n\n        To fix this issue, refer to the \"Safe importing of main module\"\n        section in https://docs.python.org/3/library/multiprocessing.html\n        ''')\n\n\n=== _fixup_main_from_name ===\ndef _fixup_main_from_name(mod_name):\n    # __main__.py files for packages, directories, zip archives, etc, run\n    # their \"main only\" code unconditionally, so we don't even try to\n    # populate anything in __main__, nor do we make any changes to\n    # __main__ attributes\n    current_main = sys.modules['__main__']\n    if mod_name == \"__main__\" or mod_name.endswith(\".__main__\"):\n        return\n\n    # If this process was forked, __main__ may already be populated\n    if getattr(current_main.__spec__, \"name\", None) == mod_name:\n        return\n\n    # Otherwise, __main__ may contain some non-main code where we need to\n    # support unpickling it properly. We rerun it as __mp_main__ and make\n    # the normal __main__ an alias to that\n    old_main_modules.append(current_main)\n    main_module = types.ModuleType(\"__mp_main__\")\n    main_content = runpy.run_module(mod_name,\n                                    run_name=\"__mp_main__\",\n                                    alter_sys=True)\n    main_module.__dict__.update(main_content)\n    sys.modules['__main__'] = sys.modules['__mp_main__'] = main_module\n\n\n=== _fixup_main_from_path ===\ndef _fixup_main_from_path(main_path):\n    # If this process was forked, __main__ may already be populated\n    current_main = sys.modules['__main__']\n\n    # Unfortunately, the main ipython launch script historically had no\n    # \"if __name__ == '__main__'\" guard, so we work around that\n    # by treating it like a __main__.py file\n    # See https://github.com/ipython/ipython/issues/4698\n    main_name = os.path.splitext(os.path.basename(main_path))[0]\n    if main_name == 'ipython':\n        return\n\n    # Otherwise, if __file__ already has the setting we expect,\n    # there's nothing more to do\n    if getattr(current_main, '__file__', None) == main_path:\n        return\n\n    # If the parent process has sent a path through rather than a module\n    # name we assume it is an executable script that may contain\n    # non-main code that needs to be executed\n    old_main_modules.append(current_main)\n    main_module = types.ModuleType(\"__mp_main__\")\n    main_content = runpy.run_path(main_path,\n                                  run_name=\"__mp_main__\")\n    main_module.__dict__.update(main_content)\n    sys.modules['__main__'] = sys.modules['__mp_main__'] = main_module\n\n\n=== _main ===\ndef _main(fd, parent_sentinel):\n    with os.fdopen(fd, 'rb', closefd=True) as from_parent:\n        process.current_process()._inheriting = True\n        try:\n            preparation_data = reduction.pickle.load(from_parent)\n            prepare(preparation_data)\n            self = reduction.pickle.load(from_parent)\n        finally:\n            del process.current_process()._inheriting\n    return self._bootstrap(parent_sentinel)\n\n\n=== import_main_path ===\ndef import_main_path(main_path):\n    '''\n    Set sys.modules['__main__'] to module at main_path\n    '''\n    _fixup_main_from_path(main_path)\n\n\n=== old_main_modules ===\n\n=== spawn_main ===\ndef spawn_main(pipe_handle, parent_pid=None, tracker_fd=None):\n    '''\n    Run code specified by data received over pipe\n    '''\n    assert is_forking(sys.argv), \"Not forking\"\n    if sys.platform == 'win32':\n        import msvcrt\n        import _winapi\n\n        if parent_pid is not None:\n            source_process = _winapi.OpenProcess(\n                _winapi.SYNCHRONIZE | _winapi.PROCESS_DUP_HANDLE,\n                False, parent_pid)\n        else:\n            source_process = None\n        new_handle = reduction.duplicate(pipe_handle,\n                                         source_process=source_process)\n        fd = msvcrt.open_osfhandle(new_handle, os.O_RDONLY)\n        parent_sentinel = source_process\n    else:\n        from . import resource_tracker\n        resource_tracker._resource_tracker._fd = tracker_fd\n        fd = pipe_handle\n        parent_sentinel = os.dup(pipe_handle)\n    exitcode = _main(fd, parent_sentinel)\n    sys.exit(exitcode)",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 22999,
+        "completion_tokens": 118,
+        "cached_tokens": 22864,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 23117
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "2532cceb",
+        "pi_parent_id": "c122b166",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-1db179f6-778d-4c83-93eb-ea9d70ca40af",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 15,
+      "timestamp": "2026-12-12T01:45:32.917Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "Now I understand how multiprocessing handles this. The multiprocessing module uses `runpy.run_path()` which can execute any Python file regardless of its extension. This is different from `importlib.util.spec_from_file_location()` which only works with `.py` and `.pyc` files.\n\nThe fix should be to use `runpy.run_path()` instead of `spec_from_file_location()` and `module_from_spec()`. Let me verify this approach:",
+      "tool_calls": [
+        {
+          "tool_call_id": "call-c4c1823b-01a0-44b6-b909-4bb831f4fae6",
+          "function_name": "bash",
+          "arguments": {
+            "command": "python3 -c \"\nimport runpy\nimport tempfile\nimport os\n\n# Test runpy.run_path with a file that doesn't have .py extension\nwith tempfile.NamedTemporaryFile(delete=False, suffix='') as f:\n    f.write(b'print(\\\"hello from non-.py file\\\")\\nx = 42\\n')\n    temp_path = f.name\n\ntry:\n    print(f'Testing runpy.run_path with path: {temp_path}')\n    result = runpy.run_path(temp_path, run_name='__mp_main__')\n    print(f'result: {result}')\n    print(f'x = {result.get(\\\"x\\\")}')\nfinally:\n    os.unlink(temp_path)\n\""
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call-c4c1823b-01a0-44b6-b909-4bb831f4fae6",
+            "content": "Testing runpy.run_path with path: /tmp/tmpr5215jqy\nhello from non-.py file\nresult: {'__name__': '__mp_main__', '__doc__': None, '__package__': '', '__loader__': None, '__spec__': None, '__file__': '/tmp/tmpr5215jqy', '__cached__': None, '__builtins__': {'__name__': 'builtins', '__doc__': \"Built-in functions, types, exceptions, and other objects.\\n\\nThis module provides direct access to all 'built-in'\\nidentifiers of Python; for example, builtins.len is\\nthe full name for the built-in function len().\\n\\nThis module is not normally accessed explicitly by most\\napplications, but can be useful in modules that provide\\nobjects with the same name as a built-in value, but in\\nwhich the built-in of that name is also needed.\", '__package__': '', '__loader__': <class '_frozen_importlib.BuiltinImporter'>, '__spec__': ModuleSpec(name='builtins', loader=<class '_frozen_importlib.BuiltinImporter'>, origin='built-in'), '__build_class__': <built-in function __build_class__>, '__import__': <built-in function __import__>, 'abs': <built-in function abs>, 'all': <built-in function all>, 'any': <built-in function any>, 'ascii': <built-in function ascii>, 'bin': <built-in function bin>, 'breakpoint': <built-in function breakpoint>, 'callable': <built-in function callable>, 'chr': <built-in function chr>, 'compile': <built-in function compile>, 'delattr': <built-in function delattr>, 'dir': <built-in function dir>, 'divmod': <built-in function divmod>, 'eval': <built-in function eval>, 'exec': <built-in function exec>, 'format': <built-in function format>, 'getattr': <built-in function getattr>, 'globals': <built-in function globals>, 'hasattr': <built-in function hasattr>, 'hash': <built-in function hash>, 'hex': <built-in function hex>, 'id': <built-in function id>, 'input': <built-in function input>, 'isinstance': <built-in function isinstance>, 'issubclass': <built-in function issubclass>, 'iter': <built-in function iter>, 'aiter': <built-in function aiter>, 'len': <built-in function len>, 'locals': <built-in function locals>, 'max': <built-in function max>, 'min': <built-in function min>, 'next': <built-in function next>, 'anext': <built-in function anext>, 'oct': <built-in function oct>, 'ord': <built-in function ord>, 'pow': <built-in function pow>, 'print': <built-in function print>, 'repr': <built-in function repr>, 'round': <built-in function round>, 'setattr': <built-in function setattr>, 'sorted': <built-in function sorted>, 'sum': <built-in function sum>, 'vars': <built-in function vars>, 'None': None, 'Ellipsis': Ellipsis, 'NotImplemented': NotImplemented, 'False': False, 'True': True, 'bool': <class 'bool'>, 'memoryview': <class 'memoryview'>, 'bytearray': <class 'bytearray'>, 'bytes': <class 'bytes'>, 'classmethod': <class 'classmethod'>, 'complex': <class 'complex'>, 'dict': <class 'dict'>, 'enumerate': <class 'enumerate'>, 'filter': <class 'filter'>, 'float': <class 'float'>, 'frozenset': <class 'frozenset'>, 'property': <class 'property'>, 'int': <class 'int'>, 'list': <class 'list'>, 'map': <class 'map'>, 'object': <class 'object'>, 'range': <class 'range'>, 'reversed': <class 'reversed'>, 'set': <class 'set'>, 'slice': <class 'slice'>, 'staticmethod': <class 'staticmethod'>, 'str': <class 'str'>, 'super': <class 'super'>, 'tuple': <class 'tuple'>, 'type': <class 'type'>, 'zip': <class 'zip'>, '__debug__': True, 'BaseException': <class 'BaseException'>, 'BaseExceptionGroup': <class 'BaseExceptionGroup'>, 'Exception': <class 'Exception'>, 'GeneratorExit': <class 'GeneratorExit'>, 'KeyboardInterrupt': <class 'KeyboardInterrupt'>, 'SystemExit': <class 'SystemExit'>, 'ArithmeticError': <class 'ArithmeticError'>, 'AssertionError': <class 'AssertionError'>, 'AttributeError': <class 'AttributeError'>, 'BufferError': <class 'BufferError'>, 'EOFError': <class 'EOFError'>, 'ImportError': <class 'ImportError'>, 'LookupError': <class 'LookupError'>, 'MemoryError': <class 'MemoryError'>, 'NameError': <class 'NameError'>, 'OSError': <class 'OSError'>, 'ReferenceError': <class 'ReferenceError'>, 'RuntimeError': <class 'RuntimeError'>, 'StopAsyncIteration': <class 'StopAsyncIteration'>, 'StopIteration': <class 'StopIteration'>, 'SyntaxError': <class 'SyntaxError'>, 'SystemError': <class 'SystemError'>, 'TypeError': <class 'TypeError'>, 'ValueError': <class 'ValueError'>, 'Warning': <class 'Warning'>, 'FloatingPointError': <class 'FloatingPointError'>, 'OverflowError': <class 'OverflowError'>, 'ZeroDivisionError': <class 'ZeroDivisionError'>, 'BytesWarning': <class 'BytesWarning'>, 'DeprecationWarning': <class 'DeprecationWarning'>, 'EncodingWarning': <class 'EncodingWarning'>, 'FutureWarning': <class 'FutureWarning'>, 'ImportWarning': <class 'ImportWarning'>, 'PendingDeprecationWarning': <class 'PendingDeprecationWarning'>, 'ResourceWarning': <class 'ResourceWarning'>, 'RuntimeWarning': <class 'RuntimeWarning'>, 'SyntaxWarning': <class 'SyntaxWarning'>, 'UnicodeWarning': <class 'UnicodeWarning'>, 'UserWarning': <class 'UserWarning'>, 'BlockingIOError': <class 'BlockingIOError'>, 'ChildProcessError': <class 'ChildProcessError'>, 'ConnectionError': <class 'ConnectionError'>, 'FileExistsError': <class 'FileExistsError'>, 'FileNotFoundError': <class 'FileNotFoundError'>, 'InterruptedError': <class 'InterruptedError'>, 'IsADirectoryError': <class 'IsADirectoryError'>, 'NotADirectoryError': <class 'NotADirectoryError'>, 'PermissionError': <class 'PermissionError'>, 'ProcessLookupError': <class 'ProcessLookupError'>, 'TimeoutError': <class 'TimeoutError'>, 'IndentationError': <class 'IndentationError'>, 'IndexError': <class 'IndexError'>, 'KeyError': <class 'KeyError'>, 'ModuleNotFoundError': <class 'ModuleNotFoundError'>, 'NotImplementedError': <class 'NotImplementedError'>, 'RecursionError': <class 'RecursionError'>, 'UnboundLocalError': <class 'UnboundLocalError'>, 'UnicodeError': <class 'UnicodeError'>, 'BrokenPipeError': <class 'BrokenPipeError'>, 'ConnectionAbortedError': <class 'ConnectionAbortedError'>, 'ConnectionRefusedError': <class 'ConnectionRefusedError'>, 'ConnectionResetError': <class 'ConnectionResetError'>, 'TabError': <class 'TabError'>, 'UnicodeDecodeError': <class 'UnicodeDecodeError'>, 'UnicodeEncodeError': <class 'UnicodeEncodeError'>, 'UnicodeTranslateError': <class 'UnicodeTranslateError'>, 'ExceptionGroup': <class 'ExceptionGroup'>, 'EnvironmentError': <class 'OSError'>, 'IOError': <class 'OSError'>, 'open': <built-in function open>, 'quit': Use quit() or Ctrl-D (i.e. EOF) to exit, 'exit': Use exit() or Ctrl-D (i.e. EOF) to exit, 'copyright': Copyright (c) 2001-2023 Python Software Foundation.\nAll Rights Reserved.\n\nCopyright (c) 2000 BeOpen.com.\nAll Rights Reserved.\n\nCopyright (c) 1995-2001 Corporation for National Research Initiatives.\nAll Rights Reserved.\n\nCopyright (c) 1991-1995 Stichting Mathematisch Centrum, Amsterdam.\nAll Rights Reserved., 'credits':     Thanks to CWI, CNRI, BeOpen.com, Zope Corporation and a cast of thousands\n    for supporting Python development.  See www.python.org for more information., 'license': Type license() to see the full license text, 'help': Type help() for interactive help, or help(object) for help about object.}, 'x': 42}\nx = 42",
+            "extra": {
+              "tool_name": "bash",
+              "is_error": false
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 24306,
+        "completion_tokens": 259,
+        "cached_tokens": 22992,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 24565
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "e5cab03f",
+        "pi_parent_id": "a40d8102",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-94891c9a-b718-4e1a-821e-ce30dffb2a92",
+        "response_model": null,
+        "stop_reason": "toolUse",
+        "raw_stop_reason": "tool_calls"
+      }
+    },
+    {
+      "step_id": 16,
+      "timestamp": "2026-12-12T01:45:38.626Z",
+      "source": "agent",
+      "model_name": "routed/auto",
+      "message": "`runpy.run_path()` works with any Python file regardless of its extension. Now let me implement the fix. The approach should be:\n\n1. Try to use `spec_from_file_location` first (for efficiency with normal Python files)\n2. If that returns `None` but the file exists, fall back to `runpy.run_path()`\n\nLet me implement the fix:<tool_call>edit<arg_key>path</arg_key><arg_value>/testbed/src/anyio/to_process.py</arg_value><arg_key>edits</arg_key><arg_value>[{\"oldText\": \"from __future__ import annotations\n\n__all__ = (\n    \"current_default_process_limiter\",\n    \"process_worker\",\n    \"run_sync\",\n)\n\nimport os\nimport pickle\nimport subprocess\nimport sys\nfrom collections import deque\nfrom collections.abc import Callable\nfrom importlib.util import module_from_spec, spec_from_file_location\nfrom typing import TypeVar, cast\"</arg_value><arg_key>newText\": \"from __future__ import annotations\n\n__all__ = (\n    \"current_default_process_limiter\",\n    \"process_worker\",\n    \"run_sync\",\n)\n\nimport os\nimport pickle\nimport runpy\nimport subprocess\nimport sys\nfrom collections import deque\nfrom collections.abc import Callable\nfrom importlib.util import module_from_spec, spec_from_file_location\nfrom typing import TypeVar, cast\"</arg_value> \"description\": \"Add runpy import to support running non-.py files\"}]</arg_value></tool_call>",
+      "metrics": {
+        "prompt_tokens": 26535,
+        "completion_tokens": 321,
+        "cached_tokens": 24304,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 26856
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "d4e14d2a",
+        "pi_parent_id": "daa45c30",
+        "provider": "nvidia",
+        "api": "openai-completions",
+        "response_id": "chatcmpl-bdd688d0-cc93-4fa1-b872-e2e83606fef6",
+        "response_model": null,
+        "stop_reason": "stop",
+        "raw_stop_reason": "stop"
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 261598,
+    "total_completion_tokens": 2464,
+    "total_cached_tokens": 228736,
+    "total_steps": 16,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "pi_total_tokens": 264062
+    }
+  }
+}

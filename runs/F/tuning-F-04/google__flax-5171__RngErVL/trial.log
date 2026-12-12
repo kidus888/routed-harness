@@ -1,0 +1,24 @@
+Skipping image OS validation for hb__43cfd055919d553af3e5e627ad8f651e: docker inspect returned 1
+Running command: set -euo pipefail; if ! command -v uv >/dev/null 2>&1; then  curl -LsSf https://astral.sh/uv/install.sh | sh; fi && if ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc" 2>/dev/null; then  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"; fi && if [ -f "$HOME/.local/bin/env" ]; then source "$HOME/.local/bin/env"; fi && export PATH="$HOME/.local/bin:$PATH" && uv python install 3.12 && uv tool install --python 3.12 mini-swe-agent --with 'litellm[mcp]' --with orjson --with fastapi && mini-swe-agent --help
+Command outputs captured
+Running command: if [ -f "$HOME/.local/bin/env" ]; then . "$HOME/.local/bin/env"; else export PATH="$HOME/.local/bin:$PATH"; fi; mini-swe-agent --yolo --model=openai/nvidia/nemotron-3-ultra-550b-a55b --task='nnx.recursive_map fails when mutating Sequential nodes
+Here'"'"'s the code:
+
+```python
+from flax import nnx
+import jax
+
+rngs = nnx.Rngs(0)
+model = nnx.Sequential(nnx.Linear(2, 3, rngs=rngs), nnx.relu, nnx.Linear(3, 4, rngs=rngs))
+
+def add_rank2_lora(_, node):
+  if isinstance(node, nnx.Linear):
+    return nnx.LoRA(node.in_features, 2, node.out_features, base_module=node, rngs=rngs)
+  return node
+
+nnx.recursive_map(add_rank2_lora, model)
+```
+
+We get `raise KeyError(f'"'"'Invalid key: {key!r}'"'"')`, called from `node_impl.set_key(node, key, new_value)`.
+' --output=/logs/agent/mini-swe-agent.trajectory.json --cost-limit 0 -c mini -c model.model_kwargs.timeout=3600 -c model.model_kwargs.extra_headers.X-Session-ID=google__flax-5171__RngErVL__agent -c model.model_kwargs.api_base=https://integrate.api.nvidia.com/v1 --exit-immediately 2>&1 </dev/null | tee /logs/agent/mini-swe-agent.txt
+Collecting main service artifacts

@@ -1,0 +1,53 @@
+Updated 1 path from 450853d
+============================= test session starts ==============================
+collecting ... collected 18 items
+
+tests/test_files_to_prompt.py::test_basic_functionality PASSED           [  5%]
+tests/test_files_to_prompt.py::test_include_hidden PASSED                [ 11%]
+tests/test_files_to_prompt.py::test_ignore_gitignore PASSED              [ 16%]
+tests/test_files_to_prompt.py::test_multiple_paths PASSED                [ 22%]
+tests/test_files_to_prompt.py::test_ignore_patterns PASSED               [ 27%]
+tests/test_files_to_prompt.py::test_specific_extensions PASSED           [ 33%]
+tests/test_files_to_prompt.py::test_mixed_paths_with_options PASSED      [ 38%]
+tests/test_files_to_prompt.py::test_binary_file_warning PASSED           [ 44%]
+tests/test_files_to_prompt.py::test_xml_format_dir[args0] PASSED         [ 50%]
+tests/test_files_to_prompt.py::test_xml_format_dir[args1] PASSED         [ 55%]
+tests/test_files_to_prompt.py::test_output_option[-o] PASSED             [ 61%]
+tests/test_files_to_prompt.py::test_output_option[--output] PASSED       [ 66%]
+tests/test_files_to_prompt.py::test_line_numbers PASSED                  [ 72%]
+tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\ntest_dir2/file2.txt-extra_args0] FAILED [ 77%]
+tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\ntest_dir2/file2.txt-extra_args1] FAILED [ 83%]
+tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\x00test_dir2/file2.txt-extra_args2] FAILED [ 88%]
+tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\x00test_dir2/file2.txt-extra_args3] FAILED [ 94%]
+tests/test_files_to_prompt.py::test_paths_from_arguments_and_stdin FAILED [100%]
+
+=================================== FAILURES ===================================
+/testbed/tests/test_files_to_prompt.py:350: AssertionError: assert 'test_dir1/file1.txt' in ''
+/testbed/tests/test_files_to_prompt.py:350: AssertionError: assert 'test_dir1/file1.txt' in ''
+/testbed/tests/test_files_to_prompt.py:349: assert 2 == 0
+/testbed/tests/test_files_to_prompt.py:349: assert 2 == 0
+/testbed/tests/test_files_to_prompt.py:376: AssertionError: assert 'test_dir2/file2.txt' in 'test_dir1/file1.txt\n---\nContents of file1\n\n---\n'
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_files_to_prompt.py::test_basic_functionality
+PASSED tests/test_files_to_prompt.py::test_include_hidden
+PASSED tests/test_files_to_prompt.py::test_ignore_gitignore
+PASSED tests/test_files_to_prompt.py::test_multiple_paths
+PASSED tests/test_files_to_prompt.py::test_ignore_patterns
+PASSED tests/test_files_to_prompt.py::test_specific_extensions
+PASSED tests/test_files_to_prompt.py::test_mixed_paths_with_options
+PASSED tests/test_files_to_prompt.py::test_binary_file_warning
+PASSED tests/test_files_to_prompt.py::test_xml_format_dir[args0]
+PASSED tests/test_files_to_prompt.py::test_xml_format_dir[args1]
+PASSED tests/test_files_to_prompt.py::test_output_option[-o]
+PASSED tests/test_files_to_prompt.py::test_output_option[--output]
+PASSED tests/test_files_to_prompt.py::test_line_numbers
+FAILED tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\ntest_dir2/file2.txt-extra_args0]
+FAILED tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\ntest_dir2/file2.txt-extra_args1]
+FAILED tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\x00test_dir2/file2.txt-extra_args2]
+FAILED tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\x00test_dir2/file2.txt-extra_args3]
+FAILED tests/test_files_to_prompt.py::test_paths_from_arguments_and_stdin - A...
+========================= 5 failed, 13 passed in 0.54s =========================
+Updated 1 path from 450853d
+SWE-rebench results:
+FAILED

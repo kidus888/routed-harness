@@ -1,0 +1,149 @@
+{
+    "schema_version": 1,
+    "id": "fcbc198d-966c-4655-b6d3-b650ca24b479",
+    "task_name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+    "trial_name": "pyinfra-dev__pyinfra-1679_interf__p6zxunB",
+    "trial_uri": "file:///home/kidus/Projects/trp2-routed-harness/runs/D/heldout-D-05/pyinfra-dev__pyinfra-1679_interf__p6zxunB",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "pyinfra-dev__pyinfra-1679_interface",
+        "ref": "sha256:dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "2a4a48d37133860ecbd3d6c907d526b0f308b73a72bfee561407ba170ecf6241",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/pyinfra-dev__pyinfra-1679_interface",
+            "ref": "sha256:dca297528ebd09ef6ba00a5215a28dcc3d4721c93406a7d558ac5e58deefbe98",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "pyinfra-dev__pyinfra-1679_interf__p6zxunB",
+        "trials_dir": "runs/D/heldout-D-05",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 3.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.routed_pi:RoutedPi",
+            "import_path": null,
+            "model_name": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": 4096,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": [
+                {
+                    "type": "bind",
+                    "source": "/home/kidus/.cache/routed-harness/pi-runtime",
+                    "target": "/opt/pi-runtime",
+                    "read_only": true,
+                    "bind": {
+                        "create_host_path": false
+                    }
+                }
+            ],
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "754afaa6-97d2-4f51-b601-33aab1d71b3a",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "routed-pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "nvidia/nemotron-3-ultra-550b-a55b",
+            "provider": "nvidia"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 300246,
+        "n_cache_tokens": 264752,
+        "n_output_tokens": 1592,
+        "cost_usd": null,
+        "model_usage": {
+            "routed/auto": {
+                "n_input_tokens": 300246,
+                "n_cache_tokens": 264752,
+                "n_output_tokens": 1592,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-11T17:50:22.157562Z",
+    "finished_at": "2026-12-11T17:53:36.838818Z",
+    "environment_setup": {
+        "started_at": "2026-12-11T17:50:22.326153Z",
+        "finished_at": "2026-12-11T17:50:34.775970Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-11T17:50:34.776023Z",
+        "finished_at": "2026-12-11T17:50:40.170676Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-11T17:50:40.170907Z",
+        "finished_at": "2026-12-11T17:53:16.816956Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-11T17:53:17.920034Z",
+        "finished_at": "2026-12-11T17:53:24.632184Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

@@ -1,0 +1,56 @@
+{
+    "schema_version": 2,
+    "task": {
+        "name": "swe-rebench/sympy__sympy-28075",
+        "type": "package",
+        "digest": "sha256:7577b8bf3c81df3c090c471bc0763bfd652ad55ce7895f44e57ffa30d6d9756b",
+        "source": "swe-rebench/swe-rebench-leaderboard"
+    },
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent_setup_timeout_multiplier": 3.0,
+    "agent": {
+        "name": "harbor_ext.routed_pi:RoutedPi",
+        "model_name": "nvidia/poolside/laguna-xs-2.1",
+        "skip_model_parsing": false,
+        "skills": [],
+        "resume_trajectory": false,
+        "extra_allowed_hosts": [],
+        "kwargs": {
+            "version": "1.8.0"
+        },
+        "mcp_servers": []
+    },
+    "bridge_inputs": {},
+    "skills": [],
+    "environment": {
+        "type": "docker",
+        "force_build": false,
+        "delete": false,
+        "stream": false,
+        "record": false,
+        "cpu_enforcement_policy": "auto",
+        "memory_enforcement_policy": "auto",
+        "override_memory_mb": 4096,
+        "mounts": [
+            {
+                "type": "bind",
+                "source": "/home/kidus/.cache/routed-harness/pi-runtime",
+                "target": "/opt/pi-runtime",
+                "read_only": true,
+                "bind": {
+                    "create_host_path": false
+                }
+            }
+        ],
+        "extra_docker_compose": [],
+        "kwargs": {},
+        "extra_allowed_hosts": []
+    },
+    "verifier": {
+        "disable": false,
+        "environment_mode": "shared"
+    },
+    "artifacts": [],
+    "override_error_policy": {}
+}

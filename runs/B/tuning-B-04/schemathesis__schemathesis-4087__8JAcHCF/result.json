@@ -1,0 +1,149 @@
+{
+    "schema_version": 1,
+    "id": "7b2d0cc4-bc3e-48ce-a0a9-58ccb2b537b3",
+    "task_name": "swe-rebench/schemathesis__schemathesis-4087",
+    "trial_name": "schemathesis__schemathesis-4087__8JAcHCF",
+    "trial_uri": "file:///home/kidus/Projects/trp2-routed-harness/runs/B/tuning-B-04/schemathesis__schemathesis-4087__8JAcHCF",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "schemathesis__schemathesis-4087",
+        "ref": "sha256:e042e24b96a620bb0ecc5b30326bf03c8b5c786605fe055f91e16dd2a21ddde6"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "3241b8904d0f2bed818587a692d9d65185b1bc3e99e429fe9a365c39575ad34b",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/schemathesis__schemathesis-4087",
+            "ref": "sha256:e042e24b96a620bb0ecc5b30326bf03c8b5c786605fe055f91e16dd2a21ddde6",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "schemathesis__schemathesis-4087__8JAcHCF",
+        "trials_dir": "runs/B/tuning-B-04",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 3.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.routed_pi:RoutedPi",
+            "import_path": null,
+            "model_name": "nvidia/poolside/laguna-xs-2.1",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": 4096,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": [
+                {
+                    "type": "bind",
+                    "source": "/home/kidus/.cache/routed-harness/pi-runtime",
+                    "target": "/opt/pi-runtime",
+                    "read_only": true,
+                    "bind": {
+                        "create_host_path": false
+                    }
+                }
+            ],
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "bcfefb82-a51f-4147-a613-13d0f684f53c",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "routed-pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "poolside/laguna-xs-2.1",
+            "provider": "nvidia"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 8626701,
+        "n_cache_tokens": 8429616,
+        "n_output_tokens": 11096,
+        "cost_usd": null,
+        "model_usage": {
+            "nvidia/poolside/laguna-xs-2.1": {
+                "n_input_tokens": 8626701,
+                "n_cache_tokens": 8429616,
+                "n_output_tokens": 11096,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T02:43:24.290472Z",
+    "finished_at": "2026-12-12T03:06:12.389430Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T02:43:24.331569Z",
+        "finished_at": "2026-12-12T02:43:32.112629Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T02:43:32.112681Z",
+        "finished_at": "2026-12-12T02:43:34.565060Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T02:43:34.565359Z",
+        "finished_at": "2026-12-12T03:05:36.533568Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T03:05:37.139177Z",
+        "finished_at": "2026-12-12T03:06:00.487082Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

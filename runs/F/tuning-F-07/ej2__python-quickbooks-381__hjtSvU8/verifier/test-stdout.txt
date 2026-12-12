@@ -1,0 +1,73 @@
+Updated 1 path from 421c46b
+/tmp/test_patch.diff:57: trailing whitespace.
+                headers={'Content-Type': 'application/json', 'Accept': 'application/json', 'User-Agent': 'python-quickbooks V3 library'}, 
+warning: 1 line adds whitespace errors.
+============================= test session starts ==============================
+collecting ... collected 25 items
+
+tests/unit/test_client.py::ClientTest::test_api_url PASSED               [  4%]
+tests/unit/test_client.py::ClientTest::test_api_url_sandbox PASSED       [  8%]
+tests/unit/test_client.py::ClientTest::test_batch_operation PASSED       [ 12%]
+tests/unit/test_client.py::ClientTest::test_client_new PASSED            [ 16%]
+tests/unit/test_client.py::ClientTest::test_client_with_deprecated_minor_version FAILED [ 20%]
+tests/unit/test_client.py::ClientTest::test_create_object PASSED         [ 24%]
+tests/unit/test_client.py::ClientTest::test_download_nonexistent_pdf PASSED [ 28%]
+tests/unit/test_client.py::ClientTest::test_download_pdf PASSED          [ 32%]
+tests/unit/test_client.py::ClientTest::test_download_pdf_not_authorized PASSED [ 36%]
+tests/unit/test_client.py::ClientTest::test_fail_webhook PASSED          [ 40%]
+tests/unit/test_client.py::ClientTest::test_get_current_user PASSED      [ 44%]
+tests/unit/test_client.py::ClientTest::test_get_report FAILED            [ 48%]
+tests/unit/test_client.py::ClientTest::test_get_single_object FAILED     [ 52%]
+tests/unit/test_client.py::ClientTest::test_get_single_object_with_params FAILED [ 56%]
+tests/unit/test_client.py::ClientTest::test_handle_exceptions PASSED     [ 60%]
+tests/unit/test_client.py::ClientTest::test_handle_exceptions_severe PASSED [ 64%]
+tests/unit/test_client.py::ClientTest::test_isvalid_object_name_invalid PASSED [ 68%]
+tests/unit/test_client.py::ClientTest::test_isvalid_object_name_valid PASSED [ 72%]
+tests/unit/test_client.py::ClientTest::test_make_request PASSED          [ 76%]
+tests/unit/test_client.py::ClientTest::test_make_request_file_closed PASSED [ 80%]
+tests/unit/test_client.py::ClientTest::test_misc_operation PASSED        [ 84%]
+tests/unit/test_client.py::ClientTest::test_query PASSED                 [ 88%]
+tests/unit/test_client.py::ClientTest::test_update_object PASSED         [ 92%]
+tests/unit/test_client.py::ClientTest::test_update_object_with_request_id FAILED [ 96%]
+tests/unit/test_client.py::ClientTest::test_validate_webhook_signature PASSED [100%]
+
+=================================== FAILURES ===================================
+/opt/conda/envs/testbed/lib/python3.9/unittest/case.py:830: AssertionError: 0 != 1
+/opt/conda/envs/testbed/lib/python3.9/unittest/mock.py:907: AssertionError: expected call not found.
+/opt/conda/envs/testbed/lib/python3.9/unittest/mock.py:907: AssertionError: expected call not found.
+/opt/conda/envs/testbed/lib/python3.9/unittest/mock.py:907: AssertionError: expected call not found.
+/opt/conda/envs/testbed/lib/python3.9/unittest/mock.py:907: AssertionError: expected call not found.
+==================================== PASSES ====================================
+_______________________ ClientTest.test_api_url_sandbox ________________________
+----------------------------- Captured stdout call -----------------------------
+https://sandbox-quickbooks.api.intuit.com/v3
+=========================== short test summary info ============================
+PASSED tests/unit/test_client.py::ClientTest::test_api_url
+PASSED tests/unit/test_client.py::ClientTest::test_api_url_sandbox
+PASSED tests/unit/test_client.py::ClientTest::test_batch_operation
+PASSED tests/unit/test_client.py::ClientTest::test_client_new
+PASSED tests/unit/test_client.py::ClientTest::test_create_object
+PASSED tests/unit/test_client.py::ClientTest::test_download_nonexistent_pdf
+PASSED tests/unit/test_client.py::ClientTest::test_download_pdf
+PASSED tests/unit/test_client.py::ClientTest::test_download_pdf_not_authorized
+PASSED tests/unit/test_client.py::ClientTest::test_fail_webhook
+PASSED tests/unit/test_client.py::ClientTest::test_get_current_user
+PASSED tests/unit/test_client.py::ClientTest::test_handle_exceptions
+PASSED tests/unit/test_client.py::ClientTest::test_handle_exceptions_severe
+PASSED tests/unit/test_client.py::ClientTest::test_isvalid_object_name_invalid
+PASSED tests/unit/test_client.py::ClientTest::test_isvalid_object_name_valid
+PASSED tests/unit/test_client.py::ClientTest::test_make_request
+PASSED tests/unit/test_client.py::ClientTest::test_make_request_file_closed
+PASSED tests/unit/test_client.py::ClientTest::test_misc_operation
+PASSED tests/unit/test_client.py::ClientTest::test_query
+PASSED tests/unit/test_client.py::ClientTest::test_update_object
+PASSED tests/unit/test_client.py::ClientTest::test_validate_webhook_signature
+FAILED tests/unit/test_client.py::ClientTest::test_client_with_deprecated_minor_version
+FAILED tests/unit/test_client.py::ClientTest::test_get_report - AssertionErro...
+FAILED tests/unit/test_client.py::ClientTest::test_get_single_object - Assert...
+FAILED tests/unit/test_client.py::ClientTest::test_get_single_object_with_params
+FAILED tests/unit/test_client.py::ClientTest::test_update_object_with_request_id
+======================== 5 failed, 20 passed in 38.13s =========================
+Updated 1 path from 421c46b
+SWE-rebench results:
+FAILED

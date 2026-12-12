@@ -1,0 +1,75 @@
+Inference credentials: 1 mappings across 1 trials
+mini-swe-agent / openai (1 trials): OPENAI_API_KEY → OPENAI_API_KEY; base URL=https://integrate.api.nvidia.com/v1 (OPENAI_BASE_URL); API format=Agent/SDK default (unknown)
+Skipping image OS validation for hb__2c80df0212757e0fcd98fca74229d72b: docker inspect returned 1
+Running command: set -euo pipefail; if ! command -v uv >/dev/null 2>&1; then  curl -LsSf https://astral.sh/uv/install.sh | sh; fi && if ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc" 2>/dev/null; then  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"; fi && if [ -f "$HOME/.local/bin/env" ]; then source "$HOME/.local/bin/env"; fi && export PATH="$HOME/.local/bin:$PATH" && uv python install 3.12 && uv tool install --python 3.12 mini-swe-agent --with 'litellm[mcp]' --with orjson --with fastapi && mini-swe-agent --help
+Command outputs captured
+Running command: if [ -f "$HOME/.local/bin/env" ]; then . "$HOME/.local/bin/env"; else export PATH="$HOME/.local/bin:$PATH"; fi; mini-swe-agent --yolo --model=openai/nvidia/nemotron-3-ultra-550b-a55b --task='Dot syntax not working correctly for pydantic 2 models
+<!-- If you like this project, please ⭐ star it https://github.com/omni-us/jsonargparse/ -->
+
+## 🐛 Bug report
+
+<!-- A clear and concise description of the bug. -->
+
+### To reproduce
+
+```py
+from jsonargparse import CLI
+from pydantic import BaseModel, Field
+from typing import Annotated, Literal, Union
+
+
+class PingTask(BaseModel):
+    type: Literal["ping"] = "ping"
+
+
+class PongTask(BaseModel):
+    type: Literal["pong"] = "pong"
+
+Task = Annotated[
+    Union[PingTask, PongTask],
+    Field(discriminator="type"),
+]
+
+def train_func(model: Task) -> None:
+    print(model)
+
+
+if __name__ == '"'"'__main__'"'"':
+    CLI(train_func, as_positional=False)
+```
+
+It works well when the model argument is specified as a json string:
+
+```bash
+$ python x.py --model '"'"'{"type": "ping"}'"'"'
+type='"'"'ping'"'"'
+```
+
+However, it doesn'"'"'t work using the dot syntax:
+
+```bash
+$ python x.py --model.type ping                                                                                                
+
+usage: x.py [-h] [--config CONFIG] [--print_config[=flags]] --model MODEL
+error: Parser key "model":
+  1 validation error for tagged-union[PingTask,PongTask]
+    Unable to extract tag using discriminator '"'"'type'"'"' [type=union_tag_not_found, input_value=NestedArg(key='"'"'type'"'"', val='"'"'ping'"'"'), input_type=NestedArg]
+      For further information visit https://errors.pydantic.dev/2.9/v/union_tag_not_found. Got value: NestedArg(key='"'"'type'"'"', val='"'"'ping'"'"')
+```
+
+### Expected behavior
+
+<!-- Describe how the behavior or output of the reproduction snippet should be. -->
+
+### Environment
+
+<!-- Fill in the list below. -->
+
+- jsonargparse version: 4.33.2
+- Python version: 3.11.9
+- How jsonargparse was installed: pip install jsonargparse
+- OS: mac
+' --output=/logs/agent/mini-swe-agent.trajectory.json --cost-limit 0 -c mini -c model.model_kwargs.timeout=3600 -c model.model_kwargs.extra_headers.X-Session-ID=omni-us__jsonargparse-667__Zkdy4h8__agent -c model.model_kwargs.api_base=https://integrate.api.nvidia.com/v1 --exit-immediately 2>&1 </dev/null | tee /logs/agent/mini-swe-agent.txt
+Successfully converted trajectory to ATIF format: runs/F/tuning-F-06/omni-us__jsonargparse-667__Zkdy4h8/agent/trajectory.json
+Collecting main service artifacts
+Not retrying trial because an error is excluded by the retry policy

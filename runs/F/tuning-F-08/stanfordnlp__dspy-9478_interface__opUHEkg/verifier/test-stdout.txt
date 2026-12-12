@@ -1,0 +1,71 @@
+Updated 1 path from 99d13502
+============================= test session starts ==============================
+collecting ... collected 7 items
+
+tests/retrievers/test_embeddings.py::test_embeddings_basic_search PASSED [ 14%]
+tests/retrievers/test_embeddings.py::test_embeddings_multithreaded_search PASSED [ 28%]
+tests/retrievers/test_embeddings.py::test_embeddings_save_load PASSED    [ 42%]
+tests/retrievers/test_embeddings.py::test_embeddings_from_saved PASSED   [ 57%]
+tests/retrievers/test_embeddings.py::test_embeddings_load_nonexistent_path PASSED [ 71%]
+tests/retrievers/test_embeddings.py::test_embeddings_with_scores_basic_search PASSED [ 85%]
+tests/retrievers/test_embeddings.py::test_embeddings_with_scores_save_load PASSED [100%]
+
+=============================== warnings summary ===============================
+dspy/predict/avatar/signatures.py:12
+  /testbed/dspy/predict/avatar/signatures.py:12: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    goal: str = dspy.InputField(
+
+dspy/predict/avatar/signatures.py:16
+  /testbed/dspy/predict/avatar/signatures.py:16: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    tools: list[str] = dspy.InputField(
+
+dspy/predict/avatar/signatures.py:20
+  /testbed/dspy/predict/avatar/signatures.py:20: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    action_1: Action = dspy.OutputField(
+
+dspy/teleprompt/avatar_optimizer.py:30
+  /testbed/dspy/teleprompt/avatar_optimizer.py:30: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    instruction: str = dspy.InputField(
+
+dspy/teleprompt/avatar_optimizer.py:34
+  /testbed/dspy/teleprompt/avatar_optimizer.py:34: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    actions: list[str] = dspy.InputField(
+
+dspy/teleprompt/avatar_optimizer.py:38
+  /testbed/dspy/teleprompt/avatar_optimizer.py:38: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    pos_input_with_metrics: list[EvalResult] = dspy.InputField(
+
+dspy/teleprompt/avatar_optimizer.py:42
+  /testbed/dspy/teleprompt/avatar_optimizer.py:42: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    neg_input_with_metrics: list[EvalResult] = dspy.InputField(
+
+dspy/teleprompt/avatar_optimizer.py:46
+  /testbed/dspy/teleprompt/avatar_optimizer.py:46: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    feedback: str = dspy.OutputField(
+
+dspy/teleprompt/avatar_optimizer.py:61
+  /testbed/dspy/teleprompt/avatar_optimizer.py:61: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    previous_instruction: str = dspy.InputField(
+
+dspy/teleprompt/avatar_optimizer.py:65
+  /testbed/dspy/teleprompt/avatar_optimizer.py:65: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    feedback: str = dspy.InputField(
+
+dspy/teleprompt/avatar_optimizer.py:69
+  /testbed/dspy/teleprompt/avatar_optimizer.py:69: DeprecationWarning: The 'prefix' argument in InputField/OutputField is deprecated and has no effect in DSPy. It will be removed in a future version.
+    new_instruction: str = dspy.OutputField(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/retrievers/test_embeddings.py::test_embeddings_basic_search
+PASSED tests/retrievers/test_embeddings.py::test_embeddings_multithreaded_search
+PASSED tests/retrievers/test_embeddings.py::test_embeddings_save_load
+PASSED tests/retrievers/test_embeddings.py::test_embeddings_from_saved
+PASSED tests/retrievers/test_embeddings.py::test_embeddings_load_nonexistent_path
+PASSED tests/retrievers/test_embeddings.py::test_embeddings_with_scores_basic_search
+PASSED tests/retrievers/test_embeddings.py::test_embeddings_with_scores_save_load
+======================== 7 passed, 11 warnings in 5.07s ========================
+Updated 1 path from 99d13502
+SWE-rebench results:
+PASSED

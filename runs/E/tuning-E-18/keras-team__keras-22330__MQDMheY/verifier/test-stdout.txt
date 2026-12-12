@@ -1,0 +1,103 @@
+Updated 1 path from b62a29463
+============================= test session starts ==============================
+collecting ... collected 38 items
+
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_adapt_flow PASSED [  2%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_adapt_with_steps PASSED [  5%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_adapt_with_tf_dataset PASSED [  7%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_char_splitting PASSED [ 10%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_config PASSED [ 13%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_custom_splitting PASSED [ 15%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_custom_standardize_callable PASSED [ 18%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_fixed_vocabulary PASSED [ 21%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_get_vocabulary PASSED [ 23%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_get_vocabulary_no_special_tokens PASSED [ 26%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_invalid_ngrams PASSED [ 28%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_lower_and_strip_punctuation_standardization PASSED [ 31%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_lower_standardization PASSED [ 34%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_max_tokens PASSED [ 36%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_multi_hot_output PASSED [ 39%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_ngrams_integer PASSED [ 42%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_ngrams_tuple PASSED [ 44%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_no_split PASSED [ 47%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_no_standardization PASSED [ 50%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_one_hot_output PASSED [ 52%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_output_mode_count_output PASSED [ 55%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_output_mode_tf_idf_output PASSED [ 57%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_output_sequence_length_with_non_int_mode PASSED [ 60%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_pad_to_max_tokens PASSED [ 63%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_ragged_tensor PASSED [ 65%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_ragged_tensor_output_length PASSED [ 68%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_raises_exception_ragged_tensor SKIPPED [ 71%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_save_load_tf_idf_mode FAILED [ 73%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_save_load_with_ngrams_flow PASSED [ 76%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_set_vocabulary PASSED [ 78%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_sparse_output PASSED [ 81%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_static_output_sequence_length_from_dense PASSED [ 84%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_static_output_sequence_length_from_ragged PASSED [ 86%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_strip_punctuation_standardization PASSED [ 89%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_tf_as_first_sequential_layer PASSED [ 92%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_tf_data_compatibility PASSED [ 94%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_vocabulary_from_file PASSED [ 97%]
+keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_vocabulary_size PASSED [100%]
+
+=================================== FAILURES ===================================
+E   ValueError: A total of 2 objects could not be loaded. Example error message for object <TextVectorization name=text_vectorization, built=True>:
+    
+    object of type 'bool' has no len()
+    
+    List of objects that could not be loaded:
+    [<TextVectorization name=text_vectorization, built=True>, <StringLookup name=string_lookup_1, built=False>]
+/testbed/keras/src/saving/saving_lib.py:645: ValueError: A total of 2 objects could not be loaded. Example error message for object <TextVectorization name=text_vectorization, built=True>:
+==================================== PASSES ====================================
+____________________ TextVectorizationTest.test_adapt_flow _____________________
+----------------------------- Captured stderr call -----------------------------
+E0000 00:00:1797043647.338379     147 cuda_platform.cc:52] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=========================== short test summary info ============================
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_adapt_flow
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_adapt_with_steps
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_adapt_with_tf_dataset
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_char_splitting
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_config
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_custom_splitting
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_custom_standardize_callable
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_fixed_vocabulary
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_get_vocabulary
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_get_vocabulary_no_special_tokens
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_invalid_ngrams
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_lower_and_strip_punctuation_standardization
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_lower_standardization
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_max_tokens
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_multi_hot_output
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_ngrams_integer
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_ngrams_tuple
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_no_split
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_no_standardization
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_one_hot_output
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_output_mode_count_output
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_output_mode_tf_idf_output
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_output_sequence_length_with_non_int_mode
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_pad_to_max_tokens
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_ragged_tensor
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_ragged_tensor_output_length
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_save_load_with_ngrams_flow
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_set_vocabulary
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_sparse_output
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_static_output_sequence_length_from_dense
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_static_output_sequence_length_from_ragged
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_strip_punctuation_standardization
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_tf_as_first_sequential_layer
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_tf_data_compatibility
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_vocabulary_from_file
+PASSED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_vocabulary_size
+SKIPPED [1] keras/src/layers/preprocessing/text_vectorization_test.py:212: Verify raises exception for non-TF backends
+FAILED keras/src/layers/preprocessing/text_vectorization_test.py::TextVectorizationTest::test_save_load_tf_idf_mode - ValueError: A total of 2 objects could not be loaded. Example error message for object <TextVectorization name=text_vectorization, built=True>:
+
+object of type 'bool' has no len()
+
+List of objects that could not be loaded:
+[<TextVectorization name=text_vectorization, built=True>, <StringLookup name=string_lookup_1, built=False>]
+=================== 1 failed, 36 passed, 1 skipped in 1.92s ====================
+Updated 1 path from b62a29463
+SWE-rebench results:
+FAILED

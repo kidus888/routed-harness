@@ -1,0 +1,15 @@
+{
+  "fail_to_pass": {
+    "tests/test_devices.py::test_reverse_list_empty_output": "PASSED",
+    "tests/test_devices.py::test_reverse_list_invalid_lines": "PASSED"
+  },
+  "pass_to_pass": {
+    "tests/test_devices.py::test_host_devices": "PASSED",
+    "tests/test_devices.py::test_host_devices_invalid": "PASSED",
+    "tests/test_devices.py::test_host_devices_extended": "PASSED",
+    "tests/test_devices.py::test_host_devices_extended_invalid": "PASSED"
+  },
+  "fail_to_pass_ok": true,
+  "pass_to_pass_ok": true,
+  "resolved": true
+}

@@ -1,0 +1,15 @@
+{
+  "fail_to_pass": {
+    "tests/retrievers/test_embeddings.py::test_embeddings_basic_search": "FAILED",
+    "tests/retrievers/test_embeddings.py::test_embeddings_multithreaded_search": "FAILED",
+    "tests/retrievers/test_embeddings.py::test_embeddings_save_load": "FAILED",
+    "tests/retrievers/test_embeddings.py::test_embeddings_from_saved": "FAILED",
+    "tests/retrievers/test_embeddings.py::test_embeddings_load_nonexistent_path": "FAILED",
+    "tests/retrievers/test_embeddings.py::test_embeddings_with_scores_basic_search": "PASSED",
+    "tests/retrievers/test_embeddings.py::test_embeddings_with_scores_save_load": "PASSED"
+  },
+  "pass_to_pass": {},
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false
+}

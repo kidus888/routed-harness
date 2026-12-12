@@ -1,0 +1,7 @@
+Inference credentials: 1 mappings across 1 trials
+mini-swe-agent / openai (1 trials): OPENAI_API_KEY → OPENAI_API_KEY; base URL=https://integrate.api.nvidia.com/v1 (OPENAI_BASE_URL); API format=Agent/SDK default (unknown)
+Skipping image OS validation for hb__43cfd055919d553af3e5e627ad8f651e: docker inspect returned 1
+Running command: set -euo pipefail; if ! command -v uv >/dev/null 2>&1; then  curl -LsSf https://astral.sh/uv/install.sh | sh; fi && if ! grep -q 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc" 2>/dev/null; then  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"; fi && if [ -f "$HOME/.local/bin/env" ]; then source "$HOME/.local/bin/env"; fi && export PATH="$HOME/.local/bin:$PATH" && uv python install 3.12 && uv tool install --python 3.12 mini-swe-agent --with 'litellm[mcp]' --with orjson --with fastapi && mini-swe-agent --help
+Trial google__flax-5171__V25Arxh failed: Agent setup timed out after 1080.0 seconds
+Collecting main service artifacts
+Not retrying trial because the maximum number of retries has been reached

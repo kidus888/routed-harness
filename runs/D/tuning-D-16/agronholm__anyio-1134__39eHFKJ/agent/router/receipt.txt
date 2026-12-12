@@ -1,0 +1,10 @@
+Routing receipt
+  Calls: 184   decisions: 184   switches: 4   sub-tasks: 0
+  Model mix:
+    nvidia/nvidia/nemotron-3-ultra-550b-a55b  164 calls  $0.1279
+    nvidia/poolside/laguna-xs-2.1          20 calls  $0.0137
+  By kind: agent 184 calls $0.1416, sub-task 0 calls $0.0000, advisor 0 calls $0.0000
+  Cost: $0.1416  (cached input $0.0799, uncached input $0.0489, cache writes $0.0000, output $0.0129)
+  Cache hit rate: 89.1%  (cache-read tokens / all prompt tokens)
+  Pinned to nvidia/nvidia/nemotron-3-ultra-550b-a55b: $0.1295  [ESTIMATE: the same agent and sub-task calls replayed on nvidia/nvidia/nemotron-3-ultra-550b-a55b with its cache kept warm (each call reads the previous prompt from cache), advisor calls left out; ignores that a pinned run would take other turns]
+  Time spent deciding: 0.28 s

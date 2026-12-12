@@ -1,0 +1,44 @@
+{
+    "schema_version": 1,
+    "id": "1b36d3cd-8694-4374-acc5-951262981ed1",
+    "started_at": "2026-12-12T02:18:20.692180",
+    "updated_at": "2026-12-12T03:08:46.864837",
+    "finished_at": "2026-12-12T03:08:46.864837",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "routed-pi__poolside/laguna-xs-2.1__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "sigma67__ytmusicapi-909_interfac__A6PNqdw"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "sigma67__ytmusicapi-909_interfac__A6PNqdw"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 16778812,
+        "n_cache_tokens": 16590112,
+        "n_output_tokens": 29622,
+        "cost_usd": null
+    }
+}

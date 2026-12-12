@@ -1,0 +1,40 @@
+{
+    "schema_version": 1,
+    "id": "40d5bec6-00b9-4008-b198-036e1f47401b",
+    "started_at": "2026-12-12T01:12:39.464806",
+    "updated_at": "2026-12-12T01:22:24.626109",
+    "finished_at": "2026-12-12T01:22:24.626109",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "mini-swe-agent__nvidia/nemotron-3-ultra-550b-a55b__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "openatx__adbutils-188__WmfayC2"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 360866,
+        "n_cache_tokens": 284960,
+        "n_output_tokens": 7139,
+        "cost_usd": 0.0
+    }
+}

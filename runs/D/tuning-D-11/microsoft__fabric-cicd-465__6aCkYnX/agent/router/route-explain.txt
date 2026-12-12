@@ -1,0 +1,6 @@
+Last 5 of 66 decisions (0 switches so far, policy v1.2.0):
+Call 62 [continuation]: Stayed on nvidia/poolside/laguna-xs-2.1 (medium). Stay ≈ $0.0034, nvidia/nvidia/nemotron-3-ultra-550b-a55b ≈ $0.0343 for the next call. The cache was warm (113.2k tokens, 2 s old). Engine rules advised small/medium (confidence 0.6).
+Call 63 [continuation]: Stayed on nvidia/poolside/laguna-xs-2.1 (medium). Stay ≈ $0.0035, nvidia/nvidia/nemotron-3-ultra-550b-a55b ≈ $0.0346 for the next call. The cache was warm (113.8k tokens, 0 s old). Engine rules advised small/medium (confidence 0.6).
+Call 64 [continuation]: Stayed on nvidia/poolside/laguna-xs-2.1 (medium). Stay ≈ $0.0036, nvidia/nvidia/nemotron-3-ultra-550b-a55b ≈ $0.0352 for the next call. The cache was warm (114.7k tokens, 0 s old). Engine rules advised small/medium (confidence 0.6).
+Call 65 [continuation]: Stayed on nvidia/poolside/laguna-xs-2.1 (medium). Stay ≈ $0.0036, nvidia/nvidia/nemotron-3-ultra-550b-a55b ≈ $0.0357 for the next call. The cache was warm (116.5k tokens, 3 s old). Engine rules advised small/medium (confidence 0.6).
+Call 66 [continuation]: Stayed on nvidia/poolside/laguna-xs-2.1 (medium). Stay ≈ $0.0036, nvidia/nvidia/nemotron-3-ultra-550b-a55b ≈ $0.0360 for the next call. The cache was warm (118.4k tokens, 2 s old). Engine rules advised small/medium (confidence 0.6).

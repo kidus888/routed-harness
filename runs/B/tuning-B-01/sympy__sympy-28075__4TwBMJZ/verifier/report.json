@@ -1,0 +1,17 @@
+{
+  "fail_to_pass": {
+    "sympy/logic/tests/test_lra_theory.py::test_reset_bounds": "PASSED"
+  },
+  "pass_to_pass": {
+    "sympy/logic/tests/test_lra_theory.py::test_from_encoded_cnf": "PASSED",
+    "sympy/logic/tests/test_lra_theory.py::test_problem": "PASSED",
+    "sympy/logic/tests/test_lra_theory.py::test_binrel_evaluation": "PASSED",
+    "sympy/logic/tests/test_lra_theory.py::test_negation": "PASSED",
+    "sympy/logic/tests/test_lra_theory.py::test_unhandled_input": "PASSED",
+    "sympy/logic/tests/test_lra_theory.py::test_pivot": "PASSED",
+    "sympy/logic/tests/test_lra_theory.py::test_empty_cnf": "PASSED"
+  },
+  "fail_to_pass_ok": true,
+  "pass_to_pass_ok": true,
+  "resolved": true
+}

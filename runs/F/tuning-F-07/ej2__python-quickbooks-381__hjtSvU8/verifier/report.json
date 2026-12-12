@@ -1,0 +1,33 @@
+{
+  "fail_to_pass": {
+    "tests/unit/test_client.py::ClientTest::test_get_report": "FAILED",
+    "tests/unit/test_client.py::ClientTest::test_get_single_object": "FAILED",
+    "tests/unit/test_client.py::ClientTest::test_get_single_object_with_params": "FAILED",
+    "tests/unit/test_client.py::ClientTest::test_make_request": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_update_object_with_request_id": "FAILED"
+  },
+  "pass_to_pass": {
+    "tests/unit/test_client.py::ClientTest::test_api_url": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_api_url_sandbox": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_batch_operation": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_client_new": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_create_object": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_download_nonexistent_pdf": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_download_pdf": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_download_pdf_not_authorized": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_fail_webhook": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_get_current_user": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_handle_exceptions": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_handle_exceptions_severe": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_isvalid_object_name_invalid": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_isvalid_object_name_valid": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_make_request_file_closed": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_misc_operation": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_query": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_update_object": "PASSED",
+    "tests/unit/test_client.py::ClientTest::test_validate_webhook_signature": "PASSED"
+  },
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false
+}
