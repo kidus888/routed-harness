@@ -73,3 +73,28 @@ def test_claim_job_skips_existing_jobs_and_names_another_queue_claimed(tmp_path)
     assert claim_job(runs, scratch, "tuning-A") == "tuning-A-05"
     assert claim_job(runs, scratch, "tuning-A") == "tuning-A-06"
     assert claim_job(tmp_path / "B", scratch, "tuning-B") == "tuning-B-01"
+
+
+def test_next_task_with_passes_runs_the_tasks_with_fewest_valid_trials_first():
+    tasks = ["a__x-1", "b__y-2", "c__z-3"]
+    status = {"a__x-1": (2, 2), "b__y-2": (1, 1), "c__z-3": (3, 1)}
+    assert next_task(tasks, status, lambda t: True, max_tries=3, passes=1) is None
+    assert next_task(tasks, status, lambda t: True, max_tries=3, passes=3) == "b__y-2"
+    assert next_task(tasks[::-1], status, lambda t: True, max_tries=3, passes=3) == "c__z-3"
+
+
+def test_passes_cap_counts_invalid_trials_only():
+    from scripts.run_queue import pending
+    tasks = ["a__x-1", "b__y-2"]
+    status = {"a__x-1": (4, 1), "b__y-2": (3, 0)}   # a: 3 invalid, b: 3 invalid
+    assert pending(tasks, status, max_tries=3, passes=2) == []
+    assert pending(tasks, status, max_tries=4, passes=2) == ["a__x-1", "b__y-2"]
+    assert pending(tasks, status, max_tries=3) == []   # passes=1 keeps the old rule
+
+
+def test_past_compares_utc_clock_time():
+    import calendar
+    from scripts.run_queue import past
+    t = calendar.timegm((2026, 12, 12, 15, 29, 0, 0, 0, 0))
+    assert not past(None, t) and not past("15:30", t)
+    assert past("15:30", t + 60) and past("09:00", t)

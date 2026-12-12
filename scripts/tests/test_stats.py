@@ -133,7 +133,7 @@ def test_rule_table_shows_what_the_original_rule_drops():
     assert [r["valid"] for r in original_rule(trials)] == ["False", "True", "True", "True"]
     out = rule_table(trials, "heldout", ["A", "D"])
     a = next(l for l in out.splitlines() if l.startswith("| A "))
-    assert "| 1 (1) |" in a and "50% (1 of 2 trials passed, 2 tasks)" in a and "0% (0 of 1 trials passed, 1 tasks)" in a
+    assert "| 1 (1) |" in a and "50% (1 of 2 tasks; 1 of 2 valid trials passed)" in a and "0% (0 of 1 tasks; 0 of 1 valid trials passed)" in a
     assert "`t1`" in a
 
 
@@ -143,3 +143,14 @@ def test_paired_table_says_so_when_a_config_shares_no_task_with_a():
                            "usd_published": "0.1", "usd_reference": "0.2", "run_path": f"runs/{c}/x"}
     out = paired_table([row("A", "t1"), row("B", "t2")], "tuning", ["A", "B"])
     assert "| B | 0 | no shared tasks yet |" in out
+
+
+def test_cost_per_passed_task_is_total_cost_over_tasks_passed_with_each_task_counted_once():
+    from scripts.analysis.stats import cost_per_pass, tasks_passed, total_cost
+    row = lambda t, passed, usd: {"task_id": t, "passed": str(passed), "usd_published": str(usd), "usd_reference": "0",
+                                  "run_path": ""}
+    # t1 ran twice (both passed), t2 once (passed), t3 once (failed)
+    rows = [row("t1", True, 0.2), row("t1", True, 0.4), row("t2", True, 0.3), row("t3", False, 0.6)]
+    assert tasks_passed(rows) == 2
+    assert abs(total_cost(rows) - 1.2) < 1e-9          # 0.3 (mean of t1) + 0.3 + 0.6
+    assert abs(cost_per_pass(rows) - 0.6) < 1e-9

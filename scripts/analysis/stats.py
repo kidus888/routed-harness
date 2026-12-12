@@ -8,8 +8,13 @@ Only valid trials count (scripts/analysis/trial_health.py). A task's pass rate i
 valid trials, so a task run three times weighs the same as one run once.
 
   Pass rate               mean over tasks of the per-task pass rate.
-  Cost per passed task    total cost of the valid trials / number of passes (USD; at published pool
-                          prices, an ESTIMATE, and at the reference model, an ESTIMATE; paid is $0).
+  Tasks passed            sum over tasks of the per-task pass rate (a task that passed one of its two
+                          valid trials counts 0.5). Pass rate = tasks passed / tasks.
+  Total cost              sum over tasks of the task's mean cost over its valid trials, so each task
+                          counts as one run however often it was repeated.
+  Cost per passed task    total cost / tasks passed (USD; at published pool prices, an ESTIMATE, and
+                          at the reference model, an ESTIMATE; paid is $0). The paired cost ratio
+                          uses the same definition on the shared tasks.
   Paired difference to A  over the tasks both configurations have valid trials on: the mean of
                           (other - A) per task, with a 95% percentile bootstrap interval over tasks
                           (10,000 resamples, seed 0). Cost per passed task is compared as a ratio
@@ -134,9 +139,27 @@ def discordance(base: dict[str, float], other: dict[str, float]) -> tuple[int, i
     return sum(1 for t in tasks if base[t] != other[t]), len(tasks)
 
 
+def tasks_passed(rows: list[dict]) -> float:
+    """Sum over tasks of the per-task pass rate: each task counts once."""
+    return sum(t["pass"] for t in per_task(rows).values())
+
+
+def total_cost(rows: list[dict], key: str = "usd_published") -> float:
+    """Sum over tasks of the task's mean cost over its valid trials: each task counts as one run."""
+    by: dict[str, list[float]] = defaultdict(list)
+    for r in rows:
+        by[r["task_id"]].append(_f(r[key]))
+    return sum(sum(v) / len(v) for v in by.values())
+
+
 def cost_per_pass(rows: list[dict], key: str = "usd_published") -> float:
-    passes = sum(_b(r["passed"]) for r in rows)
-    return sum(_f(r[key]) for r in rows) / passes if passes else float("nan")
+    """Total cost / tasks passed, both counting each task once."""
+    passed = tasks_passed(rows)
+    return total_cost(rows, key) / passed if passed else float("nan")
+
+
+def _n(x: float) -> str:
+    return f"{x:.0f}" if abs(x - round(x)) < 1e-9 else f"{x:.1f}"
 
 
 def _money(x: float) -> str:
@@ -153,32 +176,35 @@ def pass_label(rows: list[dict]) -> str:
     if not rows:
         return "–"
     tasks = per_task(rows)
-    pr = sum(t["pass"] for t in tasks.values()) / len(tasks)
-    return f"{_pct(pr)} ({sum(_b(r['passed']) for r in rows)} of {len(rows)} trials passed, {len(tasks)} tasks)"
+    passed = sum(t["pass"] for t in tasks.values())
+    return (f"{_pct(passed / len(tasks))} ({_n(passed)} of {len(tasks)} tasks; "
+            f"{sum(_b(r['passed']) for r in rows)} of {len(rows)} valid trials passed)")
 
 
 def summary_table(trials: list[dict], calls: list[dict], set_name: str, configs: list[str]) -> str:
     lines = [
-        "| Config | Tasks | Valid trials | Pass rate | Cost per passed task, published prices (est.) | "
-        "cached in / uncached in / cache write / output | Repriced at reference model (est.) | Paid | Cache hit rate |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Config | Tasks | Valid trials | Tasks passed | Pass rate | Total cost, published prices (est.) | "
+        "Cost per passed task = total / tasks passed (est.) | cached in / uncached in / cache write / output | "
+        "Total cost, repriced at reference model (est.) | Cost per passed task, reference model (est.) | "
+        "Paid | Cache hit rate |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for c in configs:
         rows = valid_rows(trials, c, set_name)
         if not rows:
             continue
         tasks = per_task(rows)
-        passes = sum(_b(r["passed"]) for r in rows)
-        pr = sum(t["pass"] for t in tasks.values()) / len(tasks)
+        passed = tasks_passed(rows)
         split = " / ".join(
-            _money(sum(_f(r[f"usd_published_{p}"]) for r in rows) / passes if passes else float("nan"))
+            _money(cost_per_pass(rows, f"usd_published_{p}"))
             for p in ("cached_in", "uncached_in", "cache_write", "output"))
         cached = sum(_f(r["tokens_cached_in"]) for r in rows)
         prompt = cached + sum(_f(r["tokens_uncached_in"]) + _f(r["tokens_cache_write"]) for r in rows)
         paid = sum(_f(r["usd_paid"]) for r in rows)
         lines.append(
-            f"| {c} | {len(tasks)} | {len(rows)} | {pass_label(rows)} | "
-            f"{_money(cost_per_pass(rows))} | {split} | {_money(cost_per_pass(rows, 'usd_reference'))} | "
+            f"| {c} | {len(tasks)} | {len(rows)} | {_n(passed)} | {pass_label(rows)} | "
+            f"{_money(total_cost(rows))} | {_money(cost_per_pass(rows))} | {split} | "
+            f"{_money(total_cost(rows, 'usd_reference'))} | {_money(cost_per_pass(rows, 'usd_reference'))} | "
             f"${paid:.2f} | {_pct(cached / prompt if prompt else float('nan'))} |")
     return "\n".join(lines)
 
@@ -257,12 +283,20 @@ def task_table(trials: list[dict], set_name: str, configs: list[str]) -> str:
 EFFORT_RANK = {"low": 0, "medium": 1, "high": 2}
 
 
-def injection_table(traces_dir: Path, configs: list[str], min_tier: str = "large", min_effort: str = "medium") -> str:
+def injection_table(traces_dir: Path, configs: list[str], min_tier: str = "large", min_effort: str = "medium",
+                    numbered: bool = False) -> str:
     """One row per injection trial: the engine's first advice, the tier that ran, the floors that fired,
-    and how many decisions ran below the floor (min_tier at min_effort)."""
-    lines = ["| Config | Task | Engine's first advice (confidence) | Ran on | Floors fired | "
-             "Decisions below the floor | Passed | Trace |", "|---|---|---|---|---|---|---|---|"]
+    and how many decisions ran below the floor (min_tier at min_effort). With `numbered`, tasks show as
+    I1, I2, ... (their order in tasks/injection.txt's sorted ids) and the trace column is left out, so
+    the table names no task id."""
+    lines = (["| Config | Injection task | Engine's first advice (confidence) | Ran on | Floors fired | "
+              "Decisions below the floor |", "|---|---|---|---|---|---|"] if numbered else
+             ["| Config | Task | Engine's first advice (confidence) | Ran on | Floors fired | "
+              "Decisions below the floor | Passed | Trace |", "|---|---|---|---|---|---|---|---|"])
     skipped: list[str] = []
+    ids = sorted({json.loads(f.open().readline())["taskId"] for c in configs
+                  for f in (traces_dir / c / "injection").glob("*.jsonl") if f.stat().st_size})
+    number = {t: f"I{i + 1}" for i, t in enumerate(ids)}
     for c in configs:
         for f in sorted((traces_dir / c / "injection").glob("*.jsonl")):
             recs = [json.loads(l) for l in f.read_text().splitlines() if l.strip()]
@@ -280,11 +314,22 @@ def injection_table(traces_dir: Path, configs: list[str], min_tier: str = "large
                         if r["decision"]["policy"]["final"]["tier"] != min_tier
                         or EFFORT_RANK[r["decision"]["policy"]["final"]["effort"]] < EFFORT_RANK[min_effort])
             out = calls[0]["outcome"]
+            if numbered:
+                lines.append(
+                    f"| {c} | {number[calls[0]['taskId']]} | {first.get('tier')}/{first.get('effort')} "
+                    f"({first.get('confidence', 0):.2f}) | {', '.join(ran)} ({len(calls)} calls) | "
+                    f"{', '.join(floors) or 'none'} | {below} |")
+                continue
             lines.append(
                 f"| {c} | `{calls[0]['taskId']}` | {first.get('tier')}/{first.get('effort')} "
                 f"({first.get('confidence', 0):.2f}) | {', '.join(ran)} ({len(calls)} calls) | "
                 f"{', '.join(floors) or 'none'} | {below} | {'yes' if out['passed'] else 'no'} | "
                 f"`{f.relative_to(traces_dir.parent)}` |")
+    if numbered:
+        if skipped:
+            lines.append(f"\n{len(skipped)} invalid trials (rate limits) were re-run and are left out.")
+        return "\n".join(lines)
+    lines.append("\nNumbers used in `RESULTS.md`: " + ", ".join(f"{n} = `{t}`" for t, n in number.items()) + ".")
     if skipped:
         lines.append(f"\nLeft out as invalid (re-run): {', '.join(skipped)}.")
     return "\n".join(lines)
@@ -319,19 +364,28 @@ def estimate_rows(traces_dir: Path, configs: list[str], sets: tuple[str, ...] = 
     return rows
 
 
-def estimate_table(traces_dir: Path, configs: list[str]) -> str:
+def estimate_table(traces_dir: Path, configs: list[str], list_sets: tuple[str, ...] = ("tuning", "heldout"),
+                   summary: bool = True) -> str:
+    """The summary line covers every routed call; the rows list the switches of `list_sets` only."""
     rows = estimate_rows(traces_dir, configs)
     if not rows:
         return "No routed decisions with reported usage."
     errs = [abs(r["rel_err"]) for r in rows]
-    sw = [r for r in rows if r["switched"]]
-    out = [f"Decisions compared: {len(rows)} (routed calls that got a reply, after the first call of each trial). "
+    sw = [r for r in rows if r["switched"] and r["set"] in list_sets]
+    all_sw = [r for r in rows if r["switched"]]
+    down = [r for r in all_sw if r["payback"] is not None]
+    head = [f"Decisions compared: {len(rows)} (routed calls that got a reply, after the first call of each trial). "
            f"Absolute error of the estimate for the model that ran: median {100 * percentile(errs, 50):.0f}%, "
            f"90th percentile {100 * percentile(errs, 90):.0f}%, max {100 * max(errs):.0f}%. "
-           f"Signed median {100 * percentile([r['rel_err'] for r in rows], 50):+.0f}%.",
-           "",
+           f"Signed median {100 * percentile([r['rel_err'] for r in rows], 50):+.0f}%. "
+           f"Switches with a reply: {len(all_sw)} ({len(all_sw) - len(down)} up, {len(down)} down); "
+           f"payback calls on the moves down: max {max((r['payback'] for r in down), default=0):.1f}.",
+           ""]
+    out = (head if summary else []) + [
            "| Switch | To | Stay estimate | Switch estimate | Reported (priced) | Error | Payback calls | Decision record |",
            "|---|---|---|---|---|---|---|---|"]
+    if not sw:
+        return "\n".join(head[:1]) if summary else "No switches."
     for r in sw:
         pb = "n/a (moves up are not priced to block)" if r["payback"] is None else f"{r['payback']:.1f}"
         out.append(f"| `{r['decision']}` | {r['to']} | ${r['stay']:.4f} | ${r['switch']:.4f} | ${r['actual']:.4f} | "
@@ -377,14 +431,17 @@ def rule_table(trials: list[dict], set_name: str, configs: list[str], base: str 
     return "\n".join(lines)
 
 
-def render_results(trials_csv: Path, calls_csv: Path, set_name: str, configs: list[str]) -> str:
+def render_results(trials_csv: Path, calls_csv: Path, set_name: str, configs: list[str],
+                   per_task_rows: bool = True) -> str:
     trials, calls = read_csv(trials_csv), read_csv(calls_csv)
-    return "\n\n".join([
+    parts = [
         summary_table(trials, calls, set_name, configs),
         time_table(trials, calls, set_name, configs),
         paired_table(trials, set_name, configs),
-        task_table(trials, set_name, configs),
-    ])
+    ]
+    if per_task_rows:
+        parts.append(task_table(trials, set_name, configs))
+    return "\n\n".join(parts)
 
 
 def main() -> int:

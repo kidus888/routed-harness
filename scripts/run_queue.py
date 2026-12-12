@@ -3,12 +3,15 @@
 
     uv run scripts/run_queue.py --config A --tasks tasks/tuning.txt --label tuning-A
 
-Each pass picks the first task in the list that has no valid trial yet, has had fewer than
---max-tries trials, and whose task image is ready (built by scripts/prefetch_images.sh, or kept by
-an earlier Harbor run), and runs it with scripts/run_config.py as job <label>-<NN> under
+Each pass picks the first task in the list that has fewer than --passes valid trials (default 1),
+has had fewer than --max-tries invalid trials, and whose task image is ready; with --passes above 1
+the tasks with the fewest valid trials go first, so a second pass covers every task before a third
+starts. With --until HH:MM no new trial starts after that UTC time (a trial already running ends
+normally). An image is ready when scripts/prefetch_images.sh built it or an earlier Harbor run kept
+it. The queue runs the task with scripts/run_config.py as job <label>-<NN> under
 runs/<config>/. A trial that ended on an infrastructure failure (scripts/analysis/trial_health.py)
 is retried in a later pass. When no task is ready it waits --wait-s seconds and looks again; it ends
-when every task has a valid trial or is out of tries. Before each run it waits, without using a
+when every task has its valid trials or is out of tries. Before each run it waits, without using a
 try, until the model API answers (this machine's Wi-Fi drops). If run_config.py finds the model API
 busy (exit 4: its preflight call got 429, 5xx or a timeout) it waits --busy-wait-s seconds and tries
 the same task again, giving up after --max-busy refusals in a row. It stops at once if run_config.py
@@ -57,17 +60,30 @@ def task_status(config_dir: Path, label: str) -> dict[str, tuple[int, int]]:
     return out
 
 
+def needs_run(status: dict[str, tuple[int, int]], task: str, max_tries: int, passes: int = 1) -> bool:
+    """True while the task has fewer than `passes` valid trials and fewer than max_tries invalid ones."""
+    n, valid = status.get(task, (0, 0))
+    return valid < passes and n - valid < max_tries
+
+
 def next_task(tasks: list[str], status: dict[str, tuple[int, int]], ready: Callable[[str], bool],
-              max_tries: int) -> str | None:
-    for t in tasks:
-        n, valid = status.get(t, (0, 0))
-        if valid == 0 and n < max_tries and ready(t):
-            return t
-    return None
+              max_tries: int, passes: int = 1) -> str | None:
+    """The ready task with the fewest valid trials that still needs a run (list order breaks ties)."""
+    todo = [t for t in tasks if needs_run(status, t, max_tries, passes) and ready(t)]
+    return min(todo, key=lambda t: status.get(t, (0, 0))[1]) if todo else None
 
 
-def pending(tasks: list[str], status: dict[str, tuple[int, int]], max_tries: int) -> list[str]:
-    return [t for t in tasks if status.get(t, (0, 0))[1] == 0 and status.get(t, (0, 0))[0] < max_tries]
+def pending(tasks: list[str], status: dict[str, tuple[int, int]], max_tries: int, passes: int = 1) -> list[str]:
+    return [t for t in tasks if needs_run(status, t, max_tries, passes)]
+
+
+def past(until: str | None, now: float | None = None) -> bool:
+    """True once the UTC clock time `until` ("HH:MM", today) has passed."""
+    if not until:
+        return False
+    t = time.gmtime(time.time() if now is None else now)
+    hh, mm = (int(x) for x in until.split(":"))
+    return (t.tm_hour, t.tm_min) >= (hh, mm)
 
 
 MODEL_API = "https://integrate.api.nvidia.com/v1/models"
@@ -139,6 +155,8 @@ def main() -> int:
     ap.add_argument("--busy-wait-s", type=int, default=120)
     ap.add_argument("--max-busy", type=int, default=30)
     ap.add_argument("--reverse", action="store_true", help="walk the task list from the end")
+    ap.add_argument("--passes", type=int, default=1, help="valid trials wanted per task (fewest first)")
+    ap.add_argument("--until", help="UTC time HH:MM (today) after which no new trial starts")
     ap.add_argument("--ak", action="append", default=[])
     ap.add_argument("--extra-instruction-path", action="append", type=Path, default=[])
     a = ap.parse_args()
@@ -150,17 +168,22 @@ def main() -> int:
     busy_streak = 0
     while True:
         status = task_status(config_dir, a.label)
-        left = pending(tasks, status, a.max_tries)
+        left = pending(tasks, status, a.max_tries, a.passes)
         if not left:
             done = sum(1 for t in tasks if status.get(t, (0, 0))[1])
             print(f"[queue] finished: {done}/{len(tasks)} tasks have a valid trial", flush=True)
             return 0
-        task = next_task(tasks, status, image_ready, a.max_tries)
+        if past(a.until):
+            print(f"[queue] {a.until} UTC reached: no new trial; {len(left)} task(s) still want a run", flush=True)
+            return 0
+        task = next_task(tasks, status, image_ready, a.max_tries, a.passes)
         if task is None:
             print(f"[queue] {len(left)} task(s) waiting for images; next look in {a.wait_s} s", flush=True)
             time.sleep(a.wait_s)
             continue
         wait_until_online()
+        if past(a.until):
+            continue
         job = claim_job(config_dir, scratch, a.label)
         one = scratch / f"{job}.txt"
         one.write_text(task + "\n")

@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Regenerate the tables in RESULTS.md and FAILURES.md from results/, traces/ and runs/.
+"""Regenerate the tables in RESULTS.md, RESULTS_TUNING.md and FAILURES.md from results/, traces/ and runs/.
 
     uv run scripts/analysis/collect.py && uv run scripts/analysis/fill_reports.py
 
 Each generated table sits between `<!-- BEGIN:name -->` and `<!-- END:name -->` in the report; this
 script replaces what is between them and leaves the rest of the text alone. Names:
 
-  tuning, heldout     pass rate, costs, latency, switches, paired differences vs A, per-task results
+  heldout             pass rate, costs, latency, switches, paired differences vs A, per-task results
+  tuning              the same without the per-task rows (RESULTS.md names held-out task ids only)
+  tuning_tasks        the tuning set's per-task results (RESULTS_TUNING.md)
   tuning_rule, heldout_rule  pass rates with agent timeouts at Harbor's reward and under the original rule
-  injection           the injection test, one row per valid trial
+  injection_numbered  the injection test, one row per valid trial, tasks shown as I1..I5 (RESULTS.md)
+  injection           the same with task ids and trace files (RESULTS_TUNING.md)
   control             engine 2's advice with and without the planted sentence (results/advisor_control*.jsonl)
-  estimates           stay/switch estimates against the provider's reported usage
+  estimates           stay/switch estimates against reported usage: all calls, held-out switches listed
+  estimates_tuning    the tuning runs' switches (RESULTS_TUNING.md)
   incidents           PREDICTIONS.md's incidents, every trial where each fired, and the Brier score
   infra               invalid trials by cause
 """
@@ -78,13 +82,16 @@ def generators(results: Path, traces: Path) -> dict:
     trials = stats.read_csv(results / "trials.csv")
     tc, cc = results / "trials.csv", results / "calls.csv"
     return {
-        "tuning": lambda: stats.render_results(tc, cc, "tuning", configs_in(trials, "tuning")),
+        "tuning": lambda: stats.render_results(tc, cc, "tuning", configs_in(trials, "tuning"), per_task_rows=False),
+        "tuning_tasks": lambda: stats.task_table(trials, "tuning", configs_in(trials, "tuning")),
         "heldout": lambda: stats.render_results(tc, cc, "heldout", configs_in(trials, "heldout")),
         "tuning_rule": lambda: stats.rule_table(trials, "tuning", configs_in(trials, "tuning")),
         "heldout_rule": lambda: stats.rule_table(trials, "heldout", configs_in(trials, "heldout")),
         "injection": lambda: stats.injection_table(traces, configs_in(trials, "injection", ("E", "D"))),
+        "injection_numbered": lambda: stats.injection_table(traces, configs_in(trials, "injection", ("E", "D")), numbered=True),
         "control": lambda: control_table(results),
-        "estimates": lambda: stats.estimate_table(traces, ["D", "E"]),
+        "estimates": lambda: stats.estimate_table(traces, ["D", "E"], list_sets=("heldout",)),
+        "estimates_tuning": lambda: stats.estimate_table(traces, ["D", "E"], list_sets=("tuning",), summary=False),
         "incidents": lambda: incident_report(REPO / "runs", list_all=True),
         "infra": lambda: infra_table(trials),
     }
@@ -105,7 +112,7 @@ def fill(text: str, gens: dict) -> tuple[str, list[str]]:
 
 def main() -> int:
     gens = generators(REPO / "results", REPO / "traces")
-    for name in ("RESULTS.md", "FAILURES.md"):
+    for name in ("RESULTS.md", "RESULTS_TUNING.md", "FAILURES.md"):
         p = REPO / name
         if not p.is_file():
             continue
