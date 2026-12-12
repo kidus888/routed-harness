@@ -54,6 +54,7 @@ class TrialHealth:
     reward: float | None
     valid: bool
     reason: str | None
+    agent_timeout: bool = False  # Harbor stopped the agent at the task's time limit (counted at its reward)
 
 
 def find_trials(paths: list[Path]) -> list[Path]:
@@ -107,19 +108,62 @@ def infra_failure(pi_txt: Path) -> tuple[str, str] | None:
     return None
 
 
+# Configuration F runs mini-swe-agent, not Pi. Its trajectory's info.exit_status is "Submitted" or
+# "LimitsExceeded" when the agent finished, or the name of the exception that ended it (LiteLLM's
+# errors after its own retries).
+AGENT_TIMEOUT = "AgentTimeoutError"
+
+MINI_SWE_EXIT_KINDS = {
+    "RateLimitError": "rate limit",
+    "APIConnectionError": "network", "Timeout": "network", "APITimeoutError": "network",
+    "ServiceUnavailableError": "overloaded", "InternalServerError": "overloaded", "BadGatewayError": "overloaded",
+    "AuthenticationError": "account", "PermissionDeniedError": "account", "BudgetExceededError": "account",
+}
+
+
+def is_mini_swe(trial: Path) -> bool:
+    agent = trial / "agent"
+    return (agent / "mini-swe-agent.txt").is_file() or (agent / "mini-swe-agent.trajectory.json").is_file() \
+        or '"mini-swe-agent"' in ((trial / "config.json").read_text() if (trial / "config.json").is_file() else "")
+
+
+def mini_swe_failure(trial: Path) -> tuple[str, str] | None:
+    """(kind, error) when an F trial's agent ended on an infrastructure error or left no trajectory."""
+    path = trial / "agent" / "mini-swe-agent.trajectory.json"
+    if not path.is_file():
+        return "agent", "no mini-swe-agent trajectory"
+    try:
+        info = json.loads(path.read_text()).get("info") or {}
+    except ValueError:
+        return "agent", "unreadable mini-swe-agent trajectory"
+    status = str(info.get("exit_status") or "")
+    if status in MINI_SWE_EXIT_KINDS:
+        return MINI_SWE_EXIT_KINDS[status], f"{status}: {str(info.get('submission') or '')[:120]}"
+    return None
+
+
 def check_trial(trial: Path) -> TrialHealth:
     task = trial.name.rpartition("__")[0] or trial.name
     reward_txt = trial / "verifier" / "reward.txt"
     reward = float(reward_txt.read_text().strip()) if reward_txt.is_file() else None
     result = json.loads((trial / "result.json").read_text()) if (trial / "result.json").is_file() else {}
     exception = (result.get("exception_info") or {}).get("exception_type")
-    if exception:
+    # An agent stopped at the task's own time limit is scored at the reward Harbor's verifier gave it,
+    # as Harbor scores it, unless the session also ended on an infrastructure error (rule since
+    # 2026-12-11 19:30 UTC; before, every Harbor exception made a trial invalid; RESULTS.md reports both).
+    timeout = exception == AGENT_TIMEOUT
+    if exception and not timeout:
         return TrialHealth(trial.name, task, reward, False, f"harbor: {exception}")
-    failure = infra_failure(trial / "agent" / "pi.txt")
+    if is_mini_swe(trial):
+        failure = mini_swe_failure(trial)
+        if timeout and failure and failure[0] == "agent":
+            failure = None  # killed at the time limit before it could write its trajectory
+    else:
+        failure = infra_failure(trial / "agent" / "pi.txt")
     if failure:
         kind, error = failure
-        return TrialHealth(trial.name, task, reward, False, f"{kind}: {error[:160]}")
-    return TrialHealth(trial.name, task, reward, True, None)
+        return TrialHealth(trial.name, task, reward, False, f"{kind}: {error[:160]}", agent_timeout=timeout)
+    return TrialHealth(trial.name, task, reward, True, None, agent_timeout=timeout)
 
 
 def rerun_tasks(healths: list[TrialHealth]) -> list[str]:

@@ -122,3 +122,24 @@ def test_fill_replaces_only_named_blocks():
     out, done = fill(text, {"a": lambda: "new table"})
     assert out == "intro\n<!-- BEGIN:a -->\nnew table\n<!-- END:a -->\nmid\n<!-- BEGIN:zz -->\nkeep\n<!-- END:zz -->\n"
     assert done == ["a"]
+
+
+def test_rule_table_shows_what_the_original_rule_drops():
+    from scripts.analysis.stats import original_rule, rule_table
+    row = lambda c, t, passed, tmo: {"config": c, "set": "heldout", "task_id": t, "valid": "True", "passed": str(passed),
+                                     "agent_timeout": str(tmo), "usd_published": "0.1", "usd_reference": "1",
+                                     "run_path": f"runs/{c}/{t}", "invalid_reason": ""}
+    trials = [row("A", "t1", True, True), row("A", "t2", False, False), row("D", "t1", True, False), row("D", "t2", False, False)]
+    assert [r["valid"] for r in original_rule(trials)] == ["False", "True", "True", "True"]
+    out = rule_table(trials, "heldout", ["A", "D"])
+    a = next(l for l in out.splitlines() if l.startswith("| A "))
+    assert "| 1 (1) |" in a and "50% (1 of 2 trials passed, 2 tasks)" in a and "0% (0 of 1 trials passed, 1 tasks)" in a
+    assert "`t1`" in a
+
+
+def test_paired_table_says_so_when_a_config_shares_no_task_with_a():
+    from scripts.analysis.stats import paired_table
+    row = lambda c, task: {"config": c, "set": "tuning", "valid": "True", "task_id": task, "passed": "True",
+                           "usd_published": "0.1", "usd_reference": "0.2", "run_path": f"runs/{c}/x"}
+    out = paired_table([row("A", "t1"), row("B", "t2")], "tuning", ["A", "B"])
+    assert "| B | 0 | no shared tasks yet |" in out

@@ -75,6 +75,19 @@ CONFIGS = ("A", "B", "D", "E", "F", "best")
 # mini-swe-agent's own cost tracking is told to ignore that.
 SECOND_AGENT = "mini-swe-agent"
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+# Harbor installs mini-swe-agent in every F trial (uv, a Python 3.12 download, then the package and
+# LiteLLM), which a slow or flaky connection often cuts off. On local Docker, F mounts this machine's
+# uv binary read-only (so the install skips downloading uv) and a uv cache kept between trials (so
+# packages and the Python archive download once). Nothing is mounted over a path the task uses.
+F_UV_CACHE_DIR = Path(os.environ.get("F_UV_CACHE_DIR", Path.home() / ".cache/routed-harness/f-uv-cache"))
+F_AGENT_ENV = ["UV_PYTHON_CACHE_DIR=/root/.cache/uv/python-archives", "UV_HTTP_TIMEOUT=300"]
+
+
+def host_uv() -> Path:
+    found = shutil.which("uv")
+    if not found:
+        raise RuntimeError("uv is not on PATH")
+    return Path(found).resolve()
 PI_RUNTIME_DIR = Path(os.environ.get("PI_RUNTIME_DIR", Path.home() / ".cache/routed-harness/pi-runtime"))
 # Where Harbor runs each task: (default concurrency, overrides).
 # Local Docker: installing Node and Pi in each task container took over Harbor's 6-minute limit on
@@ -146,6 +159,11 @@ def build_harbor_cmd(config: str, tasks_file: Path, attempts: int, label: str, *
         mount = {"type": "bind", "source": str(PI_RUNTIME_DIR), "target": str(PI_RUNTIME_MOUNT),
                  "read_only": True, "bind": {"create_host_path": False}}
         overrides = [*overrides, "--mounts", json.dumps([mount])]
+    if environment == "docker" and second:
+        mounts = [{"type": "bind", "source": str(F_UV_CACHE_DIR), "target": "/root/.cache/uv"},
+                  {"type": "bind", "source": str(host_uv()), "target": "/usr/local/bin/uv", "read_only": True,
+                   "bind": {"create_host_path": False}}]
+        overrides = [*overrides, "--mounts", json.dumps(mounts), *[x for e in F_AGENT_ENV for x in ("--ae", e)]]
     model, env = resolve_config(config, repo)
     argv = [
         "uv", "run", "harbor", "run", "-d", dataset, "-a", SECOND_AGENT if second else AGENT, "-m", model,
@@ -438,6 +456,8 @@ def main() -> int:
         return code
     if a.dry_run:
         return 0
+    if a.config == "F" and a.env == "docker":
+        F_UV_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     run_env = {**graded_environ(os.environ), **env}
     if a.config == "F":
         run_env["OPENAI_API_KEY"] = env_file.get("NVIDIA_API_KEY", "")

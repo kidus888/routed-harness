@@ -1,4 +1,5 @@
 import json
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -79,7 +80,10 @@ def test_cmd_F_runs_A_model_in_mini_swe_agent_without_the_plugin(tasks):
     argv, env = build_harbor_cmd("F", tasks, 1, "t1")
     assert argv[argv.index("-a") + 1] == "mini-swe-agent"
     assert argv[argv.index("-m") + 1] == "openai/nvidia/nemotron-3-ultra-550b-a55b"
-    assert "version=1.8.0" not in argv and "--mounts" not in argv
+    assert "version=1.8.0" not in argv
+    mounts = json.loads(argv[argv.index("--mounts") + 1])
+    assert {m["target"] for m in mounts} == {"/root/.cache/uv", "/usr/local/bin/uv"}
+    assert "UV_PYTHON_CACHE_DIR=/root/.cache/uv/python-archives" in argv
     assert env["OPENAI_BASE_URL"] == "https://integrate.api.nvidia.com/v1"
     assert "OPENAI_API_KEY" not in env and "ROUTER_MODE" not in env
 

@@ -35,15 +35,15 @@ import csv
 import hashlib
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
     from scripts.analysis.budget import is_free_model
-    from scripts.analysis.trial_health import check_trial
+    from scripts.analysis.trial_health import check_trial, is_mini_swe
 except ImportError:  # run as a script from scripts/analysis/
     from budget import is_free_model
-    from trial_health import check_trial
+    from trial_health import check_trial, is_mini_swe
 
 REPO = Path(__file__).resolve().parent.parent.parent
 GRADED_SETS = ("tuning", "heldout", "injection")
@@ -51,7 +51,7 @@ JOB_RE = re.compile(r"^(?P<set>[a-z]+)-(?P<config>[A-Za-z]+)-(?P<n>\d+)$")
 PARTS = ("cachedInput", "uncachedInput", "cacheWrite", "output")
 
 TRIAL_FIELDS = [
-    "config", "set", "job", "trial", "task_id", "valid", "invalid_reason", "passed", "reward",
+    "config", "set", "job", "trial", "task_id", "valid", "invalid_reason", "agent_timeout", "passed", "reward",
     "plugin_version", "policy_version", "mode", "engine",
     "calls", "error_calls", "rate_limited_calls", "decisions", "switches", "subtasks", "advisor_calls",
     "tokens_uncached_in", "tokens_cached_in", "tokens_cache_write", "tokens_output", "cache_hit_rate",
@@ -140,6 +140,57 @@ def _rate_limited(pi_txt: Path) -> int:
     return n
 
 
+def _ts_seconds(value) -> float | None:
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            return None
+    return None
+
+
+def _message_ts(m: dict) -> float | None:
+    for v in (m.get("timestamp"), m.get("created_at"), (m.get("extra") or {}).get("timestamp")):
+        t = _ts_seconds(v)
+        if t is not None:
+            return t
+    return None
+
+
+def mini_swe_usages(trial: Path) -> tuple[list[dict], dict[int, float], int]:
+    """Configuration F (mini-swe-agent): usage records in the plugin's shape, one per model reply, from
+    the agent's trajectory; each reply's duration (its timestamp minus the previous message's), keyed by
+    position; and how many requests LiteLLM retried after a 429 (from the agent's log)."""
+    path = trial / "agent" / "mini-swe-agent.trajectory.json"
+    if not path.is_file():
+        return [], {}, 0
+    traj = json.loads(path.read_text())
+    name = str((((traj.get("info") or {}).get("config") or {}).get("model") or {}).get("model_name") or "")
+    model = name.removeprefix("openai/")  # LiteLLM's OpenAI-compatible prefix; the provider is NVIDIA
+    usages, durations, prev_ts = [], {}, None
+    for m in traj.get("messages") or []:
+        ts = _message_ts(m)
+        usage = ((m.get("extra") or {}).get("response") or {}).get("usage") or {}
+        if m.get("role") == "assistant" and usage:
+            prompt = usage.get("prompt_tokens") or 0
+            cached = ((usage.get("prompt_tokens_details") or {}).get("cached_tokens")) or 0
+            if ts is not None and prev_ts is not None:
+                durations[len(usages)] = round((ts - prev_ts) * 1000)
+            usages.append({
+                "kind": "call", "provider": "nvidia", "model": model, "stopReason": "stop",
+                "usage": {"input": prompt - cached, "cacheRead": cached, "cacheWrite": 0,
+                          "output": usage.get("completion_tokens") or 0},
+                "ts": datetime.fromtimestamp(ts, tz=timezone.utc).isoformat() if ts is not None else None,
+            })
+        if ts is not None:
+            prev_ts = ts
+    log = trial / "agent" / "mini-swe-agent.txt"
+    retried = log.read_text(errors="replace").count("raised RateLimitError") if log.is_file() else 0
+    return usages, durations, retried
+
+
 def graded_jobs(runs_dir: Path) -> list[tuple[str, str, Path]]:
     """(config, set, job dir) for every graded job under runs/<config>/."""
     jobs = []
@@ -196,10 +247,16 @@ def collect_trial(config: str, set_name: str, job: Path, trial: Path, prices: di
     # plugin times a request only when it routed it, so configurations A and B have no plugin latency).
     # Agent-call usage records and Pi's assistant messages are matched in order; when the counts differ
     # the Pi duration is left blank.
-    pi_msgs = _pi_assistant_messages(trial / "agent" / "pi.txt")
-    agent_calls = [u for u in usages if u.get("kind") == "call"]
-    durations = {id(u): m.get("durationMs") for u, m in zip(agent_calls, pi_msgs)} \
-        if len(agent_calls) == len(pi_msgs) else {}
+    mini = is_mini_swe(trial)
+    if mini:
+        usages, by_pos, rate_limited = mini_swe_usages(trial)
+        durations = {id(u): by_pos[i] for i, u in enumerate(usages) if i in by_pos}
+    else:
+        rate_limited = _rate_limited(trial / "agent" / "pi.txt")
+        pi_msgs = _pi_assistant_messages(trial / "agent" / "pi.txt")
+        agent_calls = [u for u in usages if u.get("kind") == "call"]
+        durations = {id(u): m.get("durationMs") for u, m in zip(agent_calls, pi_msgs)} \
+            if len(agent_calls) == len(pi_msgs) else {}
     calls = []
     for u in usages:
         model = f"{u['provider']}/{u['model']}"
@@ -226,12 +283,13 @@ def collect_trial(config: str, set_name: str, job: Path, trial: Path, prices: di
     outcome = {"passed": passed, "reward": reward, "valid": health.valid, "invalidReason": health.reason}
     row = {
         "config": config, "set": set_name, "job": job.name, "trial": trial.name, "task_id": task_id,
-        "valid": health.valid, "invalid_reason": health.reason or "", "passed": passed, "reward": reward,
+        "valid": health.valid, "invalid_reason": health.reason or "", "agent_timeout": health.agent_timeout,
+        "passed": passed, "reward": reward,
         "plugin_version": loaded.get("pluginVersion", ""), "policy_version": loaded.get("policyVersion", ""),
-        "mode": loaded.get("mode", ""), "engine": loaded.get("engine", ""),
+        "mode": "mini-swe-agent" if mini else loaded.get("mode", ""), "engine": loaded.get("engine", ""),
         "calls": sum(1 for u in usages if u.get("kind") == "call"),
         "error_calls": sum(1 for u in usages if u.get("stopReason") == "error"),
-        "rate_limited_calls": _rate_limited(trial / "agent" / "pi.txt"),
+        "rate_limited_calls": rate_limited,
         "decisions": len(decisions),
         "switches": sum(1 for d in decisions if (d.get("policy") or {}).get("switched")),
         "subtasks": sum(1 for d in decisions if d.get("level") == "subtask"),

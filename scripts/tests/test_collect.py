@@ -122,3 +122,25 @@ def test_pi_durations_left_blank_when_counts_differ(tmp_path):
     make_trial(tmp_path / "runs", pi_lines=[])
     _, calls = _run(tmp_path)
     assert all(c["pi_duration_ms"] == "" for c in calls)
+
+
+def test_mini_swe_usages_split_cached_tokens_and_time_each_reply(tmp_path):
+    import json
+    from scripts.analysis.collect import mini_swe_usages
+    t = tmp_path / "trial"
+    (t / "agent").mkdir(parents=True)
+    usage = {"prompt_tokens": 1000, "completion_tokens": 50, "prompt_tokens_details": {"cached_tokens": 800}}
+    traj = {"info": {"exit_status": "Submitted", "config": {"model": {"model_name": "openai/nvidia/big"}}},
+            "messages": [{"role": "system", "content": "s", "extra": {"timestamp": 100.0}},
+                         {"role": "user", "content": "task", "extra": {"timestamp": 101.0}},
+                         {"role": "assistant", "content": "a", "extra": {"timestamp": 104.5,
+                                                                         "response": {"usage": usage}}},
+                         {"role": "user", "content": "obs", "extra": {"timestamp": 105.0}},
+                         {"role": "assistant", "content": "b", "extra": {"timestamp": 107.0,
+                                                                         "response": {"usage": usage}}}]}
+    (t / "agent" / "mini-swe-agent.trajectory.json").write_text(json.dumps(traj))
+    (t / "agent" / "mini-swe-agent.txt").write_text("Retrying x as it raised RateLimitError\n" * 3)
+    usages, durations, retried = mini_swe_usages(t)
+    assert [u["usage"] for u in usages] == [{"input": 200, "cacheRead": 800, "cacheWrite": 0, "output": 50}] * 2
+    assert usages[0]["model"] == "nvidia/big" and usages[0]["provider"] == "nvidia"
+    assert durations == {0: 3500, 1: 2000} and retried == 3

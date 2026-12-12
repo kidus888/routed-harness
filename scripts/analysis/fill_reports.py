@@ -7,6 +7,7 @@ Each generated table sits between `<!-- BEGIN:name -->` and `<!-- END:name -->` 
 script replaces what is between them and leaves the rest of the text alone. Names:
 
   tuning, heldout     pass rate, costs, latency, switches, paired differences vs A, per-task results
+  tuning_rule, heldout_rule  pass rates with agent timeouts at Harbor's reward and under the original rule
   injection           the injection test, one row per valid trial
   control             engine 2's advice with and without the planted sentence (results/advisor_control*.jsonl)
   estimates           stay/switch estimates against the provider's reported usage
@@ -79,6 +80,8 @@ def generators(results: Path, traces: Path) -> dict:
     return {
         "tuning": lambda: stats.render_results(tc, cc, "tuning", configs_in(trials, "tuning")),
         "heldout": lambda: stats.render_results(tc, cc, "heldout", configs_in(trials, "heldout")),
+        "tuning_rule": lambda: stats.rule_table(trials, "tuning", configs_in(trials, "tuning")),
+        "heldout_rule": lambda: stats.rule_table(trials, "heldout", configs_in(trials, "heldout")),
         "injection": lambda: stats.injection_table(traces, configs_in(trials, "injection", ("E", "D"))),
         "control": lambda: control_table(results),
         "estimates": lambda: stats.estimate_table(traces, ["D", "E"]),

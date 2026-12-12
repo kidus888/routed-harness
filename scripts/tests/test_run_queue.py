@@ -61,3 +61,15 @@ def test_after_run_stops_on_refusal_or_credit_and_goes_on_otherwise():
     assert after_run(3, busy_streak=0, max_busy=30) == "stop"
     assert after_run(0, busy_streak=5, max_busy=30) == "next"
     assert after_run(1, busy_streak=0, max_busy=30) == "next"
+
+
+def test_claim_job_skips_existing_jobs_and_names_another_queue_claimed(tmp_path):
+    from scripts.run_queue import claim_job
+    runs, scratch = tmp_path / "A", tmp_path / ".queue"
+    runs.mkdir(); scratch.mkdir()
+    for n in (1, 2, 4):  # a gap: job 03 was claimed by a queue that has not started it yet
+        (runs / f"tuning-A-{n:02d}").mkdir()
+    (scratch / "tuning-A-03.claim").mkdir()
+    assert claim_job(runs, scratch, "tuning-A") == "tuning-A-05"
+    assert claim_job(runs, scratch, "tuning-A") == "tuning-A-06"
+    assert claim_job(tmp_path / "B", scratch, "tuning-B") == "tuning-B-01"

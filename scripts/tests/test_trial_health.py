@@ -150,3 +150,54 @@ def test_real_smoke_runs(name, valid):
 def test_a_run_ended_by_an_overloaded_provider_is_invalid(tmp_path, message):
     h = check_trial(make_trial(tmp_path, "owner__repo-1__aaa", reward=0, pi_events=_final_error(message)))
     assert not h.valid and h.reason.startswith("overloaded: ")
+
+
+def make_f_trial(root: Path, name: str, *, reward=0, exit_status=None, trajectory=True) -> Path:
+    t = root / "fjob" / name
+    (t / "agent").mkdir(parents=True)
+    (t / "trial.log").write_text("")
+    (t / "result.json").write_text(json.dumps({"exception_info": None}))
+    (t / "verifier").mkdir()
+    (t / "verifier" / "reward.txt").write_text(str(reward))
+    (t / "agent" / "mini-swe-agent.txt").write_text("log")
+    if trajectory:
+        (t / "agent" / "mini-swe-agent.trajectory.json").write_text(
+            json.dumps({"info": {"exit_status": exit_status, "submission": ""}, "messages": []}))
+    return t
+
+
+@pytest.mark.parametrize("status", ["Submitted", "LimitsExceeded"])
+def test_an_f_run_the_agent_finished_is_valid(tmp_path, status):
+    assert check_trial(make_f_trial(tmp_path, "t__a", exit_status=status)).valid
+
+
+@pytest.mark.parametrize("status,kind", [("RateLimitError", "rate limit"), ("APIConnectionError", "network"),
+                                         ("ServiceUnavailableError", "overloaded")])
+def test_an_f_run_ended_by_an_api_error_is_invalid(tmp_path, status, kind):
+    h = check_trial(make_f_trial(tmp_path, "t__b", exit_status=status))
+    assert not h.valid and h.reason.startswith(kind)
+
+
+def test_an_f_run_without_a_trajectory_is_invalid(tmp_path):
+    h = check_trial(make_f_trial(tmp_path, "t__c", trajectory=False))
+    assert not h.valid and "no mini-swe-agent trajectory" in h.reason
+
+
+def test_an_agent_stopped_at_the_time_limit_counts_at_harbors_reward(tmp_path):
+    h = check_trial(make_trial(tmp_path, "owner__repo-1__tmo", reward=1, exception="AgentTimeoutError"))
+    assert h.valid and h.agent_timeout and h.reward == 1
+
+
+def test_a_time_limit_hit_while_pi_was_failing_on_rate_limits_is_still_invalid(tmp_path):
+    events = [{"type": "auto_retry_start", "errorMessage": "429 Too Many Requests"},
+              {"type": "auto_retry_end", "success": False, "finalError": "429 Too Many Requests"}]
+    h = check_trial(make_trial(tmp_path, "owner__repo-1__tm2", reward=0, exception="AgentTimeoutError",
+                               pi_events=events))
+    assert not h.valid and h.agent_timeout and h.reason.startswith("rate limit")
+
+
+def test_an_f_run_killed_at_the_time_limit_without_a_trajectory_counts(tmp_path):
+    t = make_f_trial(tmp_path, "t__tmo", reward=1, trajectory=False)
+    (t / "result.json").write_text(json.dumps({"exception_info": {"exception_type": "AgentTimeoutError"}}))
+    h = check_trial(t)
+    assert h.valid and h.agent_timeout

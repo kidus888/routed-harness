@@ -13,6 +13,11 @@ try, until the model API answers (this machine's Wi-Fi drops). If run_config.py 
 busy (exit 4: its preflight call got 429, 5xx or a timeout) it waits --busy-wait-s seconds and tries
 the same task again, giving up after --max-busy refusals in a row. It stops at once if run_config.py
 refuses for any other reason (exit 2) or Daytona asks for credit (exit 3).
+
+Two queues may share a configuration and label (to run it in two slots): each job name is claimed
+atomically (an empty folder runs/.queue/<job>.claim), so they never pick the same <NN>, and
+--reverse makes one of them walk the task list from the end, so they meet in the middle. They can
+still both run the task they meet on; that only adds a repeat.
 """
 from __future__ import annotations
 
@@ -102,6 +107,21 @@ def image_ready(task: str) -> bool:
     return any(r.startswith(t[:32] + "__") and r.endswith("__env-main") for r in out.split())
 
 
+def claim_job(config_dir: Path, scratch: Path, label: str) -> str:
+    """The next free job name <label>-<NN>, claimed so that a second queue cannot take it too."""
+    n = len(list(config_dir.glob(f"{label}-*"))) if config_dir.is_dir() else 0
+    while True:
+        n += 1
+        job = f"{label}-{n:02d}"
+        if (config_dir / job).exists():
+            continue
+        try:
+            (scratch / f"{job}.claim").mkdir()
+        except FileExistsError:
+            continue
+        return job
+
+
 def after_run(code: int, busy_streak: int, max_busy: int) -> str:
     """What the queue does after run_config.py exits: "next" task, "wait" and retry, or "stop"."""
     if code == 4:
@@ -118,10 +138,13 @@ def main() -> int:
     ap.add_argument("--wait-s", type=int, default=300)
     ap.add_argument("--busy-wait-s", type=int, default=120)
     ap.add_argument("--max-busy", type=int, default=30)
+    ap.add_argument("--reverse", action="store_true", help="walk the task list from the end")
     ap.add_argument("--ak", action="append", default=[])
     ap.add_argument("--extra-instruction-path", action="append", type=Path, default=[])
     a = ap.parse_args()
     tasks, config_dir = read_tasks(a.tasks), REPO / "runs" / a.config
+    if a.reverse:
+        tasks = tasks[::-1]
     scratch = REPO / "runs" / ".queue"
     scratch.mkdir(parents=True, exist_ok=True)
     busy_streak = 0
@@ -138,8 +161,7 @@ def main() -> int:
             time.sleep(a.wait_s)
             continue
         wait_until_online()
-        n_jobs = len(list(config_dir.glob(f"{a.label}-*"))) if config_dir.is_dir() else 0
-        job = f"{a.label}-{n_jobs + 1:02d}"
+        job = claim_job(config_dir, scratch, a.label)
         one = scratch / f"{job}.txt"
         one.write_text(task + "\n")
         print(f"[queue] {time.strftime('%H:%M:%S')} {job}: {task} (try {status.get(task, (0, 0))[0] + 1})", flush=True)

@@ -147,6 +147,16 @@ def _pct(x: float) -> str:
     return "n/a" if x != x else f"{100 * x:.0f}%"
 
 
+def pass_label(rows: list[dict]) -> str:
+    """Pass rate as the mean over tasks of each task's share of passing valid trials (each task counts
+    once), with the trial counts behind it."""
+    if not rows:
+        return "–"
+    tasks = per_task(rows)
+    pr = sum(t["pass"] for t in tasks.values()) / len(tasks)
+    return f"{_pct(pr)} ({sum(_b(r['passed']) for r in rows)} of {len(rows)} trials passed, {len(tasks)} tasks)"
+
+
 def summary_table(trials: list[dict], calls: list[dict], set_name: str, configs: list[str]) -> str:
     lines = [
         "| Config | Tasks | Valid trials | Pass rate | Cost per passed task, published prices (est.) | "
@@ -167,7 +177,7 @@ def summary_table(trials: list[dict], calls: list[dict], set_name: str, configs:
         prompt = cached + sum(_f(r["tokens_uncached_in"]) + _f(r["tokens_cache_write"]) for r in rows)
         paid = sum(_f(r["usd_paid"]) for r in rows)
         lines.append(
-            f"| {c} | {len(tasks)} | {len(rows)} | {_pct(pr)} ({passes}/{len(rows)} trials) | "
+            f"| {c} | {len(tasks)} | {len(rows)} | {pass_label(rows)} | "
             f"{_money(cost_per_pass(rows))} | {split} | {_money(cost_per_pass(rows, 'usd_reference'))} | "
             f"${paid:.2f} | {_pct(cached / prompt if prompt else float('nan'))} |")
     return "\n".join(lines)
@@ -214,6 +224,9 @@ def paired_table(trials: list[dict], set_name: str, configs: list[str], base: st
             continue
         o = per_task(valid_rows(trials, c, set_name))
         if not o or not b:
+            continue
+        if not set(b) & set(o):
+            lines.append(f"| {c} | 0 | no shared tasks yet | – | – | – |")
             continue
         diff, lo, hi = paired_diff_ci({t: v["pass"] for t, v in b.items()}, {t: v["pass"] for t, v in o.items()})
         k, n = discordance({t: v["pass"] for t, v in b.items()}, {t: v["pass"] for t, v in o.items()})
@@ -324,6 +337,44 @@ def estimate_table(traces_dir: Path, configs: list[str]) -> str:
         out.append(f"| `{r['decision']}` | {r['to']} | ${r['stay']:.4f} | ${r['switch']:.4f} | ${r['actual']:.4f} | "
                    f"{100 * r['rel_err']:+.0f}% | {pb} | `{r['source']['file']}` line {r['source']['line']} |")
     return "\n".join(out)
+
+
+def original_rule(trials: list[dict]) -> list[dict]:
+    """The trials as the validity rule before 2026-12-11 19:30 UTC saw them: a trial Harbor stopped at
+    the agent time limit was invalid, whatever its reward."""
+    out = []
+    for r in trials:
+        if _b(r.get("agent_timeout", False)) and _b(r["valid"]):
+            r = {**r, "valid": "False", "passed": "False", "invalid_reason": "harbor: AgentTimeoutError"}
+        out.append(r)
+    return out
+
+
+def rule_table(trials: list[dict], set_name: str, configs: list[str], base: str = "A") -> str:
+    """Pass rate under the current rule (agent timeouts at Harbor's reward) and the original one."""
+    lines = ["| Config | Agent timeouts (passed) | Pass rate, timeouts at Harbor's reward | Pass rate, timeouts invalid "
+             "(original rule) | Tasks left without a valid trial under the original rule | "
+             f"Pass-rate difference vs {base}, original rule (95% CI) |", "|---|---|---|---|---|---|"]
+    orig = original_rule(trials)
+    for c in configs:
+        cur, old = valid_rows(trials, c, set_name), valid_rows(orig, c, set_name)
+        tmo = [r for r in trials if r["config"] == c and r["set"] == set_name and _b(r.get("agent_timeout", False))
+               and _b(r["valid"])]
+        lost = sorted(set(per_task(cur)) - set(per_task(old)))
+        rate = pass_label
+        if c == base:
+            diff = "–"
+        else:
+            b = {t: v["pass"] for t, v in per_task(valid_rows(orig, base, set_name)).items()}
+            o = {t: v["pass"] for t, v in per_task(old).items()}
+            if set(b) & set(o):
+                m, lo, hi = paired_diff_ci(b, o)
+                diff = f"{100 * m:+.0f} pts ({100 * lo:+.0f} to {100 * hi:+.0f}), {len(set(b) & set(o))} tasks"
+            else:
+                diff = "no shared tasks"
+        lines.append(f"| {c} | {len(tmo)} ({sum(_b(r['passed']) for r in tmo)}) | {rate(cur)} | {rate(old)} | "
+                     f"{', '.join(f'`{t}`' for t in lost) or 'none'} | {diff} |")
+    return "\n".join(lines)
 
 
 def render_results(trials_csv: Path, calls_csv: Path, set_name: str, configs: list[str]) -> str:
