@@ -49,6 +49,11 @@ task text can get below a floor. `POLICY.md` states the rules in plain words.
 | Call | Every agent request | Pi's full conversation, untouched | The request on the chosen model; a switch rebuilds the cache |
 | Sub-task | The `delegate` tool starts a child Pi (`--no-session --no-extensions`, routing off, pinned to the chosen model) | Only a written spec (`subtask/spec.ts`): goal, acceptance check, at most 30 files, the last 2,000 characters of the last error, the floors in effect | The child starts with a cold cache; its calls are logged as `subtask` usage |
 
+Why each part of the spec: the child sees none of the conversation, so it needs the goal and a
+check that tells it when to stop; the files, so it does not search the repository again; the last
+error, so it does not rerun the failing command to find it; the floors, so the minimum tier follows
+the work. The limits keep the spec short because every spec token is uncached input for the child.
+
 The engine sees only the spec; the floors also see the parent's task text and touched paths, so a
 delegation cannot escape a floor. No agent called `delegate` in a graded run: the level is built and
 tested (`plugin/test/subtask.test.ts`, `experiments/container/delegate-check-0940/`) but unused.
@@ -70,23 +75,36 @@ A cache is warm while the time since its last call is under the provider's cache
 is the mean of the last 10 replies. Every record logs `stayUsd`, `switchUsd`, `paybackCalls` and both
 cache states; the reply's reported tokens follow in `usage.jsonl`.
 
-**Against reported usage** (`RESULTS.md`, Switches): over 2,504 routed calls in D's and E's runs,
-the estimate for the model that ran was off by 2% at the median, 23% at the 90th percentile and 366%
-at most. Of the 185 calls off by more than 30%, 175 cost more than estimated, mostly because NVIDIA
-read less from cache than assumed (62 read none). The 10 that cost less include the five largest
-errors (+127% to +366%), where the estimate assumed a cold cache that NVIDIA had kept; the other five
-expected a longer reply. The 35 switches with a reply were within −44% to +30%, except one (E-01
-call 68, +313%, the same cold-cache case). A switch up costs 5 to 10 times staying when the large
-model's cache is cold (23 of 27; D-03 call 15: $0.0144 against $0.0014) and 2 to 4 times when it is
-still warm. The policy pays that
-for capability; it refuses only moves *down* that do not pay back.
+**Against reported usage** (`RESULTS.md`, Switches; `scripts/analysis/trace_numbers.py`): over 2,951
+routed calls, the estimate for the model that ran was off by 2% at the median, 24% at the 90th
+percentile and 366% at most. Of the 224 calls off by more than 30%, 207 cost more than estimated:
+NVIDIA read less from cache than assumed. The rest mostly assumed a cold cache that NVIDIA had kept.
+
+**When a switch pays (break-even = `paybackCalls`).** At a 60,000-token prefix and 500 output tokens:
+
+| Move | Stay, next call | Switch, next call | Later calls | Break-even |
+|---|---|---|---|---|
+| Down, large (warm) → small (cold) | $0.0042 | $0.0037 | $0.0019 | At once: the large model's cache-read price equals the small model's input price ($0.06 per million) |
+| Up, small (warm) → large (cold) | $0.0019 | $0.0186 | $0.0042 | Never in money (10× on that call); it is paid for capability |
+| The brief's pool (read 0.05×, write 1.25×, one-fifth price) | 3,000 token-equivalents | 15,000 | 600 | About 5 calls: allowed under the 6-call rule, refused above it |
+
+In the runs, all 25 moves down had switch ≤ stay (payback 0), so `no_switch.payback` never fired; it
+is shown by unit tests only (`plugin/test/policy.test.ts`, "payback 9 calls"). The 26 moves up onto a
+cold large cache cost 5.0 to 10.0 times staying; the 5 onto a warm one 2.2 to 5.7 times.
+
+**Cold caches.** The payback rule holds a move down only while the current cache is warm
+(`applyPolicy` step 5, `e.cacheCurrent.warm`). After an idle gap longer than `ttlS` or a compaction
+the move goes through, and a sub-task is priced on a fresh `CacheTracker` and takes the engine's tier
+with no payback test. A cold cache lets a switch through; it never causes one. No graded run had a
+compaction or a move down from a cold cache (0 of 25), so this too rests on unit tests ("cold cache
+downward switch is allowed").
 
 ## What a switch loses
 
 - **The cache:** on the first call after a switch, the whole prefix is uncached input.
 - **Thinking blocks:** Pi drops the other model's thinking blocks, and the plugin counts them
-  (`contextLoss.thinkingBlocksDropped`). In D's and E's runs the 20 moves down dropped 1 to 60
-  blocks each (591 in all); the 27 moves up dropped none.
+  (`contextLoss.thinkingBlocksDropped`). In D's and E's runs the 25 moves down dropped 1 to 60
+  blocks each (645 in all); the 31 moves up dropped none.
 - **Formats:** both tiers share one provider and API (`openai-completions`), so tool and reasoning
   formats do not change (`crossProvider: false` on every switch).
 
@@ -95,14 +113,15 @@ for capability; it refuses only moves *down* that do not pay back.
 Compaction rewrites the prefix. On `session_compact` the plugin marks every cache cold
 (`resetAll("compaction")`), so the next estimates price a full prefix and a switch then loses no warm
 cache. The summary request goes to `direct_requests_tier` (small) and does not move the session's
-model.
+model. No graded run reached a compaction, so this is covered by `plugin/test/cache-state.test.ts`
+and `router.test.ts` only.
 
 ## The mid-run model-change finding, and how it was tested
 
 Does a model change made during a run take effect at the next LLM call? With a virtual model every
 request is routed, so it applies to the request it was decided for. Tested twice: (1) a local probe
 on 2026-12-07 (`experiments/NOTES.md` (a)): the first request had a decision record and went to the
-chosen model; (2) in the Harbor tuning runs, all 11 switches in `runs/D/tuning-D-0*` show the new
-model in the usage record with the switch decision's id (one of those requests was refused with a
-429 by the new model's endpoint). Not tested: `pi.setModel()` on a real model inside a running agent
+chosen model; (2) in the Harbor runs, all 56 switches in D's and E's tuning and held-out traces show the new
+model in the usage records with the switch decision's id (in 14 of them a request was refused with a
+429, by the new model's endpoint). Not tested: `pi.setModel()` on a real model inside a running agent
 loop; the plugin does not depend on it.

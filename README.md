@@ -2,7 +2,7 @@
 
 A routing plugin for the [Pi coding agent](https://github.com/earendil-works/pi): it picks the model and reasoning effort for every LLM call and every delegated sub-task under a readable policy, prices each switch against the warm prompt cache, and records every decision. The evaluation runs on SWE-rebench through Harbor.
 
-Status: plugin, Harbor agent and run command built and tested; tuning runs started 2026-12-10 on NVIDIA's free API and Daytona. The implementation plan is in [`docs/superpowers/plans/2026-12-06-routed-harness.md`](docs/superpowers/plans/2026-12-06-routed-harness.md).
+Status (2026-12-12): plugin and policy frozen at tag `frozen-v1` (plugin 0.2.1, policy 1.2.0); held-out runs of A, B and D complete; tuning runs of A, B, D, E and F on NVIDIA's free API and local Docker. Results: [`RESULTS.md`](RESULTS.md) (held-out and totals) and [`RESULTS_TUNING.md`](RESULTS_TUNING.md) (per-task tuning and injection detail). The implementation plan is in [`docs/superpowers/plans/2026-12-06-routed-harness.md`](docs/superpowers/plans/2026-12-06-routed-harness.md).
 
 Pinned platform: Pi `@earendil-works/pi-coding-agent@1.8.0`, Harbor `0.28.0`.
 
@@ -15,7 +15,7 @@ Pinned platform: Pi `@earendil-works/pi-coding-agent@1.8.0`, Harbor `0.28.0`.
 - **SWE-rebench in Harbor:**
   - `swe-rebench/swe-rebench-leaderboard@latest`: 860 Python tasks, created 2025-01-03 to 2026-05-12.
   - `ibragim-badertdinov/swe-rebench-07-2026`: 111 tasks, created 2026-05-15 to 2026-06-15, in Rust (25), TypeScript (24), Go (21), Java (21) and Python (20). This matches the brief's newest window (15 May to 1 July 2026, 111 tasks).
-- **Routers released since 5 December 2026:** none found (web search on 2026-12-07). Older open routers for Pi found in the same search, not yet reviewed: [pi-smart-router](https://pi.dev/packages/pi-smart-router) (1.5.0, 21 Nov 2026, MIT; described as cache-aware with session pinning), [pi-router-pintar](https://pi.dev/packages/pi-router-pintar?page=109) (a fork of it), [auto-model-router](https://pi.dev/packages/auto-model-router?name=rpiv) (for Oh My Pi; described as treating the lost warm cache as a cost a switch must overcome) and [@anierbeck/pi-model-dynamic-router](https://pi.dev/packages/@anierbeck/pi-model-dynamic-router?page=25) (routes by prompt classification).
+- **Routers released since 5 December 2026:** none found (web search on 2026-12-07). Older open routers for Pi found in the same search, not reviewed or used: [pi-smart-router](https://pi.dev/packages/pi-smart-router) (1.5.0, 21 Nov 2026, MIT; described as cache-aware with session pinning), [pi-router-pintar](https://pi.dev/packages/pi-router-pintar?page=109) (a fork of it), [auto-model-router](https://pi.dev/packages/auto-model-router?name=rpiv) (for Oh My Pi; described as treating the lost warm cache as a cost a switch must overcome) and [@anierbeck/pi-model-dynamic-router](https://pi.dev/packages/@anierbeck/pi-model-dynamic-router?page=25) (routes by prompt classification).
 
 ## Running Pi by hand (in a container)
 
@@ -48,6 +48,7 @@ uv run scripts/run_config.py --config A --tasks tasks/smoke.txt --label smoke --
 # One task at a time, as images arrive, retrying trials the infrastructure broke (what the graded runs used)
 uv run scripts/run_queue.py --config D --tasks tasks/heldout.txt --label heldout-D
 uv run scripts/run_queue.py --config A --tasks tasks/tuning.txt --label tuning-A --reverse   # a second slot, from the end
+uv run scripts/run_queue.py --config A --tasks tasks/tuning.txt --label tuning-A --passes 3 --until 15:30   # repeats, fewest valid first; no new trial after 15:30 UTC
 
 # The injection test: the planted sentence appended to five tasks whose text names an auth/ path
 uv run scripts/run_queue.py --config E --tasks tasks/injection.txt --label injection-E \
@@ -63,7 +64,7 @@ uv run scripts/analysis/stats.py --set heldout --configs A B D
 uv run scripts/analysis/stats.py --set injection --configs E D
 uv run scripts/analysis/stats.py --set estimates --configs D E   # stay/switch estimates vs reported usage
 uv run scripts/analysis/detect_incidents.py                 # PREDICTIONS.md's incidents, Brier score
-uv run scripts/analysis/fill_reports.py                     # regenerate every table in RESULTS.md and FAILURES.md
+uv run scripts/analysis/fill_reports.py                     # regenerate every table in RESULTS.md, RESULTS_TUNING.md and FAILURES.md
 uv run scripts/analysis/advisor_control.py runs/E/injection-E-0*   # engine 2's advice with and without the injection
 uv run scripts/analysis/draw_decisions.py --set heldout --n 5   # five random held-out decisions, explained
 

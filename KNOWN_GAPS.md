@@ -14,11 +14,16 @@ item says where it shows and what it changes.
    the tuning set was drawn from (`TUNING.md`). So they test the policy on unseen tasks, not on newer
    ones.
 3. **Fewer repeats than the brief asks.** The brief asks for A and the best configuration three
-   times per tuning task. The NVIDIA free API's rate limits and one laptop allowed at most one valid
-   trial per task and configuration for almost every task, and not every task: A has valid tuning
-   trials on 9 of the 20 tasks, D on 14, E on 15, B on 4, F on all 10 of its subset (`RESULTS.md`).
-   D's astropy and hdmf trials hit 429s on all three tries. Intervals in `RESULTS.md` are over tasks, with each task's
-   trials averaged.
+   times per tuning task. The NVIDIA free API's rate limits and one laptop allowed one valid trial
+   per task and configuration: every configuration has one on all 20 tuning tasks (F on all 10 of
+   its subset), A has a second on three tasks and B on one, and no task has three. A second pass of
+   A and D started on 2026-12-12 at 09:17 UTC and was stopped at about 10:40 UTC to leave time for
+   the reports, a decision about time, not results; the two trials still running then were allowed
+   to finish and are counted. It added a second trial for A on two tasks and gave D its first valid
+   trial on the two tasks where all three first-pass tries had hit 429s. B's second trial is a
+   repeat from two queues reaching the same task. `RESULTS.md` gives the number of tasks and valid
+   trials for each configuration, and `RESULTS_TUNING.md` each trial. Intervals in `RESULTS.md` are
+   over tasks, with each task's trials averaged.
 4. **Configuration C (pi-jev-router) was not run.** It is optional in the brief.
 5. **Configuration F is a different agent, not only a different harness around the same model.**
    F runs mini-swe-agent 2.4.6 (LiteLLM 1.113.2) with A's model on the 10 tasks in
@@ -104,11 +109,13 @@ item says where it shows and what it changes.
     changed (`git diff frozen-v1 -- plugin policy config harbor_ext` is empty), but these did:
     - `scripts/run_config.py` and `scripts/run_queue.py`: waiting out a busy API, a 10 GB disk rule,
       the `--extra-instruction-path` option for the injection test, configuration F and its uv
-      mounts (item 5), and, on the night of 12-11, job-name claims and `--reverse` so two queues
-      can share a configuration;
+      mounts (item 5), on the night of 12-11 job-name claims and `--reverse` so two queues can
+      share a configuration, and on 12-12 `--passes` (repeat trials, the tasks with the fewest
+      valid trials first) and `--until` (no new trial after a set time) for the second tuning pass
+      of A and D (item 3);
     - `scripts/analysis/trial_health.py`: the agent-timeout rule (item 9) and F's validity check;
     - new analysis scripts in `scripts/analysis/` (collect, stats, replay, incidents, report
-      filling, decision drawing, the advisor control) and their tests.
+      filling, decision drawing, the advisor control, trace figures) and their tests.
     None of them changes what Pi or the router does in a run. The timeout rule changes which trials
     count, and `RESULTS.md` reports both rules.
 22. **The best configuration was named in `config/best.json`, not in `RESULTS.md`, before the list
@@ -118,3 +125,34 @@ item says where it shows and what it changes.
     plugin 0.2.1 and E had none through Harbor (`config/best.json` lists what was known).
 24. **Two early D runs on plugin 0.2.0 are left out** of the tuning results
     (`runs/smoke/D-v0.2.0-before-nudge/`), because the plugin changed before the tuning pass.
+25. **`RESULTS.md` changed its cost per passed task on 2026-12-12.** Until then the tables divided
+    the cost of all valid trials by the number of passing trials, while the pass rate and the ratio
+    to A counted each task once, so the held-out row read $0.505 for D against $0.493 for A next to
+    a ratio of 1.23. The tables now count each task once throughout (total cost / tasks passed:
+    $0.739 against $0.599). The per-task tuning and injection tables moved to `RESULTS_TUNING.md`,
+    so that `RESULTS.md` names held-out task ids only.
+
+## Requirements met only in part
+
+26. **The pool's two models come through one provider.** The brief asks for two models from at
+    least two providers. The models are from two vendors (Poolside and NVIDIA), but both are served
+    by NVIDIA's API (`config/pool.json`), so no switch crossed a provider (`crossProvider: false` on
+    every switch) and format differences between providers were never exercised.
+27. **Several rules never fired in a graded run** and are shown by unit tests only
+    (`plugin/test/policy.test.ts`, `cache-state.test.ts`): the payback rule, the latency step-down,
+    the cost ceiling, the context-window rule, the unpriced-model rule, and the cache reset on
+    compaction (no run reached a compaction). `scripts/analysis/trace_numbers.py` lists the rules
+    that did fire.
+28. **A cold cache lets a switch through; it does not cause one.** After an idle gap, a compaction
+    or at a sub-task's start, the payback rule does not hold a move down, but nothing makes the
+    router look for a switch at those moments (`DESIGN.md`, Cold caches).
+29. **The context-window rule is in the code, not in `policy/policy.yaml`** (`POLICY.md` describes
+    it). The window sizes come from `config/pool.json`.
+30. **No Frontier log entry was written.**
+
+## The interim
+
+31. **`interim/PLAYS.md` is not filled in.** It has no record of my own plays or a baseline agent's
+    plays, and names no baseline agent.
+32. **`PREDICTIONS.md` was first committed on Thursday 2026-12-10 at 14:35 UTC** (`5009bea`), after
+    the interim's Wednesday 21:00 UTC cut-off. It has not been edited since.

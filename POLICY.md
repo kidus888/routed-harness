@@ -76,6 +76,14 @@ After **4 turns in a row with no failed command**, and **only if the tests now p
 - **An automatic retry stays on the model that just failed**, so the retry keeps its cache.
 - **Side requests** that Pi makes outside the agent's work, such as summarising a long conversation
   (compaction), always use the **small** model and do not move the task's model.
+- **A switch that cannot be priced is not made.** If a model has no entry in the price sheet, a move
+  down to it is refused.
+
+## When the conversation does not fit
+
+If the conversation is too long for the chosen model's context window (with a 10% margin), the router
+uses the next tier up that fits. This rule is in the code, not in `policy/policy.yaml`: the window
+sizes come from `config/pool.json`. Floors still apply after it.
 
 ## When the engine is slow
 
