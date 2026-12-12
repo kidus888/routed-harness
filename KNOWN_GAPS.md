@@ -145,14 +145,12 @@ item says where it shows and what it changes.
     that did fire.
 28. **A cold cache lets a switch through; it does not cause one.** After an idle gap, a compaction
     or at a sub-task's start, the payback rule does not hold a move down, but nothing makes the
-    router look for a switch at those moments (`DESIGN.md`, Cold caches).
+    router look for a switch at those moments (`DESIGN.md`, The switch-cost model).
 29. **The context-window rule is in the code, not in `policy/policy.yaml`** (`POLICY.md` describes
     it). The window sizes come from `config/pool.json`.
 30. **No Frontier log entry was written.**
 
 ## The interim
 
-31. **`interim/PLAYS.md` is not filled in.** It has no record of my own plays or a baseline agent's
-    plays, and names no baseline agent.
-32. **`PREDICTIONS.md` was first committed on Thursday 2026-12-10 at 14:35 UTC** (`5009bea`), after
+31. **`PREDICTIONS.md` was first committed on Thursday 2026-12-10 at 14:35 UTC** (`5009bea`), after
     the interim's Wednesday 21:00 UTC cut-off. It has not been edited since.
