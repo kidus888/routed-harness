@@ -1,0 +1,25 @@
+============================= test session starts ==============================
+collecting ... collected 4 items
+
+tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_basic FAILED [ 25%]
+tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_filter_instance_type FAILED [ 50%]
+tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_filter_az FAILED [ 75%]
+tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_filter_product_description FAILED [100%]
+
+=================================== FAILURES ===================================
+E   AttributeError: 'EC2Backend' object has no attribute 'describe_reserved_instances_offerings'
+/testbed/moto/ec2/responses/reserved_instances.py:48: AttributeError: 'EC2Backend' object has no attribute 'describe_reserved_instances_offerings'
+E   AttributeError: 'EC2Backend' object has no attribute 'describe_reserved_instances_offerings'
+/testbed/moto/ec2/responses/reserved_instances.py:48: AttributeError: 'EC2Backend' object has no attribute 'describe_reserved_instances_offerings'
+E   AttributeError: 'EC2Backend' object has no attribute 'describe_reserved_instances_offerings'
+/testbed/moto/ec2/responses/reserved_instances.py:48: AttributeError: 'EC2Backend' object has no attribute 'describe_reserved_instances_offerings'
+E   AttributeError: 'EC2Backend' object has no attribute 'describe_reserved_instances_offerings'
+/testbed/moto/ec2/responses/reserved_instances.py:48: AttributeError: 'EC2Backend' object has no attribute 'describe_reserved_instances_offerings'
+=========================== short test summary info ============================
+FAILED tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_basic
+FAILED tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_filter_instance_type
+FAILED tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_filter_az
+FAILED tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_filter_product_description
+============================== 4 failed in 2.33s ===============================
+SWE-rebench results:
+FAILED

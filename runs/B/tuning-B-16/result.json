@@ -1,0 +1,44 @@
+{
+    "schema_version": 1,
+    "id": "ebbf820d-bc46-47e7-90b7-76ae59195a81",
+    "started_at": "2026-12-12T09:23:44.844420",
+    "updated_at": "2026-12-12T10:15:19.466685",
+    "finished_at": "2026-12-12T10:15:19.466685",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "routed-pi__poolside/laguna-xs-2.1__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "pydata__sparse-870__DA6KAo9"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "pydata__sparse-870__DA6KAo9"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 2126283,
+        "n_cache_tokens": 1939104,
+        "n_output_tokens": 6439,
+        "cost_usd": null
+    }
+}

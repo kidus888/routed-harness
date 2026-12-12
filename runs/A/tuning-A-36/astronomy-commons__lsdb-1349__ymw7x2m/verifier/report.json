@@ -1,0 +1,31 @@
+{
+  "fail_to_pass": {
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_with_npix_suffix": "FAILED"
+  },
+  "pass_to_pass": {
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_default_columns": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_default_nested_columns": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_empty_default_columns": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_invalid_default_columns": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_invalid_default_nested_columns": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_crossmatch_catalog": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_point_map": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_overwrite": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_when_catalog_is_empty": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_empty_catalog_no_error": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_save_catalog_with_some_empty_partitions": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_resume_catalog_collection_write": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_resume_errors_with_different_catalog": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_resume_errors_with_different_hists_and_done": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_resume_errors_with_invalid_parquet": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_all_files_written": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_with_parquet_metadata_files_written": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_with_all_metadata_files_written": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_with_corrupted_metadata_files_written": "PASSED",
+    "tests/lsdb/io/test_to_hats.py::test_resume_and_overwrite_catalog_write": "PASSED"
+  },
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false
+}

@@ -1,0 +1,27 @@
+{
+  "fail_to_pass": {
+    "tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\\ntest_dir2/file2.txt-extra_args0]": "PASSED",
+    "tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\\ntest_dir2/file2.txt-extra_args1]": "PASSED",
+    "tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\\x00test_dir2/file2.txt-extra_args2]": "PASSED",
+    "tests/test_files_to_prompt.py::test_reading_paths_from_stdin[test_dir1/file1.txt\\x00test_dir2/file2.txt-extra_args3]": "PASSED",
+    "tests/test_files_to_prompt.py::test_paths_from_arguments_and_stdin": "FAILED"
+  },
+  "pass_to_pass": {
+    "tests/test_files_to_prompt.py::test_basic_functionality": "PASSED",
+    "tests/test_files_to_prompt.py::test_include_hidden": "PASSED",
+    "tests/test_files_to_prompt.py::test_ignore_gitignore": "PASSED",
+    "tests/test_files_to_prompt.py::test_multiple_paths": "PASSED",
+    "tests/test_files_to_prompt.py::test_ignore_patterns": "PASSED",
+    "tests/test_files_to_prompt.py::test_specific_extensions": "PASSED",
+    "tests/test_files_to_prompt.py::test_mixed_paths_with_options": "PASSED",
+    "tests/test_files_to_prompt.py::test_binary_file_warning": "PASSED",
+    "tests/test_files_to_prompt.py::test_xml_format_dir[args0]": "PASSED",
+    "tests/test_files_to_prompt.py::test_xml_format_dir[args1]": "PASSED",
+    "tests/test_files_to_prompt.py::test_output_option[-o]": "PASSED",
+    "tests/test_files_to_prompt.py::test_output_option[--output]": "PASSED",
+    "tests/test_files_to_prompt.py::test_line_numbers": "PASSED"
+  },
+  "fail_to_pass_ok": false,
+  "pass_to_pass_ok": true,
+  "resolved": false
+}

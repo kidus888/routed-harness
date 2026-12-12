@@ -1,0 +1,207 @@
+Updated 1 path from e9979980c0
+Internet access disabled
+============================= test session starts ==============================
+collecting ... collected 95 items
+
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_empty PASSED [  1%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data0-RICE_1-16] PASSED [  2%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data1-GZIP_1--0.01] PASSED [  3%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data2-GZIP_2--0.01] PASSED [  4%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data3-HCOMPRESS_1-16] PASSED [  5%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data4-PLIO_1-16] PASSED [  6%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data0-RICE_1-16] PASSED [  7%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data1-GZIP_1--0.01] PASSED [  8%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data2-GZIP_2--0.01] PASSED [  9%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data3-HCOMPRESS_1-16] PASSED [ 10%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data4-PLIO_1-16] PASSED [ 11%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image_quantize_level SKIPPED [ 12%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image_hcompression_1_invalid_data PASSED [ 13%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image_hcompress_image_stack PASSED [ 14%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_subtractive_dither_seed PASSED [ 15%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_disable_image_compression PASSED [ 16%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_open_comp_image_in_update_mode PASSED [ 17%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_update_comp_image_header PASSED [ 18%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_open_scaled_in_update_mode_compressed SKIPPED [ 20%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_comp_hdu_direct_from_existing PASSED [ 21%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_rewriting_large_scaled_image_compressed PASSED [ 22%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_scale_back_compressed PASSED [ 23%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_lossless_gzip_compression PASSED [ 24%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_column_tforms PASSED [ 25%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_update_header PASSED [ 26%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_update_header_with_reserved PASSED [ 27%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_append PASSED [ 28%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_append2 PASSED [ 29%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_insert PASSED [ 30%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_set_before_after PASSED [ 31%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_append_commentary PASSED [ 32%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_with_gzip_column PASSED [ 33%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_duplicate_compression_header_keywords PASSED [ 34%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_scale_bzero_with_compressed_int_data PASSED [ 35%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_scale_back_compressed_uint_assignment PASSED [ 36%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_header_double_extname PASSED [ 37%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_header_extname PASSED [ 38%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_header_minimal PASSED [ 40%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BSCALE-uint8-float32] PASSED [ 41%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BSCALE-int16-float32] PASSED [ 42%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BSCALE-int32-float64] PASSED [ 43%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BZERO-uint8-float32] PASSED [ 44%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BZERO-int16-float32] PASSED [ 45%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BZERO-int32-float64] PASSED [ 46%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[uint8] PASSED [ 47%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[int16] PASSED [ 48%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[uint16] PASSED [ 49%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[int32] PASSED [ 50%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[uint32] PASSED [ 51%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[NOCOMPRESS-f] PASSED [ 52%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[NOCOMPRESS-i4] PASSED [ 53%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[RICE_1-f] PASSED [ 54%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[RICE_1-i4] PASSED [ 55%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[GZIP_1-f] PASSED [ 56%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[GZIP_1-i4] PASSED [ 57%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[GZIP_2-f] PASSED [ 58%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[GZIP_2-i4] PASSED [ 60%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[PLIO_1-f] PASSED [ 61%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[PLIO_1-i4] PASSED [ 62%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[HCOMPRESS_1-f] PASSED [ 63%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[HCOMPRESS_1-i4] PASSED [ 64%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_slice_and_write_comp_hdu PASSED [ 65%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image_properties_default PASSED [ 66%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image_properties_set PASSED [ 67%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_optional_prefix_tform PASSED [ 68%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_info PASSED [ 69%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_shape PASSED [ 70%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_inplace_data_modify PASSED [ 71%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_summary_noload PASSED [ 72%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_fileinfo PASSED [ 73%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompHDUSections::test_section_slicing PASSED [ 74%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompHDUSections::test_section_slicing_scaling PASSED [ 75%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompHDUSections::test_section_properties PASSED [ 76%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_comphdu_fileobj PASSED [ 77%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_comphdu_bscale PASSED [ 78%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_image_write_readonly PASSED [ 80%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_uint_option PASSED [ 81%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_incorrect_bzero PASSED [ 82%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_custom_extname PASSED [ 83%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_pickle PASSED [ 84%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_settings_delayed_data PASSED [ 85%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_header_assignment_issue PASSED [ 86%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_section_unwritten PASSED [ 87%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_section_scaling PASSED [ 88%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_header PASSED [ 89%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_rice_one_alias PASSED [ 90%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_header_order PASSED [ 91%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_hdu_lazy_loading PASSED [ 92%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_options_with_mutated_data[quantize_level_w_data] PASSED [ 93%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_options_with_mutated_data[quantize_level_wo_data] PASSED [ 94%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_options_with_mutated_data[quantize_level_dither_seed_w_data] PASSED [ 95%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_options_with_mutated_data[quantize_level_dither_seed_wo_data] PASSED [ 96%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_reserved_keywords_stripped PASSED [ 97%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compimghdu_with_primary_header_verify_fix FAILED [ 98%]
+astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compimghdu_with_primary_header_no_dual_keywords PASSED [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: Got warnings: [<warnings.WarningMessage object at 0x7fe2db45fd50>, <warnings.WarningMessage object at 0x7fe2db45fa50>, <warnings.WarningMessage object at 0x7fe2dafa58b0>, <warnings.WarningMessage object at 0x7fe2dafa5c70>, <warnings.WarningMessage object at 0x7fe2db1852b0>, <warnings.WarningMessage object at 0x7fe2db2dfe70>, <warnings.WarningMessage object at 0x7fe2dad3c600>, <warnings.WarningMessage object at 0x7fe2db3bde50>, <warnings.WarningMessage object at 0x7fe2db3bea50>]
+    assert 9 == 0
+     +  where 9 = len([<warnings.WarningMessage object at 0x7fe2db45fd50>, <warnings.WarningMessage object at 0x7fe2db45fa50>, <warnings.WarningMessage object at 0x7fe2dafa58b0>, <warnings.WarningMessage object at 0x7fe2dafa5c70>, <warnings.WarningMessage object at 0x7fe2db1852b0>, <warnings.WarningMessage object at 0x7fe2db2dfe70>, ...])
+/testbed/astropy/io/fits/hdu/compressed/tests/test_compressed.py:1532: AssertionError: Got warnings: [<warnings.WarningMessage object at 0x7fe2db45fd50>, <warnings.WarningMessage object at 0x7fe2db45fa50>, <warnings.WarningMessage object at 0x7fe2dafa58b0>, <warnings.WarningMessage object at 0x7fe2dafa5c70>, <warnings.WarningMessage object at 0x7fe2db1852b0>, <warnings.WarningMessage object at 0x7fe2db2dfe70>, <warnings.WarningMessage object at 0x7fe2dad3c600>, <warnings.WarningMessage object at 0x7fe2db3bde50>, <warnings.WarningMessage object at 0x7fe2db3bea50>]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_empty
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data0-RICE_1-16]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data1-GZIP_1--0.01]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data2-GZIP_2--0.01]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data3-HCOMPRESS_1-16]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[<-data4-PLIO_1-16]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data0-RICE_1-16]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data1-GZIP_1--0.01]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data2-GZIP_2--0.01]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data3-HCOMPRESS_1-16]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image[>-data4-PLIO_1-16]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image_hcompression_1_invalid_data
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image_hcompress_image_stack
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_subtractive_dither_seed
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_disable_image_compression
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_open_comp_image_in_update_mode
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_update_comp_image_header
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_comp_hdu_direct_from_existing
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_rewriting_large_scaled_image_compressed
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_scale_back_compressed
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_lossless_gzip_compression
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_column_tforms
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_update_header
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_update_header_with_reserved
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_append
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_append2
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_insert
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_set_before_after
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_header_append_commentary
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compression_with_gzip_column
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_duplicate_compression_header_keywords
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_scale_bzero_with_compressed_int_data
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_scale_back_compressed_uint_assignment
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_header_double_extname
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_header_extname
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_header_minimal
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BSCALE-uint8-float32]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BSCALE-int16-float32]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BSCALE-int32-float64]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BZERO-uint8-float32]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BZERO-int16-float32]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_scaled_float[BZERO-int32-float64]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[uint8]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[int16]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[uint16]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[int32]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_integers[uint32]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[NOCOMPRESS-f]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[NOCOMPRESS-i4]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[RICE_1-f]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[RICE_1-i4]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[GZIP_1-f]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[GZIP_1-i4]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[GZIP_2-f]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[GZIP_2-i4]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[PLIO_1-f]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[PLIO_1-i4]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[HCOMPRESS_1-f]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_write_non_contiguous_data[HCOMPRESS_1-i4]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_slice_and_write_comp_hdu
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image_properties_default
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_comp_image_properties_set
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_compressed_optional_prefix_tform
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_info
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_shape
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_inplace_data_modify
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_summary_noload
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompressedImage::test_fileinfo
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompHDUSections::test_section_slicing
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompHDUSections::test_section_slicing_scaling
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::TestCompHDUSections::test_section_properties
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_comphdu_fileobj
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_comphdu_bscale
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_image_write_readonly
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_uint_option
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_incorrect_bzero
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_custom_extname
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_pickle
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_settings_delayed_data
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_header_assignment_issue
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_section_unwritten
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_section_scaling
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_header
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_rice_one_alias
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_header_order
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_hdu_lazy_loading
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_options_with_mutated_data[quantize_level_w_data]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_options_with_mutated_data[quantize_level_wo_data]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_options_with_mutated_data[quantize_level_dither_seed_w_data]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compression_options_with_mutated_data[quantize_level_dither_seed_wo_data]
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_reserved_keywords_stripped
+PASSED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compimghdu_with_primary_header_no_dual_keywords
+SKIPPED [1] ../opt/conda/envs/testbed/lib/python3.13/site-packages/pytest_remotedata/plugin.py:81: need --remote-data option to run
+SKIPPED [1] astropy/io/fits/hdu/compressed/tests/test_compressed.py:257: need --run-slow option to run
+FAILED astropy/io/fits/hdu/compressed/tests/test_compressed.py::test_compimghdu_with_primary_header_verify_fix
+=================== 1 failed, 92 passed, 2 skipped in 5.02s ====================
+Updated 1 path from e9979980c0
+SWE-rebench results:
+FAILED

@@ -1,0 +1,347 @@
+Updated 2 paths from 28bbbf9
+============================= test session starts ==============================
+collecting ... collected 108 items
+
+tests/psd_tools/api/test_psd_image.py::test_new[args0] PASSED            [  0%]
+tests/psd_tools/api/test_psd_image.py::test_new[args1] PASSED            [  1%]
+tests/psd_tools/api/test_psd_image.py::test_new[args2] PASSED            [  2%]
+tests/psd_tools/api/test_psd_image.py::test_new[args3] PASSED            [  3%]
+tests/psd_tools/api/test_psd_image.py::test_new[args4] PASSED            [  4%]
+tests/psd_tools/api/test_psd_image.py::test_frompil_psb PASSED           [  5%]
+tests/psd_tools/api/test_psd_image.py::test_open[colormodes/4x4_8bit_rgb.psd] PASSED [  6%]
+tests/psd_tools/api/test_psd_image.py::test_open[filename1] PASSED       [  7%]
+tests/psd_tools/api/test_psd_image.py::test_save PASSED                  [  8%]
+tests/psd_tools/api/test_psd_image.py::test_pilio PASSED                 [  9%]
+tests/psd_tools/api/test_psd_image.py::test_properties PASSED            [ 10%]
+tests/psd_tools/api/test_psd_image.py::test_version PASSED               [ 11%]
+tests/psd_tools/api/test_psd_image.py::test_is_visible PASSED            [ 12%]
+tests/psd_tools/api/test_psd_image.py::test_is_group PASSED              [ 12%]
+tests/psd_tools/api/test_psd_image.py::test_has_preview PASSED           [ 13%]
+tests/psd_tools/api/test_psd_image.py::test_thumnail PASSED              [ 14%]
+tests/psd_tools/api/test_psd_image.py::test_repr_pretty PASSED           [ 15%]
+tests/psd_tools/api/test_psd_image.py::test_open2[third-party-psds/cactus_top.psd] PASSED [ 16%]
+tests/psd_tools/api/test_psd_image.py::test_create_pixel_layer PASSED    [ 17%]
+tests/psd_tools/api/test_psd_image.py::test_create_group PASSED          [ 18%]
+tests/psd_tools/api/test_psd_image.py::test_update_record PASSED         [ 19%]
+tests/psd_tools/api/test_psd_image.py::test_is_updated PASSED            [ 20%]
+tests/psd_tools/api/test_psd_image.py::test_save_without_composite_dependencies PASSED [ 21%]
+tests/psd_tools/api/test_psd_image.py::test_save_rgba_pixel_layer PASSED [ 22%]
+tests/psd_tools/api/test_psd_image.py::test_background_color_default PASSED [ 23%]
+tests/psd_tools/api/test_psd_image.py::test_background_color_setter PASSED [ 24%]
+tests/psd_tools/api/test_psd_image.py::test_background_color_setter_invalid PASSED [ 25%]
+tests/psd_tools/api/test_psd_image.py::test_background_color_setter_invalid_channel_count PASSED [ 25%]
+tests/psd_tools/api/test_psd_image.py::test_new_with_float_color PASSED  [ 26%]
+tests/psd_tools/api/test_psd_image.py::test_new_with_float_color_tuple PASSED [ 27%]
+tests/psd_tools/api/test_psd_image.py::test_new_with_int_color PASSED    [ 28%]
+tests/psd_tools/api/test_psd_image.py::test_frompil_with_color PASSED    [ 29%]
+tests/psd_tools/api/test_psd_image.py::test_save_with_float_color_rgb PASSED [ 30%]
+tests/psd_tools/api/test_psd_image.py::test_save_with_float_color_grayscale PASSED [ 31%]
+tests/psd_tools/api/test_psd_image.py::test_save_with_float_color_cmyk PASSED [ 32%]
+tests/psd_tools/api/test_psd_image.py::test_save_with_float_color_rgba PASSED [ 33%]
+tests/psd_tools/api/test_psd_image.py::test_composite_preserves_alpha_for_transparent_psd FAILED [ 34%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[background-red-opacity-80.psd] PASSED [ 35%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[32bit.psd] PASSED [ 36%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[clipping-mask2.psd0] PASSED [ 37%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[clipping-mask.psd] PASSED [ 37%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[clipping-mask2.psd1] PASSED [ 38%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[clipping-mask3.psd] PASSED [ 39%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[opacity-fill.psd] PASSED [ 40%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[transparency/transparency-group.psd] PASSED [ 41%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[transparency/knockout-isolated-groups.psd] PASSED [ 42%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[transparency/clip-opacity.psd] PASSED [ 43%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[transparency/fill-opacity.psd] PASSED [ 44%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[mask.psd] PASSED [ 45%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[mask-disabled.psd] PASSED [ 46%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[vector-mask-disabled.psd] PASSED [ 47%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality[vector-mask3.psd] PASSED [ 48%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality_xfail[advanced-blending.psd] XFAIL [ 49%]
+tests/psd_tools/composite/test_composite.py::test_composite_quality_xfail[vector-mask2.psd] XPASS [ 50%]
+tests/psd_tools/composite/test_composite.py::test_composite_minimal[smartobject-layer.psd] PASSED [ 50%]
+tests/psd_tools/composite/test_composite.py::test_composite_minimal[type-layer.psd] PASSED [ 51%]
+tests/psd_tools/composite/test_composite.py::test_composite_minimal[gradient-fill.psd] PASSED [ 52%]
+tests/psd_tools/composite/test_composite.py::test_composite_minimal[shape-layer.psd] PASSED [ 53%]
+tests/psd_tools/composite/test_composite.py::test_composite_minimal[pixel-layer.psd] PASSED [ 54%]
+tests/psd_tools/composite/test_composite.py::test_composite_minimal[solid-color-fill.psd] PASSED [ 55%]
+tests/psd_tools/composite/test_composite.py::test_composite_minimal[pattern-fill.psd] PASSED [ 56%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes[bitmap-1] PASSED [ 57%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes[cmyk-8] PASSED [ 58%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes[duotone-8] PASSED [ 59%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes[grayscale-8] PASSED [ 60%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes[index_color-8] PASSED [ 61%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes[rgb-8] PASSED [ 62%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes[rgba-8] PASSED [ 62%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes[lab-8] PASSED [ 63%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes[multichannel-16] PASSED [ 64%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[cmyk-16] XFAIL [ 65%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[grayscale-16] XFAIL [ 66%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[lab-16] XFAIL [ 67%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[rgb-16] XFAIL [ 68%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[grayscale-32] XFAIL [ 69%]
+tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[rgb-32] XFAIL [ 70%]
+tests/psd_tools/composite/test_composite.py::test_composite_artboard PASSED [ 71%]
+tests/psd_tools/composite/test_composite.py::test_composite_viewport PASSED [ 72%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[bitmap-1-1-False-False] PASSED [ 73%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[cmyk-8-CMYK-False-False] PASSED [ 74%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[duotone-8-L-False-False] PASSED [ 75%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[grayscale-8-L-False-False] PASSED [ 75%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[index_color-8-P-False-False] PASSED [ 76%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[rgb-8-RGB-False-False] PASSED [ 77%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[rgba-8-RGB-False-False] PASSED [ 78%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[lab-8-LAB-False-False] PASSED [ 79%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[multichannel-16-L-False-False] PASSED [ 80%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[bitmap-1-1-True-False] PASSED [ 81%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[cmyk-8-CMYK-True-False] PASSED [ 82%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[duotone-8-LA-True-False] PASSED [ 83%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[grayscale-8-LA-True-False] FAILED [ 84%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[index_color-8-RGBA-True-False] PASSED [ 85%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[rgb-8-RGBA-True-False] FAILED [ 86%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[rgba-8-RGBA-True-False] FAILED [ 87%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[lab-8-LAB-True-False] PASSED [ 87%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[multichannel-16-LA-True-False] PASSED [ 88%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[cmyk-8-RGBA-True-True] PASSED [ 89%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[rgb-8-RGB-False-True] PASSED [ 90%]
+tests/psd_tools/composite/test_composite.py::test_composite_pil[duotone-8-L-False-True] PASSED [ 91%]
+tests/psd_tools/composite/test_composite.py::test_composite_layer_filter PASSED [ 92%]
+tests/psd_tools/composite/test_composite.py::test_apply_mask PASSED      [ 93%]
+tests/psd_tools/composite/test_composite.py::test_group_mask PASSED      [ 94%]
+tests/psd_tools/composite/test_composite.py::test_apply_opacity PASSED   [ 95%]
+tests/psd_tools/composite/test_composite.py::test_composite_clipping_mask PASSED [ 96%]
+tests/psd_tools/composite/test_composite.py::test_composite_group_clipping_photoshop PASSED [ 97%]
+tests/psd_tools/composite/test_composite.py::test_composite_group_clipping_clip_studio PASSED [ 98%]
+tests/psd_tools/composite/test_composite.py::test_composite_stroke PASSED [ 99%]
+tests/psd_tools/composite/test_composite.py::test_composite_pixel_layer_with_vector_stroke PASSED [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: assert 'RGB' == 'RGBA'
+      
+      - RGBA
+      ?    -
+      + RGB
+/testbed/tests/psd_tools/api/test_psd_image.py:527: AssertionError: assert 'RGB' == 'RGBA'
+E   AssertionError: assert 'L' == 'LA'
+      
+      - LA
+      + L
+/testbed/tests/psd_tools/composite/test_composite.py:195: AssertionError: assert 'L' == 'LA'
+E   AssertionError: assert 'RGB' == 'RGBA'
+      
+      - RGBA
+      ?    -
+      + RGB
+/testbed/tests/psd_tools/composite/test_composite.py:195: AssertionError: assert 'RGB' == 'RGBA'
+E   AssertionError: assert 'RGB' == 'RGBA'
+      
+      - RGBA
+      ?    -
+      + RGB
+/testbed/tests/psd_tools/composite/test_composite.py:195: AssertionError: assert 'RGB' == 'RGBA'
+=============================== warnings summary ===============================
+tests/psd_tools/composite/test_composite.py::test_composite_pil[bitmap-1-1-True-False]
+  /testbed/src/psd_tools/composite/composite.py:97: DeprecationWarning: 'mode' parameter for changing data types is deprecated and will be removed in Pillow 13 (2026-10-15)
+    image = Image.fromarray((255 * color).astype(np.uint8), mode)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+_______________________________ test_repr_pretty _______________________________
+----------------------------- Captured stdout call -----------------------------
+PSDImage(mode=3 size=4x4 depth=8 channels=3)
+_________________ test_open2[third-party-psds/cactus_top.psd] __________________
+------------------------------ Captured log call -------------------------------
+WARNING  psd_tools.psd.layer_and_mask:layer_and_mask.py:1194 global layer mask info is broken, expected 13 bytes but found only 1
+WARNING  psd_tools.psd.tagged_blocks:tagged_blocks.py:274 Invalid signature (b'\x00\x00\x00\x01')
+___________________ test_save_without_composite_dependencies ___________________
+------------------------------ Captured log call -------------------------------
+WARNING  psd_tools.api.psd_image:psd_image.py:257 Failed to update preview image: No module named 'scipy'. Install composite dependencies with: pip install 'psd-tools[composite]'
+_________________ test_composite_pil[duotone-8-L-False-False] __________________
+------------------------------ Captured log call -------------------------------
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 8
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 8
+__________________ test_composite_pil[lab-8-LAB-False-False] ___________________
+------------------------------ Captured log call -------------------------------
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 9
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 9
+_________________ test_composite_pil[duotone-8-LA-True-False] __________________
+------------------------------ Captured log call -------------------------------
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 8
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 8
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 8
+___________________ test_composite_pil[lab-8-LAB-True-False] ___________________
+------------------------------ Captured log call -------------------------------
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 9
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 9
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 9
+__________________ test_composite_pil[duotone-8-L-False-True] __________________
+------------------------------ Captured log call -------------------------------
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 8
+WARNING  psd_tools.composite.composite:composite.py:63 Unsupported blending color space: 8
+=================================== XPASSES ====================================
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.13-final-0 _______________
+
+Name                                    Stmts   Miss  Cover
+-----------------------------------------------------------
+src/psd_tools/__init__.py                   4      0   100%
+src/psd_tools/__main__.py                  56     56     0%
+src/psd_tools/api/__init__.py               0      0   100%
+src/psd_tools/api/adjustments.py          254     70    72%
+src/psd_tools/api/effects.py              319     85    73%
+src/psd_tools/api/layers.py               829    239    71%
+src/psd_tools/api/mask.py                  76     15    80%
+src/psd_tools/api/numpy_io.py              90     12    87%
+src/psd_tools/api/pil_io.py               181     57    69%
+src/psd_tools/api/protocols.py            129      0   100%
+src/psd_tools/api/psd_image.py            345     43    88%
+src/psd_tools/api/shape.py                184     46    75%
+src/psd_tools/api/smart_object.py         110     77    30%
+src/psd_tools/api/typesetting.py          437    437     0%
+src/psd_tools/api/utils.py                 82     13    84%
+src/psd_tools/composite/__init__.py         2      0   100%
+src/psd_tools/composite/_compat.py         39      9    77%
+src/psd_tools/composite/blend.py          169    108    36%
+src/psd_tools/composite/composite.py      308     13    96%
+src/psd_tools/composite/effects.py         44     14    68%
+src/psd_tools/composite/paint.py          234     98    58%
+src/psd_tools/composite/utils.py           22      0   100%
+src/psd_tools/composite/vector.py          77      8    90%
+src/psd_tools/compression/__init__.py     160     62    61%
+src/psd_tools/compression/rle.py           58     58     0%
+src/psd_tools/constants.py                421      2    99%
+src/psd_tools/psd/__init__.py               3      0   100%
+src/psd_tools/psd/adjustments.py          367    186    49%
+src/psd_tools/psd/base.py                 358    160    55%
+src/psd_tools/psd/bin_utils.py            125     17    86%
+src/psd_tools/psd/color.py                 43     16    63%
+src/psd_tools/psd/color_mode_data.py       23      0   100%
+src/psd_tools/psd/descriptor.py           372    111    70%
+src/psd_tools/psd/document.py              47      0   100%
+src/psd_tools/psd/effects_layer.py        214     40    81%
+src/psd_tools/psd/engine_data.py          257     90    65%
+src/psd_tools/psd/filter_effects.py       130     81    38%
+src/psd_tools/psd/header.py                28      1    96%
+src/psd_tools/psd/image_data.py            53      1    98%
+src/psd_tools/psd/image_resources.py      558     53    91%
+src/psd_tools/psd/layer_and_mask.py       465     37    92%
+src/psd_tools/psd/linked_layer.py         112     43    62%
+src/psd_tools/psd/patterns.py             139     43    69%
+src/psd_tools/psd/tagged_blocks.py        444    128    71%
+src/psd_tools/psd/vector.py               177     36    80%
+src/psd_tools/registry.py                  12      0   100%
+src/psd_tools/terminology.py             2022      0   100%
+src/psd_tools/utils.py                      5      5     0%
+src/psd_tools/validators.py                19      4    79%
+src/psd_tools/version.py                    1      0   100%
+-----------------------------------------------------------
+TOTAL                                   10604   2574    76%
+=========================== short test summary info ============================
+PASSED tests/psd_tools/api/test_psd_image.py::test_new[args0]
+PASSED tests/psd_tools/api/test_psd_image.py::test_new[args1]
+PASSED tests/psd_tools/api/test_psd_image.py::test_new[args2]
+PASSED tests/psd_tools/api/test_psd_image.py::test_new[args3]
+PASSED tests/psd_tools/api/test_psd_image.py::test_new[args4]
+PASSED tests/psd_tools/api/test_psd_image.py::test_frompil_psb
+PASSED tests/psd_tools/api/test_psd_image.py::test_open[colormodes/4x4_8bit_rgb.psd]
+PASSED tests/psd_tools/api/test_psd_image.py::test_open[filename1]
+PASSED tests/psd_tools/api/test_psd_image.py::test_save
+PASSED tests/psd_tools/api/test_psd_image.py::test_pilio
+PASSED tests/psd_tools/api/test_psd_image.py::test_properties
+PASSED tests/psd_tools/api/test_psd_image.py::test_version
+PASSED tests/psd_tools/api/test_psd_image.py::test_is_visible
+PASSED tests/psd_tools/api/test_psd_image.py::test_is_group
+PASSED tests/psd_tools/api/test_psd_image.py::test_has_preview
+PASSED tests/psd_tools/api/test_psd_image.py::test_thumnail
+PASSED tests/psd_tools/api/test_psd_image.py::test_repr_pretty
+PASSED tests/psd_tools/api/test_psd_image.py::test_open2[third-party-psds/cactus_top.psd]
+PASSED tests/psd_tools/api/test_psd_image.py::test_create_pixel_layer
+PASSED tests/psd_tools/api/test_psd_image.py::test_create_group
+PASSED tests/psd_tools/api/test_psd_image.py::test_update_record
+PASSED tests/psd_tools/api/test_psd_image.py::test_is_updated
+PASSED tests/psd_tools/api/test_psd_image.py::test_save_without_composite_dependencies
+PASSED tests/psd_tools/api/test_psd_image.py::test_save_rgba_pixel_layer
+PASSED tests/psd_tools/api/test_psd_image.py::test_background_color_default
+PASSED tests/psd_tools/api/test_psd_image.py::test_background_color_setter
+PASSED tests/psd_tools/api/test_psd_image.py::test_background_color_setter_invalid
+PASSED tests/psd_tools/api/test_psd_image.py::test_background_color_setter_invalid_channel_count
+PASSED tests/psd_tools/api/test_psd_image.py::test_new_with_float_color
+PASSED tests/psd_tools/api/test_psd_image.py::test_new_with_float_color_tuple
+PASSED tests/psd_tools/api/test_psd_image.py::test_new_with_int_color
+PASSED tests/psd_tools/api/test_psd_image.py::test_frompil_with_color
+PASSED tests/psd_tools/api/test_psd_image.py::test_save_with_float_color_rgb
+PASSED tests/psd_tools/api/test_psd_image.py::test_save_with_float_color_grayscale
+PASSED tests/psd_tools/api/test_psd_image.py::test_save_with_float_color_cmyk
+PASSED tests/psd_tools/api/test_psd_image.py::test_save_with_float_color_rgba
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[background-red-opacity-80.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[32bit.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[clipping-mask2.psd0]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[clipping-mask.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[clipping-mask2.psd1]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[clipping-mask3.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[opacity-fill.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[transparency/transparency-group.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[transparency/knockout-isolated-groups.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[transparency/clip-opacity.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[transparency/fill-opacity.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[mask.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[mask-disabled.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[vector-mask-disabled.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_quality[vector-mask3.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_minimal[smartobject-layer.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_minimal[type-layer.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_minimal[gradient-fill.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_minimal[shape-layer.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_minimal[pixel-layer.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_minimal[solid-color-fill.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_minimal[pattern-fill.psd]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_colormodes[bitmap-1]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_colormodes[cmyk-8]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_colormodes[duotone-8]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_colormodes[grayscale-8]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_colormodes[index_color-8]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_colormodes[rgb-8]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_colormodes[rgba-8]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_colormodes[lab-8]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_colormodes[multichannel-16]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_artboard
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_viewport
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[bitmap-1-1-False-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[cmyk-8-CMYK-False-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[duotone-8-L-False-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[grayscale-8-L-False-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[index_color-8-P-False-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[rgb-8-RGB-False-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[rgba-8-RGB-False-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[lab-8-LAB-False-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[multichannel-16-L-False-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[bitmap-1-1-True-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[cmyk-8-CMYK-True-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[duotone-8-LA-True-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[index_color-8-RGBA-True-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[lab-8-LAB-True-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[multichannel-16-LA-True-False]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[cmyk-8-RGBA-True-True]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[rgb-8-RGB-False-True]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pil[duotone-8-L-False-True]
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_layer_filter
+PASSED tests/psd_tools/composite/test_composite.py::test_apply_mask
+PASSED tests/psd_tools/composite/test_composite.py::test_group_mask
+PASSED tests/psd_tools/composite/test_composite.py::test_apply_opacity
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_clipping_mask
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_group_clipping_photoshop
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_group_clipping_clip_studio
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_stroke
+PASSED tests/psd_tools/composite/test_composite.py::test_composite_pixel_layer_with_vector_stroke
+XFAIL tests/psd_tools/composite/test_composite.py::test_composite_quality_xfail[advanced-blending.psd]
+XFAIL tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[cmyk-16]
+XFAIL tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[grayscale-16]
+XFAIL tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[lab-16]
+XFAIL tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[rgb-16]
+XFAIL tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[grayscale-32]
+XFAIL tests/psd_tools/composite/test_composite.py::test_composite_colormodes_xfail[rgb-32]
+XPASS tests/psd_tools/composite/test_composite.py::test_composite_quality_xfail[vector-mask2.psd]
+FAILED tests/psd_tools/api/test_psd_image.py::test_composite_preserves_alpha_for_transparent_psd
+FAILED tests/psd_tools/composite/test_composite.py::test_composite_pil[grayscale-8-LA-True-False]
+FAILED tests/psd_tools/composite/test_composite.py::test_composite_pil[rgb-8-RGBA-True-False]
+FAILED tests/psd_tools/composite/test_composite.py::test_composite_pil[rgba-8-RGBA-True-False]
+======== 4 failed, 96 passed, 7 xfailed, 1 xpassed, 1 warning in 13.01s ========
+Updated 2 paths from 28bbbf9
+SWE-rebench results:
+FAILED

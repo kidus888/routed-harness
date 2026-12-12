@@ -1,0 +1,406 @@
+Updated 1 path from dabeefa
+============================= test session starts ==============================
+collecting ... collected 26 items
+
+tests/test_fabric_workspace.py::test_parameter_file_with_utf8_chars PASSED [  3%]
+tests/test_fabric_workspace.py::test_platform_metadata_with_utf8_chars PASSED [  7%]
+tests/test_fabric_workspace.py::test_environment_param_with_utf8_chars PASSED [ 11%]
+tests/test_fabric_workspace.py::test_workspace_id_replacement_in_json PASSED [ 15%]
+tests/test_fabric_workspace.py::test_workspace_id_replacement_in_python PASSED [ 19%]
+tests/test_fabric_workspace.py::test_workspace_id_replacement_eventstream_json PASSED [ 23%]
+tests/test_fabric_workspace.py::test_workspace_id_replacement_yaml_format PASSED [ 26%]
+tests/test_fabric_workspace.py::test_workspace_id_replacement_mixed_formats PASSED [ 30%]
+tests/test_fabric_workspace.py::test_workspace_id_replacement_whitespace_variations PASSED [ 34%]
+tests/test_fabric_workspace.py::test_workspace_id_replacement_non_default_values_preserved PASSED [ 38%]
+tests/test_fabric_workspace.py::test_workspace_id_replacement_edge_cases PASSED [ 42%]
+tests/test_fabric_workspace.py::test_workspace_id_replacement_comprehensive_item_types PASSED [ 46%]
+tests/test_fabric_workspace.py::test_environment_parameter_replacement_issue PASSED [ 50%]
+tests/test_fabric_workspace.py::test_empty_logical_id_validation PASSED  [ 53%]
+tests/test_fabric_workspace.py::test_whitespace_only_logical_id_validation PASSED [ 57%]
+tests/test_fabric_workspace.py::test_valid_logical_id_works_correctly PASSED [ 61%]
+tests/test_fabric_workspace.py::test_empty_logical_id_validation_during_publish PASSED [ 65%]
+tests/test_fabric_workspace.py::test_multiple_empty_logical_ids_validation PASSED [ 69%]
+tests/test_fabric_workspace.py::test_single_empty_logical_id_validation_message PASSED [ 73%]
+tests/test_fabric_workspace.py::test_fabric_workspace_with_none_item_types_defaults_to_all PASSED [ 76%]
+tests/test_publish.py::test_publish_only_existing_item_types PASSED      [ 80%]
+tests/test_publish.py::test_default_none_item_type_in_scope_includes_all_types PASSED [ 84%]
+tests/test_publish.py::test_empty_item_type_in_scope_list PASSED         [ 88%]
+tests/test_publish.py::test_invalid_item_types_in_scope PASSED           [ 92%]
+tests/test_publish.py::test_multiple_invalid_item_types_in_scope PASSED  [ 96%]
+tests/test_publish.py::test_mixed_valid_and_invalid_item_types_in_scope PASSED [100%]
+
+==================================== PASSES ====================================
+_____________________ test_parameter_file_with_utf8_chars ______________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[37m[1m[info]   10:38:43 - Parameter file validation passed[0m
+------------------------------ Captured log call -------------------------------
+INFO     fabric_cicd._parameter._parameter:_parameter.py:180 Parameter file validation passed
+____________________ test_environment_param_with_utf8_chars ____________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpmf2jd80h/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpmf2jd80h/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+____________________ test_workspace_id_replacement_in_json _____________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmp5j76h9ji/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmp5j76h9ji/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+___________________ test_workspace_id_replacement_in_python ____________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmp_oww23i3/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmp_oww23i3/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+________________ test_workspace_id_replacement_eventstream_json ________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmp9kla1iml/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmp9kla1iml/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+__________________ test_workspace_id_replacement_yaml_format ___________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmplni8xb5e/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmplni8xb5e/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+_________________ test_workspace_id_replacement_mixed_formats __________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmp7jksa0f8/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmp7jksa0f8/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+_____________ test_workspace_id_replacement_whitespace_variations ______________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpm2yybsyk/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpm2yybsyk/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+__________ test_workspace_id_replacement_non_default_values_preserved __________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpymev85as/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpymev85as/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+___________________ test_workspace_id_replacement_edge_cases ___________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpmi1eo4ol/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpmi1eo4ol/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+____________ test_workspace_id_replacement_comprehensive_item_types ____________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpjj0w9m94/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+_________________ test_environment_parameter_replacement_issue _________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - The find value 'test-guid-to-replace' replacement will be skipped due to unmatched optional filters in parameter find_replace [0m
+[37m[1m[info]   10:38:43 - Parameter file validation passed[0m
+[33m[warn]   10:38:43 - The find value 'test-guid-to-replace' replacement will be skipped due to unmatched optional filters in parameter find_replace [0m
+[37m[1m[info]   10:38:43 - Parameter file validation passed[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:260 The find value 'test-guid-to-replace' replacement will be skipped due to unmatched optional filters in parameter find_replace 
+INFO     fabric_cicd._parameter._parameter:_parameter.py:180 Parameter file validation passed
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:260 The find value 'test-guid-to-replace' replacement will be skipped due to unmatched optional filters in parameter find_replace 
+INFO     fabric_cicd._parameter._parameter:_parameter.py:180 Parameter file validation passed
+_______________________ test_empty_logical_id_validation _______________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpdpyvacg4/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpdpyvacg4/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+__________________ test_whitespace_only_logical_id_validation __________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpxfp5xh_g/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpxfp5xh_g/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+____________________ test_valid_logical_id_works_correctly _____________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpea6qui1o/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpea6qui1o/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+_______________ test_empty_logical_id_validation_during_publish ________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpdacbimwh/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpdacbimwh/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+__________________ test_multiple_empty_logical_ids_validation __________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpgs71ebhb/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpgs71ebhb/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+_______________ test_single_empty_logical_id_validation_message ________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpg0rskmal/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpg0rskmal/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+__________ test_fabric_workspace_with_none_item_types_defaults_to_all __________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpsl2n0hza/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpsl2n0hza/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+____________________ test_publish_only_existing_item_types _____________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Publishing Workspace Folders ############################################################[0m
+[32m[1m####################################################################################################[0m
+
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Publishing Notebooks ####################################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpbrxfit08/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+[37m[1m[info]   10:38:43 - Publishing Workspace Folders[0m
+         10:38:43 - Published[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpbrxfit08/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+INFO     fabric_cicd.fabric_workspace:fabric_workspace.py:658 Publishing Workspace Folders
+INFO     fabric_cicd.fabric_workspace:fabric_workspace.py:686 ->Published
+___________ test_default_none_item_type_in_scope_includes_all_types ____________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpv7xwab7v/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpv7xwab7v/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+______________________ test_empty_item_type_in_scope_list ______________________
+----------------------------- Captured stdout call -----------------------------
+
+[32m[1m####################################################################################################[0m
+[32m[1m########## Validating Parameter File ###############################################################[0m
+[32m[1m####################################################################################################[0m
+
+----------------------------- Captured stderr call -----------------------------
+[33m[warn]   10:38:43 - Parameter file not found with path: /tmp/tmpnqk6ard0/parameter.yml[0m
+[33m[warn]   10:38:43 - Validation terminated: not found[0m
+------------------------------ Captured log call -------------------------------
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:143 Parameter file not found with path: /tmp/tmpnqk6ard0/parameter.yml
+WARNING  fabric_cicd._parameter._parameter:_parameter.py:166 Validation terminated: not found
+=========================== short test summary info ============================
+PASSED tests/test_fabric_workspace.py::test_parameter_file_with_utf8_chars
+PASSED tests/test_fabric_workspace.py::test_platform_metadata_with_utf8_chars
+PASSED tests/test_fabric_workspace.py::test_environment_param_with_utf8_chars
+PASSED tests/test_fabric_workspace.py::test_workspace_id_replacement_in_json
+PASSED tests/test_fabric_workspace.py::test_workspace_id_replacement_in_python
+PASSED tests/test_fabric_workspace.py::test_workspace_id_replacement_eventstream_json
+PASSED tests/test_fabric_workspace.py::test_workspace_id_replacement_yaml_format
+PASSED tests/test_fabric_workspace.py::test_workspace_id_replacement_mixed_formats
+PASSED tests/test_fabric_workspace.py::test_workspace_id_replacement_whitespace_variations
+PASSED tests/test_fabric_workspace.py::test_workspace_id_replacement_non_default_values_preserved
+PASSED tests/test_fabric_workspace.py::test_workspace_id_replacement_edge_cases
+PASSED tests/test_fabric_workspace.py::test_workspace_id_replacement_comprehensive_item_types
+PASSED tests/test_fabric_workspace.py::test_environment_parameter_replacement_issue
+PASSED tests/test_fabric_workspace.py::test_empty_logical_id_validation
+PASSED tests/test_fabric_workspace.py::test_whitespace_only_logical_id_validation
+PASSED tests/test_fabric_workspace.py::test_valid_logical_id_works_correctly
+PASSED tests/test_fabric_workspace.py::test_empty_logical_id_validation_during_publish
+PASSED tests/test_fabric_workspace.py::test_multiple_empty_logical_ids_validation
+PASSED tests/test_fabric_workspace.py::test_single_empty_logical_id_validation_message
+PASSED tests/test_fabric_workspace.py::test_fabric_workspace_with_none_item_types_defaults_to_all
+PASSED tests/test_publish.py::test_publish_only_existing_item_types
+PASSED tests/test_publish.py::test_default_none_item_type_in_scope_includes_all_types
+PASSED tests/test_publish.py::test_empty_item_type_in_scope_list
+PASSED tests/test_publish.py::test_invalid_item_types_in_scope
+PASSED tests/test_publish.py::test_multiple_invalid_item_types_in_scope
+PASSED tests/test_publish.py::test_mixed_valid_and_invalid_item_types_in_scope
+======================== 26 passed in 64.13s (0:01:04) =========================
+Updated 1 path from dabeefa
+SWE-rebench results:
+PASSED

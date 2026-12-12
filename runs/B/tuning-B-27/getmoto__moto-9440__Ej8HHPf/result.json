@@ -1,0 +1,149 @@
+{
+    "schema_version": 1,
+    "id": "5a723ac4-0795-4965-bdaf-f85c4f0f2e8e",
+    "task_name": "swe-rebench/getmoto__moto-9440",
+    "trial_name": "getmoto__moto-9440__Ej8HHPf",
+    "trial_uri": "file:///home/kidus/Projects/trp2-routed-harness/runs/B/tuning-B-27/getmoto__moto-9440__Ej8HHPf",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "getmoto__moto-9440",
+        "ref": "sha256:1569225707f2a7195308ec2f94f016d564aae1c7ded236c8b62e3668d36a0215"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "a8e492145b064861913c59615c4a79ad008cbc4ca1926b0916ebcb22203582ae",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/getmoto__moto-9440",
+            "ref": "sha256:1569225707f2a7195308ec2f94f016d564aae1c7ded236c8b62e3668d36a0215",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "getmoto__moto-9440__Ej8HHPf",
+        "trials_dir": "runs/B/tuning-B-27",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 3.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.routed_pi:RoutedPi",
+            "import_path": null,
+            "model_name": "nvidia/poolside/laguna-xs-2.1",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": 4096,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": [
+                {
+                    "type": "bind",
+                    "source": "/home/kidus/.cache/routed-harness/pi-runtime",
+                    "target": "/opt/pi-runtime",
+                    "read_only": true,
+                    "bind": {
+                        "create_host_path": false
+                    }
+                }
+            ],
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "bbdb73dc-ea68-4434-9cf7-b3965458f894",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "routed-pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "poolside/laguna-xs-2.1",
+            "provider": "nvidia"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 1480406,
+        "n_cache_tokens": 1398960,
+        "n_output_tokens": 6243,
+        "cost_usd": null,
+        "model_usage": {
+            "nvidia/poolside/laguna-xs-2.1": {
+                "n_input_tokens": 1480406,
+                "n_cache_tokens": 1398960,
+                "n_output_tokens": 6243,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T08:15:36.031896Z",
+    "finished_at": "2026-12-12T08:26:53.273242Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T08:15:36.128963Z",
+        "finished_at": "2026-12-12T08:15:43.264157Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T08:15:43.264219Z",
+        "finished_at": "2026-12-12T08:15:47.095553Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T08:15:47.095851Z",
+        "finished_at": "2026-12-12T08:26:34.302570Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T08:26:34.905868Z",
+        "finished_at": "2026-12-12T08:26:42.113630Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

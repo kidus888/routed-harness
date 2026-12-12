@@ -1,0 +1,19 @@
+Updated 1 path from ca0d940
+/opt/conda/envs/testbed/lib/python3.9/site-packages/_pytest/config/__init__.py:331: PluggyTeardownRaisedWarning: A plugin raised an exception during an old-style hookwrapper teardown.
+Plugin: helpconfig, Hook: pytest_cmdline_parse
+ConftestImportFailure: ImportError: cannot import name 'UNSET' from 'click.core' (/opt/conda/envs/testbed/lib/python3.9/site-packages/click/core.py) (from /testbed/tests/conftest.py)
+For more information see https://pluggy.readthedocs.io/en/stable/api_reference.html#pluggy.PluggyTeardownRaisedWarning
+  config = pluginmanager.hook.pytest_cmdline_parse(
+ImportError while loading conftest '/testbed/tests/conftest.py'.
+tests/conftest.py:4: in <module>
+    from tests.commands.run_test_utils import RunAPIMock
+tests/commands/run_test_utils.py:18: in <module>
+    from valohai_cli.commands.execution.run import run
+valohai_cli/commands/execution/run/__init__.py:1: in <module>
+    from .frontend_command import run
+valohai_cli/commands/execution/run/frontend_command.py:5: in <module>
+    from click.core import UNSET
+E   ImportError: cannot import name 'UNSET' from 'click.core' (/opt/conda/envs/testbed/lib/python3.9/site-packages/click/core.py)
+Updated 1 path from ca0d940
+SWE-rebench results:
+FAILED

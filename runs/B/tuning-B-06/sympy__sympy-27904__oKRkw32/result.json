@@ -1,0 +1,149 @@
+{
+    "schema_version": 1,
+    "id": "b9f2e38c-04e1-4084-a509-da8d83887604",
+    "task_name": "swe-rebench/sympy__sympy-27904",
+    "trial_name": "sympy__sympy-27904__oKRkw32",
+    "trial_uri": "file:///home/kidus/Projects/trp2-routed-harness/runs/B/tuning-B-06/sympy__sympy-27904__oKRkw32",
+    "task_id": {
+        "org": "swe-rebench",
+        "name": "sympy__sympy-27904",
+        "ref": "sha256:a1e666bc83fe7e7094cfb964ba4da3caaace2e3b93d4b193ec72ca5b662b486e"
+    },
+    "source": "swe-rebench/swe-rebench-leaderboard",
+    "task_checksum": "e62af6da0c4b50507f4a9b21dfef25c4588311681757314d3cd1c825fc22706a",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": null,
+            "git_url": null,
+            "git_commit_id": null,
+            "name": "swe-rebench/sympy__sympy-27904",
+            "ref": "sha256:a1e666bc83fe7e7094cfb964ba4da3caaace2e3b93d4b193ec72ca5b662b486e",
+            "overwrite": false,
+            "download_dir": null,
+            "source": "swe-rebench/swe-rebench-leaderboard"
+        },
+        "trial_name": "sympy__sympy-27904__oKRkw32",
+        "trials_dir": "runs/B/tuning-B-06",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": 3.0,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "harbor_ext.routed_pi:RoutedPi",
+            "import_path": null,
+            "model_name": "nvidia/poolside/laguna-xs-2.1",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "1.8.0"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": false,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": 4096,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": [
+                {
+                    "type": "bind",
+                    "source": "/home/kidus/.cache/routed-harness/pi-runtime",
+                    "target": "/opt/pi-runtime",
+                    "read_only": true,
+                    "bind": {
+                        "create_host_path": false
+                    }
+                }
+            ],
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "b89f07d5-d3aa-4029-8c63-6839469cd7ea",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "routed-pi",
+        "version": "1.8.0",
+        "model_info": {
+            "name": "poolside/laguna-xs-2.1",
+            "provider": "nvidia"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 6741435,
+        "n_cache_tokens": 6478688,
+        "n_output_tokens": 9792,
+        "cost_usd": null,
+        "model_usage": {
+            "nvidia/poolside/laguna-xs-2.1": {
+                "n_input_tokens": 6741435,
+                "n_cache_tokens": 6478688,
+                "n_output_tokens": 9792,
+                "cost_usd": null
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "2026-12-12T03:58:00.987584Z",
+    "finished_at": "2026-12-12T04:29:49.540519Z",
+    "environment_setup": {
+        "started_at": "2026-12-12T03:58:01.030918Z",
+        "finished_at": "2026-12-12T03:58:09.214069Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-12T03:58:09.214136Z",
+        "finished_at": "2026-12-12T03:58:11.137551Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-12T03:58:11.137864Z",
+        "finished_at": "2026-12-12T04:29:03.000576Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-12T04:29:04.102189Z",
+        "finished_at": "2026-12-12T04:29:36.181211Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

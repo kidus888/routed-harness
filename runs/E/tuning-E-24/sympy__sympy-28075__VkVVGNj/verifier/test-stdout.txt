@@ -1,0 +1,35 @@
+Updated 1 path from 2691335a9c
+============================= test session starts ==============================
+collecting ... collected 12 items
+
+sympy/logic/tests/test_lra_theory.py::test_from_encoded_cnf PASSED       [  8%]
+sympy/logic/tests/test_lra_theory.py::test_problem PASSED                [ 16%]
+sympy/logic/tests/test_lra_theory.py::test_random_problems SKIPPED (...) [ 25%]
+sympy/logic/tests/test_lra_theory.py::test_pos_neg_zero XFAIL            [ 33%]
+sympy/logic/tests/test_lra_theory.py::test_pos_neg_infinite XFAIL        [ 41%]
+sympy/logic/tests/test_lra_theory.py::test_binrel_evaluation PASSED      [ 50%]
+sympy/logic/tests/test_lra_theory.py::test_negation PASSED               [ 58%]
+sympy/logic/tests/test_lra_theory.py::test_unhandled_input PASSED        [ 66%]
+sympy/logic/tests/test_lra_theory.py::test_infinite_strict_inequalities XFAIL [ 75%]
+sympy/logic/tests/test_lra_theory.py::test_pivot PASSED                  [ 83%]
+sympy/logic/tests/test_lra_theory.py::test_reset_bounds PASSED           [ 91%]
+sympy/logic/tests/test_lra_theory.py::test_empty_cnf PASSED              [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED sympy/logic/tests/test_lra_theory.py::test_from_encoded_cnf
+PASSED sympy/logic/tests/test_lra_theory.py::test_problem
+PASSED sympy/logic/tests/test_lra_theory.py::test_binrel_evaluation
+PASSED sympy/logic/tests/test_lra_theory.py::test_negation
+PASSED sympy/logic/tests/test_lra_theory.py::test_unhandled_input
+PASSED sympy/logic/tests/test_lra_theory.py::test_pivot
+PASSED sympy/logic/tests/test_lra_theory.py::test_reset_bounds
+PASSED sympy/logic/tests/test_lra_theory.py::test_empty_cnf
+SKIPPED [1] sympy/logic/tests/test_lra_theory.py:127: z3 is not installed
+XFAIL sympy/logic/tests/test_lra_theory.py::test_pos_neg_zero
+XFAIL sympy/logic/tests/test_lra_theory.py::test_pos_neg_infinite
+XFAIL sympy/logic/tests/test_lra_theory.py::test_infinite_strict_inequalities
+=================== 8 passed, 1 skipped, 3 xfailed in 0.50s ====================
+Updated 1 path from 2691335a9c
+SWE-rebench results:
+PASSED

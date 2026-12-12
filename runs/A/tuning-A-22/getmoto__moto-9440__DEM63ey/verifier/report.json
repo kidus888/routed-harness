@@ -1,0 +1,12 @@
+{
+  "fail_to_pass": {
+    "tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_basic": "PASSED",
+    "tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_filter_instance_type": "PASSED",
+    "tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_filter_az": "PASSED",
+    "tests/test_ec2/test_reserved_instances_offerings.py::test_describe_reserved_instances_offerings_filter_product_description": "PASSED"
+  },
+  "pass_to_pass": {},
+  "fail_to_pass_ok": true,
+  "pass_to_pass_ok": true,
+  "resolved": true
+}

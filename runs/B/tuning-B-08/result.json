@@ -1,0 +1,44 @@
+{
+    "schema_version": 1,
+    "id": "11ce0105-5969-407e-a2c8-1f45c25037d3",
+    "started_at": "2026-12-12T07:31:24.945272",
+    "updated_at": "2026-12-12T08:22:11.359393",
+    "finished_at": "2026-12-12T08:22:11.359393",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "routed-pi__poolside/laguna-xs-2.1__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "psd-tools__psd-tools-593__gTD3MAu"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "psd-tools__psd-tools-593__gTD3MAu"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 662485,
+        "n_cache_tokens": 547376,
+        "n_output_tokens": 1881,
+        "cost_usd": null
+    }
+}

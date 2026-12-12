@@ -1,0 +1,274 @@
+Updated 1 path from 61baa382
+============================= test session starts ==============================
+collecting ... collected 107 items
+
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/123-lhs_vars0-/users/123-rhs_vars0-True] PASSED [  0%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/123-lhs_vars1-/users/456-rhs_vars1-False] PASSED [  1%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars2-/users/{user_id}-rhs_vars2-True] PASSED [  2%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars3-/users/{user_id}-rhs_vars3-False] PASSED [  3%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/user/{id}-lhs_vars4-/users/{id}-rhs_vars4-True] PASSED [  4%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/user/{id}-lhs_vars5-/users/{id}-rhs_vars5-False] PASSED [  5%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars6-/user/{id}-rhs_vars6-True] PASSED [  6%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars7-/user/{id}-rhs_vars7-False] PASSED [  7%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}/-lhs_vars8-/users/{id}-rhs_vars8-True] PASSED [  8%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}/-lhs_vars9-/users/{id}-rhs_vars9-False] PASSED [  9%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars10-/users/{id}/-rhs_vars10-True] PASSED [ 10%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars11-/users/{id}/-rhs_vars11-False] PASSED [ 11%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/-lhs_vars12-/users-rhs_vars12-True] PASSED [ 12%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users-lhs_vars13-/users/-rhs_vars13-True] PASSED [ 13%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[-lhs_vars14--rhs_vars14-True] PASSED [ 14%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[-lhs_vars15-/-rhs_vars15-True] PASSED [ 14%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/-lhs_vars16--rhs_vars16-True] PASSED [ 15%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars17-/products/{id}-rhs_vars17-False] PASSED [ 16%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars18-/users/{name}-rhs_vars18-False] PASSED [ 17%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars19-/users/{id}/details-rhs_vars19-True] PASSED [ 18%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars20-/users/{id}/details-rhs_vars20-False] PASSED [ 19%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars21-/users/{id}/{name}-rhs_vars21-True] PASSED [ 20%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars22-/users/{id}/{name}/{email}-rhs_vars22-True] PASSED [ 21%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars23-/users/{id}/details-rhs_vars23-True] PASSED [ 22%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars24-/users/{id}/details-rhs_vars24-True] PASSED [ 23%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars25-/users/{id}/details-rhs_vars25-True] PASSED [ 24%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars26-/users/{id}/details/view-rhs_vars26-True] PASSED [ 25%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars27-/users/{id}/details/view-rhs_vars27-False] PASSED [ 26%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars28-/users/{id}/details/view/edit-rhs_vars28-True] PASSED [ 27%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars29-/users/{id}/details/view/edit-rhs_vars29-False] PASSED [ 28%]
+test/specs/openapi/test_checks.py::test_is_prefix_operation[/one/two/three/four/{id}-lhs_vars30-/users/{id}/details-rhs_vars30-False] PASSED [ 28%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs0-False] PASSED [ 29%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs1-False] PASSED [ 30%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs2-False] PASSED [ 31%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs3-False] PASSED [ 32%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs4-True] PASSED [ 33%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs5-True] PASSED [ 34%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_mutations_aware[phantom-path-negation-suppresses] FAILED [ 35%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_mutations_aware[empty-name-query-extra-suppresses] FAILED [ 36%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_mutations_aware[real-body-mutation-still-denies] PASSED [ 37%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_mutations_aware[real-path-mutation-still-denies] PASSED [ 38%]
+test/specs/openapi/test_checks.py::test_has_only_additional_properties_with_large_quantifier_pattern PASSED [ 39%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_passes_for_rejection_status_codes[405-method-not-allowed-passes] PASSED [ 40%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_passes_for_rejection_status_codes[409-conflict-passes] PASSED [ 41%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_passes_for_rejection_status_codes[200-still-flagged] PASSED [ 42%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_on_additional_properties PASSED [ 42%]
+test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-negative-None-None-True] PASSED [ 43%]
+test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[application/octet-stream-negative-None-None-True] PASSED [ 44%]
+test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[application/json-negative-None-None-False] PASSED [ 45%]
+test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-negative-negative-None-False] PASSED [ 46%]
+test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-negative-None-negative-False] PASSED [ 47%]
+test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-negative-negative-negative-False] PASSED [ 48%]
+test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-None-negative-None-False] PASSED [ 49%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_with_unspecified_method PASSED [ 50%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses0-True-False] PASSED [ 51%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses1-True-False] PASSED [ 52%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[300-expected_statuses2-True-True] PASSED [ 53%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses3-True-False] PASSED [ 54%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[299-expected_statuses4-True-False] PASSED [ 55%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses5-True-False] PASSED [ 56%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[500-expected_statuses6-True-True] PASSED [ 57%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses7-True-False] PASSED [ 57%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[201-expected_statuses8-True-False] PASSED [ 58%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses9-True-False] PASSED [ 59%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[402-expected_statuses10-True-True] PASSED [ 60%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses11-True-False] PASSED [ 61%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[300-expected_statuses12-True-False] PASSED [ 62%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses13-True-False] PASSED [ 63%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[500-expected_statuses14-True-True] PASSED [ 64%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses15-False-False] PASSED [ 65%]
+test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses16-False-False] PASSED [ 66%]
+test/specs/openapi/test_checks.py::test_missing_required_header[/success-X-API-Key-1-200] PASSED [ 67%]
+test/specs/openapi/test_checks.py::test_missing_required_header[/success-X-API-Key-1-406] PASSED [ 68%]
+test/specs/openapi/test_checks.py::test_missing_required_header[/basic-Authorization-406] PASSED [ 69%]
+test/specs/openapi/test_checks.py::test_missing_required_header[/success-Authorization-200] PASSED [ 70%]
+test/specs/openapi/test_checks.py::test_missing_required_header_default_accepts_401 PASSED [ 71%]
+test/specs/openapi/test_checks.py::test_missing_required_accept_header PASSED [ 71%]
+test/specs/openapi/test_checks.py::test_missing_required_authorization_if_provided_explicitly[--header=Authorization: ABC] PASSED [ 72%]
+test/specs/openapi/test_checks.py::test_missing_required_authorization_if_provided_explicitly[--auth=test:test] PASSED [ 73%]
+test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[400-False] PASSED [ 74%]
+test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[401-False] PASSED [ 75%]
+test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[403-False] PASSED [ 76%]
+test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[406-False] PASSED [ 77%]
+test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[422-False] PASSED [ 78%]
+test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[200-True] PASSED [ 79%]
+test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[500-True] PASSED [ 80%]
+test/specs/openapi/test_checks.py::test_method_not_allowed[/success-get] PASSED [ 81%]
+test/specs/openapi/test_checks.py::test_method_not_allowed[/basic-post] PASSED [ 82%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_single_element_array_serialization PASSED [ 83%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_multi_element_array_with_valid_element PASSED [ 84%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_multi_element_array_string_numeric_element PASSED [ 85%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_query_object_mutation_with_numeric_key PASSED [ 85%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_path_string_numeric_serialization PASSED [ 86%]
+test/specs/openapi/test_checks.py::test_negative_data_rejection_path_string_numeric_serialization_with_other_negation PASSED [ 87%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_with_surrogate_chars_in_response PASSED [ 88%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[implicit-valid-cat] PASSED [ 89%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[implicit-valid-dog] PASSED [ 90%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[implicit-invalid-fish] PASSED [ 91%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[explicit-valid-feline] PASSED [ 92%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[explicit-and-implicit-valid-cat] PASSED [ 93%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[explicit-invalid-fish] PASSED [ 94%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[missing-property-skip] PASSED [ 95%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[no-property-name-skip] PASSED [ 96%]
+test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator_boolean_schema PASSED [ 97%]
+test/specs/openapi/test_checks.py::test_use_after_free_skips_when_delete_failed[server-crash] PASSED [ 98%]
+test/specs/openapi/test_checks.py::test_use_after_free_skips_when_delete_failed[not-found] PASSED [ 99%]
+test/specs/openapi/test_checks.py::test_use_after_free_fires_when_delete_succeeded PASSED [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: assert False is True
+     +  where False = has_only_additional_properties_in_non_body_parameters(Case(query={'key': 5, 'unknown': 3}))
+/testbed/test/specs/openapi/test_checks.py:315: AssertionError: assert False is True
+E   AssertionError: assert False is True
+     +  where False = has_only_additional_properties_in_non_body_parameters(Case(query={'key': 5, '': '0'}))
+/testbed/test/specs/openapi/test_checks.py:315: AssertionError: assert False is True
+==================================== PASSES ====================================
+____________ test_missing_required_header[/success-X-API-Key-1-200] ____________
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+____________ test_missing_required_header[/success-X-API-Key-1-406] ____________
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+____________ test_missing_required_header[/basic-Authorization-406] ____________
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+___________ test_missing_required_header[/success-Authorization-200] ___________
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+_______________ test_missing_required_header_default_accepts_401 _______________
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+_____________________ test_missing_required_accept_header ______________________
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+_ test_missing_required_authorization_if_provided_explicitly[--header=Authorization: ABC] _
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+_ test_missing_required_authorization_if_provided_explicitly[--auth=test:test] _
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+____________________ test_method_not_allowed[/success-get] _____________________
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+_____________________ test_method_not_allowed[/basic-post] _____________________
+----------------------------- Captured stdout call -----------------------------
+ * Serving Flask app 'test.apps.builders'
+ * Debug mode: off
+--------------------------- snapshot report summary ----------------------------
+6 snapshots passed.
+=========================== short test summary info ============================
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/123-lhs_vars0-/users/123-rhs_vars0-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/123-lhs_vars1-/users/456-rhs_vars1-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars2-/users/{user_id}-rhs_vars2-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars3-/users/{user_id}-rhs_vars3-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/user/{id}-lhs_vars4-/users/{id}-rhs_vars4-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/user/{id}-lhs_vars5-/users/{id}-rhs_vars5-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars6-/user/{id}-rhs_vars6-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars7-/user/{id}-rhs_vars7-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}/-lhs_vars8-/users/{id}-rhs_vars8-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}/-lhs_vars9-/users/{id}-rhs_vars9-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars10-/users/{id}/-rhs_vars10-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars11-/users/{id}/-rhs_vars11-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/-lhs_vars12-/users-rhs_vars12-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users-lhs_vars13-/users/-rhs_vars13-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[-lhs_vars14--rhs_vars14-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[-lhs_vars15-/-rhs_vars15-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/-lhs_vars16--rhs_vars16-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars17-/products/{id}-rhs_vars17-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars18-/users/{name}-rhs_vars18-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars19-/users/{id}/details-rhs_vars19-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars20-/users/{id}/details-rhs_vars20-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars21-/users/{id}/{name}-rhs_vars21-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars22-/users/{id}/{name}/{email}-rhs_vars22-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars23-/users/{id}/details-rhs_vars23-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars24-/users/{id}/details-rhs_vars24-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars25-/users/{id}/details-rhs_vars25-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars26-/users/{id}/details/view-rhs_vars26-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars27-/users/{id}/details/view-rhs_vars27-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars28-/users/{id}/details/view/edit-rhs_vars28-True]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/users/{id}-lhs_vars29-/users/{id}/details/view/edit-rhs_vars29-False]
+PASSED test/specs/openapi/test_checks.py::test_is_prefix_operation[/one/two/three/four/{id}-lhs_vars30-/users/{id}/details-rhs_vars30-False]
+PASSED test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs0-False]
+PASSED test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs1-False]
+PASSED test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs2-False]
+PASSED test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs3-False]
+PASSED test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs4-True]
+PASSED test/specs/openapi/test_checks.py::test_has_only_additional_properties_in_non_body_parameters[kwargs5-True]
+PASSED test/specs/openapi/test_checks.py::test_has_only_additional_properties_mutations_aware[real-body-mutation-still-denies]
+PASSED test/specs/openapi/test_checks.py::test_has_only_additional_properties_mutations_aware[real-path-mutation-still-denies]
+PASSED test/specs/openapi/test_checks.py::test_has_only_additional_properties_with_large_quantifier_pattern
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_passes_for_rejection_status_codes[405-method-not-allowed-passes]
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_passes_for_rejection_status_codes[409-conflict-passes]
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_passes_for_rejection_status_codes[200-still-flagged]
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_on_additional_properties
+PASSED test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-negative-None-None-True]
+PASSED test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[application/octet-stream-negative-None-None-True]
+PASSED test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[application/json-negative-None-None-False]
+PASSED test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-negative-negative-None-False]
+PASSED test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-negative-None-negative-False]
+PASSED test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-negative-negative-negative-False]
+PASSED test/specs/openapi/test_checks.py::test_body_negation_becomes_valid_after_serialization[text/plain-None-negative-None-False]
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_with_unspecified_method
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses0-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses1-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[300-expected_statuses2-True-True]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses3-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[299-expected_statuses4-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses5-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[500-expected_statuses6-True-True]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses7-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[201-expected_statuses8-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses9-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[402-expected_statuses10-True-True]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses11-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[300-expected_statuses12-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses13-True-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[500-expected_statuses14-True-True]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[200-expected_statuses15-False-False]
+PASSED test/specs/openapi/test_checks.py::test_positive_data_acceptance[400-expected_statuses16-False-False]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header[/success-X-API-Key-1-200]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header[/success-X-API-Key-1-406]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header[/basic-Authorization-406]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header[/success-Authorization-200]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header_default_accepts_401
+PASSED test/specs/openapi/test_checks.py::test_missing_required_accept_header
+PASSED test/specs/openapi/test_checks.py::test_missing_required_authorization_if_provided_explicitly[--header=Authorization: ABC]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_authorization_if_provided_explicitly[--auth=test:test]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[400-False]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[401-False]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[403-False]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[406-False]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[422-False]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[200-True]
+PASSED test/specs/openapi/test_checks.py::test_missing_required_header_default_statuses[500-True]
+PASSED test/specs/openapi/test_checks.py::test_method_not_allowed[/success-get]
+PASSED test/specs/openapi/test_checks.py::test_method_not_allowed[/basic-post]
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_single_element_array_serialization
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_multi_element_array_with_valid_element
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_multi_element_array_string_numeric_element
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_query_object_mutation_with_numeric_key
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_path_string_numeric_serialization
+PASSED test/specs/openapi/test_checks.py::test_negative_data_rejection_path_string_numeric_serialization_with_other_negation
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_with_surrogate_chars_in_response
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[implicit-valid-cat]
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[implicit-valid-dog]
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[implicit-invalid-fish]
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[explicit-valid-feline]
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[explicit-and-implicit-valid-cat]
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[explicit-invalid-fish]
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[missing-property-skip]
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator[no-property-name-skip]
+PASSED test/specs/openapi/test_checks.py::test_response_schema_conformance_discriminator_boolean_schema
+PASSED test/specs/openapi/test_checks.py::test_use_after_free_skips_when_delete_failed[server-crash]
+PASSED test/specs/openapi/test_checks.py::test_use_after_free_skips_when_delete_failed[not-found]
+PASSED test/specs/openapi/test_checks.py::test_use_after_free_fires_when_delete_succeeded
+FAILED test/specs/openapi/test_checks.py::test_has_only_additional_properties_mutations_aware[phantom-path-negation-suppresses]
+FAILED test/specs/openapi/test_checks.py::test_has_only_additional_properties_mutations_aware[empty-name-query-extra-suppresses]
+======================== 2 failed, 105 passed in 9.33s =========================
+Updated 1 path from 61baa382
+SWE-rebench results:
+FAILED

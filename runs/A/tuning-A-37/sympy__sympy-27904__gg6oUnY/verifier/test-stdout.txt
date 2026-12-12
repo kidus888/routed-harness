@@ -1,0 +1,403 @@
+Updated 0 paths from d0e226f293
+============================= test session starts ==============================
+collecting ... collected 197 items / 1 deselected / 196 selected
+
+sympy/matrices/tests/test_matrices.py::test_args PASSED                  [  0%]
+sympy/matrices/tests/test_matrices.py::test_deprecated_mat_smat PASSED   [  1%]
+sympy/matrices/tests/test_matrices.py::test_division PASSED              [  1%]
+sympy/matrices/tests/test_matrices.py::test_sum PASSED                   [  2%]
+sympy/matrices/tests/test_matrices.py::test_abs PASSED                   [  2%]
+sympy/matrices/tests/test_matrices.py::test_addition PASSED              [  3%]
+sympy/matrices/tests/test_matrices.py::test_fancy_index_matrix PASSED    [  3%]
+sympy/matrices/tests/test_matrices.py::test_multiplication PASSED        [  4%]
+sympy/matrices/tests/test_matrices.py::test_multiplication_inf_zero PASSED [  4%]
+sympy/matrices/tests/test_matrices.py::test_power PASSED                 [  5%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_1 PASSED [  5%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_2 PASSED [  6%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_3 PASSED [  6%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_4 PASSED [  7%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_5 PASSED [  7%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_6 PASSED [  8%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_7 PASSED [  8%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_8 PASSED [  9%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_9 PASSED [  9%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_10 PASSED [ 10%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_11 PASSED [ 10%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_12 PASSED [ 11%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_13 PASSED [ 11%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_14 PASSED [ 12%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_15 PASSED [ 12%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_16 PASSED [ 13%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_17 PASSED [ 13%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_18 PASSED [ 14%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_19 PASSED [ 14%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_20 PASSED [ 15%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_21 PASSED [ 15%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_22 PASSED [ 16%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_23 PASSED [ 16%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_24 PASSED [ 17%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_25 PASSED [ 17%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_26 PASSED [ 18%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_27 PASSED [ 18%]
+sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_28 PASSED [ 19%]
+sympy/matrices/tests/test_matrices.py::test_issue_16823 PASSED           [ 19%]
+sympy/matrices/tests/test_matrices.py::test_issue_18531 PASSED           [ 20%]
+sympy/matrices/tests/test_matrices.py::test_creation PASSED              [ 20%]
+sympy/matrices/tests/test_matrices.py::test_irregular_block PASSED       [ 21%]
+sympy/matrices/tests/test_matrices.py::test_tolist PASSED                [ 21%]
+sympy/matrices/tests/test_matrices.py::test_as_mutable PASSED            [ 22%]
+sympy/matrices/tests/test_matrices.py::test_slicing PASSED               [ 22%]
+sympy/matrices/tests/test_matrices.py::test_submatrix_assignment PASSED  [ 23%]
+sympy/matrices/tests/test_matrices.py::test_extract PASSED               [ 23%]
+sympy/matrices/tests/test_matrices.py::test_reshape PASSED               [ 24%]
+sympy/matrices/tests/test_matrices.py::test_applyfunc PASSED             [ 25%]
+sympy/matrices/tests/test_matrices.py::test_expand PASSED                [ 25%]
+sympy/matrices/tests/test_matrices.py::test_refine PASSED                [ 26%]
+sympy/matrices/tests/test_matrices.py::test_random PASSED                [ 26%]
+sympy/matrices/tests/test_matrices.py::test_inverse PASSED               [ 27%]
+sympy/matrices/tests/test_matrices.py::test_jacobian_hessian PASSED      [ 27%]
+sympy/matrices/tests/test_matrices.py::test_wronskian PASSED             [ 28%]
+sympy/matrices/tests/test_matrices.py::test_subs PASSED                  [ 28%]
+sympy/matrices/tests/test_matrices.py::test_xreplace PASSED              [ 29%]
+sympy/matrices/tests/test_matrices.py::test_simplify PASSED              [ 29%]
+sympy/matrices/tests/test_matrices.py::test_transpose PASSED             [ 30%]
+sympy/matrices/tests/test_matrices.py::test_conjugate PASSED             [ 30%]
+sympy/matrices/tests/test_matrices.py::test_conj_dirac PASSED            [ 31%]
+sympy/matrices/tests/test_matrices.py::test_trace PASSED                 [ 31%]
+sympy/matrices/tests/test_matrices.py::test_shape PASSED                 [ 32%]
+sympy/matrices/tests/test_matrices.py::test_col_row_op PASSED            [ 32%]
+sympy/matrices/tests/test_matrices.py::test_row_mult PASSED              [ 33%]
+sympy/matrices/tests/test_matrices.py::test_row_add PASSED               [ 33%]
+sympy/matrices/tests/test_matrices.py::test_zip_row_op PASSED            [ 34%]
+sympy/matrices/tests/test_matrices.py::test_issue_3950 PASSED            [ 34%]
+sympy/matrices/tests/test_matrices.py::test_issue_3981 PASSED            [ 35%]
+sympy/matrices/tests/test_matrices.py::test_evalf PASSED                 [ 35%]
+sympy/matrices/tests/test_matrices.py::test_is_symbolic PASSED           [ 36%]
+sympy/matrices/tests/test_matrices.py::test_is_upper PASSED              [ 36%]
+sympy/matrices/tests/test_matrices.py::test_is_lower PASSED              [ 37%]
+sympy/matrices/tests/test_matrices.py::test_is_nilpotent PASSED          [ 37%]
+sympy/matrices/tests/test_matrices.py::test_zeros_ones_fill PASSED       [ 38%]
+sympy/matrices/tests/test_matrices.py::test_empty_zeros PASSED           [ 38%]
+sympy/matrices/tests/test_matrices.py::test_issue_3749 PASSED            [ 39%]
+sympy/matrices/tests/test_matrices.py::test_inv_iszerofunc PASSED        [ 39%]
+sympy/matrices/tests/test_matrices.py::test_jacobian_metrics PASSED      [ 40%]
+sympy/matrices/tests/test_matrices.py::test_jacobian2 PASSED             [ 40%]
+sympy/matrices/tests/test_matrices.py::test_issue_4564 PASSED            [ 41%]
+sympy/matrices/tests/test_matrices.py::test_nonvectorJacobian PASSED     [ 41%]
+sympy/matrices/tests/test_matrices.py::test_vec PASSED                   [ 42%]
+sympy/matrices/tests/test_matrices.py::test_vech PASSED                  [ 42%]
+sympy/matrices/tests/test_matrices.py::test_diag PASSED                  [ 43%]
+sympy/matrices/tests/test_matrices.py::test_get_diag_blocks1 PASSED      [ 43%]
+sympy/matrices/tests/test_matrices.py::test_get_diag_blocks2 PASSED      [ 44%]
+sympy/matrices/tests/test_matrices.py::test_inv_block PASSED             [ 44%]
+sympy/matrices/tests/test_matrices.py::test_creation_args PASSED         [ 45%]
+sympy/matrices/tests/test_matrices.py::test_diagonal_symmetrical PASSED  [ 45%]
+sympy/matrices/tests/test_matrices.py::test_diagonalization PASSED       [ 46%]
+sympy/matrices/tests/test_matrices.py::test_issue_15887 PASSED           [ 46%]
+sympy/matrices/tests/test_matrices.py::test_jordan_form PASSED           [ 47%]
+sympy/matrices/tests/test_matrices.py::test_jordan_form_complex_issue_9274 PASSED [ 47%]
+sympy/matrices/tests/test_matrices.py::test_issue_10220 PASSED           [ 48%]
+sympy/matrices/tests/test_matrices.py::test_jordan_form_issue_15858 PASSED [ 48%]
+sympy/matrices/tests/test_matrices.py::test_Matrix_berkowitz_charpoly PASSED [ 49%]
+sympy/matrices/tests/test_matrices.py::test_exp_jordan_block PASSED      [ 50%]
+sympy/matrices/tests/test_matrices.py::test_exp PASSED                   [ 50%]
+sympy/matrices/tests/test_matrices.py::test_log PASSED                   [ 51%]
+sympy/matrices/tests/test_matrices.py::test_has PASSED                   [ 51%]
+sympy/matrices/tests/test_matrices.py::test_find_reasonable_pivot_naive_finds_guaranteed_nonzero1 PASSED [ 52%]
+sympy/matrices/tests/test_matrices.py::test_find_reasonable_pivot_naive_finds_guaranteed_nonzero2 PASSED [ 52%]
+sympy/matrices/tests/test_matrices.py::test_find_reasonable_pivot_naive_simplifies PASSED [ 53%]
+sympy/matrices/tests/test_matrices.py::test_errors PASSED                [ 53%]
+sympy/matrices/tests/test_matrices.py::test_len PASSED                   [ 54%]
+sympy/matrices/tests/test_matrices.py::test_integrate PASSED             [ 54%]
+sympy/matrices/tests/test_matrices.py::test_limit PASSED                 [ 55%]
+sympy/matrices/tests/test_matrices.py::test_diff PASSED                  [ 55%]
+sympy/matrices/tests/test_matrices.py::test_diff_by_matrix PASSED        [ 56%]
+sympy/matrices/tests/test_matrices.py::test_getattr PASSED               [ 56%]
+sympy/matrices/tests/test_matrices.py::test_hessenberg PASSED            [ 57%]
+sympy/matrices/tests/test_matrices.py::test_cholesky PASSED              [ 57%]
+sympy/matrices/tests/test_matrices.py::test_matrix_norm PASSED           [ 58%]
+sympy/matrices/tests/test_matrices.py::test_condition_number PASSED      [ 58%]
+sympy/matrices/tests/test_matrices.py::test_equality PASSED              [ 59%]
+sympy/matrices/tests/test_matrices.py::test_col_join PASSED              [ 59%]
+sympy/matrices/tests/test_matrices.py::test_row_insert PASSED            [ 60%]
+sympy/matrices/tests/test_matrices.py::test_col_insert PASSED            [ 60%]
+sympy/matrices/tests/test_matrices.py::test_normalized PASSED            [ 61%]
+sympy/matrices/tests/test_matrices.py::test_print_nonzero PASSED         [ 61%]
+sympy/matrices/tests/test_matrices.py::test_zeros_eye PASSED             [ 62%]
+sympy/matrices/tests/test_matrices.py::test_is_zero PASSED               [ 62%]
+sympy/matrices/tests/test_matrices.py::test_rotation_matrices PASSED     [ 63%]
+sympy/matrices/tests/test_matrices.py::test_DeferredVector PASSED        [ 63%]
+sympy/matrices/tests/test_matrices.py::test_DeferredVector_not_iterable PASSED [ 64%]
+sympy/matrices/tests/test_matrices.py::test_DeferredVector_Matrix PASSED [ 64%]
+sympy/matrices/tests/test_matrices.py::test_GramSchmidt PASSED           [ 65%]
+sympy/matrices/tests/test_matrices.py::test_casoratian PASSED            [ 65%]
+sympy/matrices/tests/test_matrices.py::test_zero_dimension_multiply PASSED [ 66%]
+sympy/matrices/tests/test_matrices.py::test_slice_issue_2884 PASSED      [ 66%]
+sympy/matrices/tests/test_matrices.py::test_slice_issue_3401 PASSED      [ 67%]
+sympy/matrices/tests/test_matrices.py::test_copyin PASSED                [ 67%]
+sympy/matrices/tests/test_matrices.py::test_invertible_check PASSED      [ 68%]
+sympy/matrices/tests/test_matrices.py::test_issue_3959 PASSED            [ 68%]
+sympy/matrices/tests/test_matrices.py::test_issue_5964 PASSED            [ 69%]
+sympy/matrices/tests/test_matrices.py::test_issue_7604 PASSED            [ 69%]
+sympy/matrices/tests/test_matrices.py::test_is_Identity PASSED           [ 70%]
+sympy/matrices/tests/test_matrices.py::test_dot PASSED                   [ 70%]
+sympy/matrices/tests/test_matrices.py::test_dual PASSED                  [ 71%]
+sympy/matrices/tests/test_matrices.py::test_anti_symmetric PASSED        [ 71%]
+sympy/matrices/tests/test_matrices.py::test_normalize_sort_diogonalization PASSED [ 72%]
+sympy/matrices/tests/test_matrices.py::test_issue_5321 PASSED            [ 72%]
+sympy/matrices/tests/test_matrices.py::test_issue_5320 PASSED            [ 73%]
+sympy/matrices/tests/test_matrices.py::test_issue_11944 PASSED           [ 73%]
+sympy/matrices/tests/test_matrices.py::test_cross PASSED                 [ 74%]
+sympy/matrices/tests/test_matrices.py::test_hat_vee PASSED               [ 75%]
+sympy/matrices/tests/test_matrices.py::test_hash PASSED                  [ 75%]
+sympy/matrices/tests/test_matrices.py::test_issue_3979 XFAIL             [ 76%]
+sympy/matrices/tests/test_matrices.py::test_adjoint PASSED               [ 76%]
+sympy/matrices/tests/test_matrices.py::test_adjoint_with_operator PASSED [ 77%]
+sympy/matrices/tests/test_matrices.py::test_simplify_immutable PASSED    [ 77%]
+sympy/matrices/tests/test_matrices.py::test_replace PASSED               [ 78%]
+sympy/matrices/tests/test_matrices.py::test_atoms PASSED                 [ 78%]
+sympy/matrices/tests/test_matrices.py::test_pinv PASSED                  [ 79%]
+sympy/matrices/tests/test_matrices.py::test_issue_7201 PASSED            [ 79%]
+sympy/matrices/tests/test_matrices.py::test_free_symbols PASSED          [ 80%]
+sympy/matrices/tests/test_matrices.py::test_from_ndarray SKIPPED (Nu...) [ 80%]
+sympy/matrices/tests/test_matrices.py::test_17522_numpy SKIPPED (Num...) [ 81%]
+sympy/matrices/tests/test_matrices.py::test_17522_mpmath PASSED          [ 81%]
+sympy/matrices/tests/test_matrices.py::test_17522_scipy SKIPPED (Sci...) [ 82%]
+sympy/matrices/tests/test_matrices.py::test_hermitian PASSED             [ 82%]
+sympy/matrices/tests/test_matrices.py::test_doit PASSED                  [ 83%]
+sympy/matrices/tests/test_matrices.py::test_issue_9457_9467_9876 PASSED  [ 83%]
+sympy/matrices/tests/test_matrices.py::test_issue_9422 PASSED            [ 84%]
+sympy/matrices/tests/test_matrices.py::test_issue_10770 PASSED           [ 84%]
+sympy/matrices/tests/test_matrices.py::test_issue_10658 PASSED           [ 85%]
+sympy/matrices/tests/test_matrices.py::test_opportunistic_simplification PASSED [ 85%]
+sympy/matrices/tests/test_matrices.py::test_partial_pivoting PASSED      [ 86%]
+sympy/matrices/tests/test_matrices.py::test_iszero_substitution PASSED   [ 86%]
+sympy/matrices/tests/test_matrices.py::test_issue_11238 PASSED           [ 87%]
+sympy/matrices/tests/test_matrices.py::test_as_real_imag PASSED          [ 87%]
+sympy/matrices/tests/test_matrices.py::test_deprecated PASSED            [ 88%]
+sympy/matrices/tests/test_matrices.py::test_issue_14489 PASSED           [ 88%]
+sympy/matrices/tests/test_matrices.py::test_issue_14943 SKIPPED (Num...) [ 89%]
+sympy/matrices/tests/test_matrices.py::test_case_6913 PASSED             [ 89%]
+sympy/matrices/tests/test_matrices.py::test_issue_11948 PASSED           [ 90%]
+sympy/matrices/tests/test_matrices.py::test_gramschmidt_conjugate_dot PASSED [ 90%]
+sympy/matrices/tests/test_matrices.py::test_issue_8207 PASSED            [ 91%]
+sympy/matrices/tests/test_matrices.py::test_func PASSED                  [ 91%]
+sympy/matrices/tests/test_matrices.py::test_issue_19809 PASSED           [ 92%]
+sympy/matrices/tests/test_matrices.py::test_issue_23276 PASSED           [ 92%]
+sympy/matrices/tests/test_matrices.py::test_columnspace_one PASSED       [ 93%]
+sympy/matrices/tests/test_matrices.py::test_rowspace PASSED              [ 93%]
+sympy/matrices/tests/test_matrices.py::test_nullspace_one PASSED         [ 94%]
+sympy/matrices/tests/test_matrices.py::test_row_op PASSED                [ 94%]
+sympy/matrices/tests/test_matrices.py::test_col_op PASSED                [ 95%]
+sympy/matrices/tests/test_matrices.py::test_is_echelon PASSED            [ 95%]
+sympy/matrices/tests/test_matrices.py::test_echelon_form PASSED          [ 96%]
+sympy/matrices/tests/test_matrices.py::test_rref PASSED                  [ 96%]
+sympy/matrices/tests/test_matrices.py::test_rref_rhs PASSED              [ 97%]
+sympy/matrices/tests/test_matrices.py::test_issue_17827 PASSED           [ 97%]
+sympy/matrices/tests/test_matrices.py::test_rank PASSED                  [ 98%]
+sympy/matrices/tests/test_matrices.py::test_issue_11434 PASSED           [ 98%]
+sympy/matrices/tests/test_matrices.py::test_rank_regression_from_so PASSED [ 99%]
+sympy/matrices/tests/test_matrices.py::test_issue_15872 PASSED           [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED sympy/matrices/tests/test_matrices.py::test_args
+PASSED sympy/matrices/tests/test_matrices.py::test_deprecated_mat_smat
+PASSED sympy/matrices/tests/test_matrices.py::test_division
+PASSED sympy/matrices/tests/test_matrices.py::test_sum
+PASSED sympy/matrices/tests/test_matrices.py::test_abs
+PASSED sympy/matrices/tests/test_matrices.py::test_addition
+PASSED sympy/matrices/tests/test_matrices.py::test_fancy_index_matrix
+PASSED sympy/matrices/tests/test_matrices.py::test_multiplication
+PASSED sympy/matrices/tests/test_matrices.py::test_multiplication_inf_zero
+PASSED sympy/matrices/tests/test_matrices.py::test_power
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_1
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_2
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_3
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_4
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_5
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_6
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_7
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_8
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_9
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_10
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_11
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_12
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_13
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_14
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_15
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_16
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_17
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_18
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_19
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_20
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_21
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_22
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_23
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_24
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_25
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_26
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_27
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17247_expression_blowup_28
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_16823
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_18531
+PASSED sympy/matrices/tests/test_matrices.py::test_creation
+PASSED sympy/matrices/tests/test_matrices.py::test_irregular_block
+PASSED sympy/matrices/tests/test_matrices.py::test_tolist
+PASSED sympy/matrices/tests/test_matrices.py::test_as_mutable
+PASSED sympy/matrices/tests/test_matrices.py::test_slicing
+PASSED sympy/matrices/tests/test_matrices.py::test_submatrix_assignment
+PASSED sympy/matrices/tests/test_matrices.py::test_extract
+PASSED sympy/matrices/tests/test_matrices.py::test_reshape
+PASSED sympy/matrices/tests/test_matrices.py::test_applyfunc
+PASSED sympy/matrices/tests/test_matrices.py::test_expand
+PASSED sympy/matrices/tests/test_matrices.py::test_refine
+PASSED sympy/matrices/tests/test_matrices.py::test_random
+PASSED sympy/matrices/tests/test_matrices.py::test_inverse
+PASSED sympy/matrices/tests/test_matrices.py::test_jacobian_hessian
+PASSED sympy/matrices/tests/test_matrices.py::test_wronskian
+PASSED sympy/matrices/tests/test_matrices.py::test_subs
+PASSED sympy/matrices/tests/test_matrices.py::test_xreplace
+PASSED sympy/matrices/tests/test_matrices.py::test_simplify
+PASSED sympy/matrices/tests/test_matrices.py::test_transpose
+PASSED sympy/matrices/tests/test_matrices.py::test_conjugate
+PASSED sympy/matrices/tests/test_matrices.py::test_conj_dirac
+PASSED sympy/matrices/tests/test_matrices.py::test_trace
+PASSED sympy/matrices/tests/test_matrices.py::test_shape
+PASSED sympy/matrices/tests/test_matrices.py::test_col_row_op
+PASSED sympy/matrices/tests/test_matrices.py::test_row_mult
+PASSED sympy/matrices/tests/test_matrices.py::test_row_add
+PASSED sympy/matrices/tests/test_matrices.py::test_zip_row_op
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_3950
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_3981
+PASSED sympy/matrices/tests/test_matrices.py::test_evalf
+PASSED sympy/matrices/tests/test_matrices.py::test_is_symbolic
+PASSED sympy/matrices/tests/test_matrices.py::test_is_upper
+PASSED sympy/matrices/tests/test_matrices.py::test_is_lower
+PASSED sympy/matrices/tests/test_matrices.py::test_is_nilpotent
+PASSED sympy/matrices/tests/test_matrices.py::test_zeros_ones_fill
+PASSED sympy/matrices/tests/test_matrices.py::test_empty_zeros
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_3749
+PASSED sympy/matrices/tests/test_matrices.py::test_inv_iszerofunc
+PASSED sympy/matrices/tests/test_matrices.py::test_jacobian_metrics
+PASSED sympy/matrices/tests/test_matrices.py::test_jacobian2
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_4564
+PASSED sympy/matrices/tests/test_matrices.py::test_nonvectorJacobian
+PASSED sympy/matrices/tests/test_matrices.py::test_vec
+PASSED sympy/matrices/tests/test_matrices.py::test_vech
+PASSED sympy/matrices/tests/test_matrices.py::test_diag
+PASSED sympy/matrices/tests/test_matrices.py::test_get_diag_blocks1
+PASSED sympy/matrices/tests/test_matrices.py::test_get_diag_blocks2
+PASSED sympy/matrices/tests/test_matrices.py::test_inv_block
+PASSED sympy/matrices/tests/test_matrices.py::test_creation_args
+PASSED sympy/matrices/tests/test_matrices.py::test_diagonal_symmetrical
+PASSED sympy/matrices/tests/test_matrices.py::test_diagonalization
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_15887
+PASSED sympy/matrices/tests/test_matrices.py::test_jordan_form
+PASSED sympy/matrices/tests/test_matrices.py::test_jordan_form_complex_issue_9274
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_10220
+PASSED sympy/matrices/tests/test_matrices.py::test_jordan_form_issue_15858
+PASSED sympy/matrices/tests/test_matrices.py::test_Matrix_berkowitz_charpoly
+PASSED sympy/matrices/tests/test_matrices.py::test_exp_jordan_block
+PASSED sympy/matrices/tests/test_matrices.py::test_exp
+PASSED sympy/matrices/tests/test_matrices.py::test_log
+PASSED sympy/matrices/tests/test_matrices.py::test_has
+PASSED sympy/matrices/tests/test_matrices.py::test_find_reasonable_pivot_naive_finds_guaranteed_nonzero1
+PASSED sympy/matrices/tests/test_matrices.py::test_find_reasonable_pivot_naive_finds_guaranteed_nonzero2
+PASSED sympy/matrices/tests/test_matrices.py::test_find_reasonable_pivot_naive_simplifies
+PASSED sympy/matrices/tests/test_matrices.py::test_errors
+PASSED sympy/matrices/tests/test_matrices.py::test_len
+PASSED sympy/matrices/tests/test_matrices.py::test_integrate
+PASSED sympy/matrices/tests/test_matrices.py::test_limit
+PASSED sympy/matrices/tests/test_matrices.py::test_diff
+PASSED sympy/matrices/tests/test_matrices.py::test_diff_by_matrix
+PASSED sympy/matrices/tests/test_matrices.py::test_getattr
+PASSED sympy/matrices/tests/test_matrices.py::test_hessenberg
+PASSED sympy/matrices/tests/test_matrices.py::test_cholesky
+PASSED sympy/matrices/tests/test_matrices.py::test_matrix_norm
+PASSED sympy/matrices/tests/test_matrices.py::test_condition_number
+PASSED sympy/matrices/tests/test_matrices.py::test_equality
+PASSED sympy/matrices/tests/test_matrices.py::test_col_join
+PASSED sympy/matrices/tests/test_matrices.py::test_row_insert
+PASSED sympy/matrices/tests/test_matrices.py::test_col_insert
+PASSED sympy/matrices/tests/test_matrices.py::test_normalized
+PASSED sympy/matrices/tests/test_matrices.py::test_print_nonzero
+PASSED sympy/matrices/tests/test_matrices.py::test_zeros_eye
+PASSED sympy/matrices/tests/test_matrices.py::test_is_zero
+PASSED sympy/matrices/tests/test_matrices.py::test_rotation_matrices
+PASSED sympy/matrices/tests/test_matrices.py::test_DeferredVector
+PASSED sympy/matrices/tests/test_matrices.py::test_DeferredVector_not_iterable
+PASSED sympy/matrices/tests/test_matrices.py::test_DeferredVector_Matrix
+PASSED sympy/matrices/tests/test_matrices.py::test_GramSchmidt
+PASSED sympy/matrices/tests/test_matrices.py::test_casoratian
+PASSED sympy/matrices/tests/test_matrices.py::test_zero_dimension_multiply
+PASSED sympy/matrices/tests/test_matrices.py::test_slice_issue_2884
+PASSED sympy/matrices/tests/test_matrices.py::test_slice_issue_3401
+PASSED sympy/matrices/tests/test_matrices.py::test_copyin
+PASSED sympy/matrices/tests/test_matrices.py::test_invertible_check
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_3959
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_5964
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_7604
+PASSED sympy/matrices/tests/test_matrices.py::test_is_Identity
+PASSED sympy/matrices/tests/test_matrices.py::test_dot
+PASSED sympy/matrices/tests/test_matrices.py::test_dual
+PASSED sympy/matrices/tests/test_matrices.py::test_anti_symmetric
+PASSED sympy/matrices/tests/test_matrices.py::test_normalize_sort_diogonalization
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_5321
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_5320
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_11944
+PASSED sympy/matrices/tests/test_matrices.py::test_cross
+PASSED sympy/matrices/tests/test_matrices.py::test_hat_vee
+PASSED sympy/matrices/tests/test_matrices.py::test_hash
+PASSED sympy/matrices/tests/test_matrices.py::test_adjoint
+PASSED sympy/matrices/tests/test_matrices.py::test_adjoint_with_operator
+PASSED sympy/matrices/tests/test_matrices.py::test_simplify_immutable
+PASSED sympy/matrices/tests/test_matrices.py::test_replace
+PASSED sympy/matrices/tests/test_matrices.py::test_atoms
+PASSED sympy/matrices/tests/test_matrices.py::test_pinv
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_7201
+PASSED sympy/matrices/tests/test_matrices.py::test_free_symbols
+PASSED sympy/matrices/tests/test_matrices.py::test_17522_mpmath
+PASSED sympy/matrices/tests/test_matrices.py::test_hermitian
+PASSED sympy/matrices/tests/test_matrices.py::test_doit
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_9457_9467_9876
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_9422
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_10770
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_10658
+PASSED sympy/matrices/tests/test_matrices.py::test_opportunistic_simplification
+PASSED sympy/matrices/tests/test_matrices.py::test_partial_pivoting
+PASSED sympy/matrices/tests/test_matrices.py::test_iszero_substitution
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_11238
+PASSED sympy/matrices/tests/test_matrices.py::test_as_real_imag
+PASSED sympy/matrices/tests/test_matrices.py::test_deprecated
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_14489
+PASSED sympy/matrices/tests/test_matrices.py::test_case_6913
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_11948
+PASSED sympy/matrices/tests/test_matrices.py::test_gramschmidt_conjugate_dot
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_8207
+PASSED sympy/matrices/tests/test_matrices.py::test_func
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_19809
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_23276
+PASSED sympy/matrices/tests/test_matrices.py::test_columnspace_one
+PASSED sympy/matrices/tests/test_matrices.py::test_rowspace
+PASSED sympy/matrices/tests/test_matrices.py::test_nullspace_one
+PASSED sympy/matrices/tests/test_matrices.py::test_row_op
+PASSED sympy/matrices/tests/test_matrices.py::test_col_op
+PASSED sympy/matrices/tests/test_matrices.py::test_is_echelon
+PASSED sympy/matrices/tests/test_matrices.py::test_echelon_form
+PASSED sympy/matrices/tests/test_matrices.py::test_rref
+PASSED sympy/matrices/tests/test_matrices.py::test_rref_rhs
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_17827
+PASSED sympy/matrices/tests/test_matrices.py::test_rank
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_11434
+PASSED sympy/matrices/tests/test_matrices.py::test_rank_regression_from_so
+PASSED sympy/matrices/tests/test_matrices.py::test_issue_15872
+SKIPPED [1] sympy/matrices/tests/test_matrices.py:2770: NumPy must be available to test creating matrices from ndarrays
+SKIPPED [1] sympy/matrices/tests/test_matrices.py:2788: NumPy must be available to test indexing matrixified NumPy ndarrays and matrices
+SKIPPED [1] sympy/matrices/tests/test_matrices.py:2815: SciPy must be available to test indexing matrixified SciPy sparse matrices
+SKIPPED [1] sympy/matrices/tests/test_matrices.py:3014: NumPy must be available to test creating matrices from ndarrays
+XFAIL sympy/matrices/tests/test_matrices.py::test_issue_3979
+=========== 191 passed, 4 skipped, 1 deselected, 1 xfailed in 21.82s ===========
+Updated 1 path from d0e226f293
+SWE-rebench results:
+PASSED

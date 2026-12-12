@@ -1,0 +1,198 @@
+Updated 0 paths from 7805dec
+============================= test session starts ==============================
+collecting ... collected 27 items
+
+tests/lsdb/io/test_to_hats.py::test_save_catalog PASSED                  [  3%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_initializes_upath_once ERROR [  7%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_default_columns PASSED  [ 11%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_default_nested_columns PASSED [ 14%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_shows_progress_bar ERROR [ 18%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_without_progress_bar ERROR [ 22%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_progress_bar_kwargs ERROR [ 25%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_empty_default_columns PASSED [ 29%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_with_npix_suffix FAILED [ 33%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_invalid_default_columns PASSED [ 37%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_invalid_default_nested_columns PASSED [ 40%]
+tests/lsdb/io/test_to_hats.py::test_save_crossmatch_catalog PASSED       [ 44%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_point_map PASSED        [ 48%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_overwrite PASSED        [ 51%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_when_catalog_is_empty PASSED [ 55%]
+tests/lsdb/io/test_to_hats.py::test_save_empty_catalog_no_error PASSED   [ 59%]
+tests/lsdb/io/test_to_hats.py::test_save_catalog_with_some_empty_partitions PASSED [ 62%]
+tests/lsdb/io/test_to_hats.py::test_resume_catalog_write PASSED          [ 66%]
+tests/lsdb/io/test_to_hats.py::test_resume_catalog_collection_write PASSED [ 70%]
+tests/lsdb/io/test_to_hats.py::test_resume_errors_with_different_catalog PASSED [ 74%]
+tests/lsdb/io/test_to_hats.py::test_resume_errors_with_different_hists_and_done PASSED [ 77%]
+tests/lsdb/io/test_to_hats.py::test_resume_errors_with_invalid_parquet PASSED [ 81%]
+tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_all_files_written PASSED [ 85%]
+tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_with_parquet_metadata_files_written PASSED [ 88%]
+tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_with_all_metadata_files_written PASSED [ 92%]
+tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_with_corrupted_metadata_files_written PASSED [ 96%]
+tests/lsdb/io/test_to_hats.py::test_resume_and_overwrite_catalog_write PASSED [100%]
+
+==================================== ERRORS ====================================
+__________ ERROR at setup of test_save_catalog_initializes_upath_once __________
+file /testbed/tests/lsdb/io/test_to_hats.py, line 70
+  def test_save_catalog_initializes_upath_once(small_sky_catalog, tmp_path, mocker):
+E       fixture 'mocker' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cone_search_expected, cone_search_expected_dir, cone_search_margin_expected, doctest_namespace, helpers, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, sm_all_sky_df, small_sky_catalog, small_sky_dir, small_sky_hats_catalog, small_sky_healpix13_dir, small_sky_left_xmatch_catalog, small_sky_left_xmatch_dir, small_sky_no_metadata_dir, small_sky_npix_alt_suffix_dir, small_sky_npix_alt_suffix_hats_catalog, small_sky_npix_as_dir_dir, small_sky_npix_as_dir_hats_catalog, small_sky_order1_catalog, small_sky_order1_collection_catalog, small_sky_order1_collection_dir, small_sky_order1_custom_tree_dir, small_sky_order1_default_cols_catalog, small_sky_order1_default_cols_dir, small_sky_order1_df, small_sky_order1_dir, small_sky_order1_hats_catalog, small_sky_order1_id_index_dir, small_sky_order1_margin_1deg_catalog, small_sky_order1_margin_1deg_dir, small_sky_order1_margin_2deg_catalog, small_sky_order1_margin_2deg_dir, small_sky_order1_no_pandas_dir, small_sky_order1_source_band_index_dir, small_sky_order1_source_collection_catalog, small_sky_order1_source_collection_dir, small_sky_order1_source_dir, small_sky_order1_source_margin_catalog, small_sky_order1_source_margin_dir, small_sky_order1_source_object_id_index_dir, small_sky_order1_source_with_margin, small_sky_order3_source_margin_catalog, small_sky_source_catalog, small_sky_source_df, small_sky_source_dir, small_sky_source_margin_catalog, small_sky_to_o1source_catalog, small_sky_to_order1_source_dir, small_sky_to_xmatch_catalog, small_sky_to_xmatch_dir, small_sky_with_nested_sources, small_sky_with_nested_sources_dir, small_sky_with_nested_sources_margin_dir, small_sky_with_nested_sources_with_margin, small_sky_xmatch_catalog, small_sky_xmatch_dir, small_sky_xmatch_margin_catalog, small_sky_xmatch_margin_dir, small_sky_xmatch_with_margin, subtests, test_data_dir, test_dataset, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, xmatch_correct, xmatch_correct_002_005, xmatch_correct_005, xmatch_correct_05_2_3n_margin, xmatch_correct_3n_2t, xmatch_correct_3n_2t_negative, xmatch_correct_3n_2t_no_margin, xmatch_expected_dir, xmatch_mock
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/testbed/tests/lsdb/io/test_to_hats.py:70
+____________ ERROR at setup of test_save_catalog_shows_progress_bar ____________
+file /testbed/tests/lsdb/io/test_to_hats.py, line 115
+  def test_save_catalog_shows_progress_bar(small_sky_catalog, tmp_path, mocker):
+E       fixture 'mocker' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cone_search_expected, cone_search_expected_dir, cone_search_margin_expected, doctest_namespace, helpers, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, sm_all_sky_df, small_sky_catalog, small_sky_dir, small_sky_hats_catalog, small_sky_healpix13_dir, small_sky_left_xmatch_catalog, small_sky_left_xmatch_dir, small_sky_no_metadata_dir, small_sky_npix_alt_suffix_dir, small_sky_npix_alt_suffix_hats_catalog, small_sky_npix_as_dir_dir, small_sky_npix_as_dir_hats_catalog, small_sky_order1_catalog, small_sky_order1_collection_catalog, small_sky_order1_collection_dir, small_sky_order1_custom_tree_dir, small_sky_order1_default_cols_catalog, small_sky_order1_default_cols_dir, small_sky_order1_df, small_sky_order1_dir, small_sky_order1_hats_catalog, small_sky_order1_id_index_dir, small_sky_order1_margin_1deg_catalog, small_sky_order1_margin_1deg_dir, small_sky_order1_margin_2deg_catalog, small_sky_order1_margin_2deg_dir, small_sky_order1_no_pandas_dir, small_sky_order1_source_band_index_dir, small_sky_order1_source_collection_catalog, small_sky_order1_source_collection_dir, small_sky_order1_source_dir, small_sky_order1_source_margin_catalog, small_sky_order1_source_margin_dir, small_sky_order1_source_object_id_index_dir, small_sky_order1_source_with_margin, small_sky_order3_source_margin_catalog, small_sky_source_catalog, small_sky_source_df, small_sky_source_dir, small_sky_source_margin_catalog, small_sky_to_o1source_catalog, small_sky_to_order1_source_dir, small_sky_to_xmatch_catalog, small_sky_to_xmatch_dir, small_sky_with_nested_sources, small_sky_with_nested_sources_dir, small_sky_with_nested_sources_margin_dir, small_sky_with_nested_sources_with_margin, small_sky_xmatch_catalog, small_sky_xmatch_dir, small_sky_xmatch_margin_catalog, small_sky_xmatch_margin_dir, small_sky_xmatch_with_margin, subtests, test_data_dir, test_dataset, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, xmatch_correct, xmatch_correct_002_005, xmatch_correct_005, xmatch_correct_05_2_3n_margin, xmatch_correct_3n_2t, xmatch_correct_3n_2t_negative, xmatch_correct_3n_2t_no_margin, xmatch_expected_dir, xmatch_mock
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/testbed/tests/lsdb/io/test_to_hats.py:115
+___________ ERROR at setup of test_save_catalog_without_progress_bar ___________
+file /testbed/tests/lsdb/io/test_to_hats.py, line 142
+  def test_save_catalog_without_progress_bar(small_sky_catalog, tmp_path, mocker):
+E       fixture 'mocker' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cone_search_expected, cone_search_expected_dir, cone_search_margin_expected, doctest_namespace, helpers, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, sm_all_sky_df, small_sky_catalog, small_sky_dir, small_sky_hats_catalog, small_sky_healpix13_dir, small_sky_left_xmatch_catalog, small_sky_left_xmatch_dir, small_sky_no_metadata_dir, small_sky_npix_alt_suffix_dir, small_sky_npix_alt_suffix_hats_catalog, small_sky_npix_as_dir_dir, small_sky_npix_as_dir_hats_catalog, small_sky_order1_catalog, small_sky_order1_collection_catalog, small_sky_order1_collection_dir, small_sky_order1_custom_tree_dir, small_sky_order1_default_cols_catalog, small_sky_order1_default_cols_dir, small_sky_order1_df, small_sky_order1_dir, small_sky_order1_hats_catalog, small_sky_order1_id_index_dir, small_sky_order1_margin_1deg_catalog, small_sky_order1_margin_1deg_dir, small_sky_order1_margin_2deg_catalog, small_sky_order1_margin_2deg_dir, small_sky_order1_no_pandas_dir, small_sky_order1_source_band_index_dir, small_sky_order1_source_collection_catalog, small_sky_order1_source_collection_dir, small_sky_order1_source_dir, small_sky_order1_source_margin_catalog, small_sky_order1_source_margin_dir, small_sky_order1_source_object_id_index_dir, small_sky_order1_source_with_margin, small_sky_order3_source_margin_catalog, small_sky_source_catalog, small_sky_source_df, small_sky_source_dir, small_sky_source_margin_catalog, small_sky_to_o1source_catalog, small_sky_to_order1_source_dir, small_sky_to_xmatch_catalog, small_sky_to_xmatch_dir, small_sky_with_nested_sources, small_sky_with_nested_sources_dir, small_sky_with_nested_sources_margin_dir, small_sky_with_nested_sources_with_margin, small_sky_xmatch_catalog, small_sky_xmatch_dir, small_sky_xmatch_margin_catalog, small_sky_xmatch_margin_dir, small_sky_xmatch_with_margin, subtests, test_data_dir, test_dataset, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, xmatch_correct, xmatch_correct_002_005, xmatch_correct_005, xmatch_correct_05_2_3n_margin, xmatch_correct_3n_2t, xmatch_correct_3n_2t_negative, xmatch_correct_3n_2t_no_margin, xmatch_expected_dir, xmatch_mock
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/testbed/tests/lsdb/io/test_to_hats.py:142
+___________ ERROR at setup of test_save_catalog_progress_bar_kwargs ____________
+file /testbed/tests/lsdb/io/test_to_hats.py, line 151
+  def test_save_catalog_progress_bar_kwargs(small_sky_catalog, tmp_path, mocker):
+E       fixture 'mocker' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, cone_search_expected, cone_search_expected_dir, cone_search_margin_expected, doctest_namespace, helpers, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, sm_all_sky_df, small_sky_catalog, small_sky_dir, small_sky_hats_catalog, small_sky_healpix13_dir, small_sky_left_xmatch_catalog, small_sky_left_xmatch_dir, small_sky_no_metadata_dir, small_sky_npix_alt_suffix_dir, small_sky_npix_alt_suffix_hats_catalog, small_sky_npix_as_dir_dir, small_sky_npix_as_dir_hats_catalog, small_sky_order1_catalog, small_sky_order1_collection_catalog, small_sky_order1_collection_dir, small_sky_order1_custom_tree_dir, small_sky_order1_default_cols_catalog, small_sky_order1_default_cols_dir, small_sky_order1_df, small_sky_order1_dir, small_sky_order1_hats_catalog, small_sky_order1_id_index_dir, small_sky_order1_margin_1deg_catalog, small_sky_order1_margin_1deg_dir, small_sky_order1_margin_2deg_catalog, small_sky_order1_margin_2deg_dir, small_sky_order1_no_pandas_dir, small_sky_order1_source_band_index_dir, small_sky_order1_source_collection_catalog, small_sky_order1_source_collection_dir, small_sky_order1_source_dir, small_sky_order1_source_margin_catalog, small_sky_order1_source_margin_dir, small_sky_order1_source_object_id_index_dir, small_sky_order1_source_with_margin, small_sky_order3_source_margin_catalog, small_sky_source_catalog, small_sky_source_df, small_sky_source_dir, small_sky_source_margin_catalog, small_sky_to_o1source_catalog, small_sky_to_order1_source_dir, small_sky_to_xmatch_catalog, small_sky_to_xmatch_dir, small_sky_with_nested_sources, small_sky_with_nested_sources_dir, small_sky_with_nested_sources_margin_dir, small_sky_with_nested_sources_with_margin, small_sky_xmatch_catalog, small_sky_xmatch_dir, small_sky_xmatch_margin_catalog, small_sky_xmatch_margin_dir, small_sky_xmatch_with_margin, subtests, test_data_dir, test_dataset, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory, xmatch_correct, xmatch_correct_002_005, xmatch_correct_005, xmatch_correct_05_2_3n_margin, xmatch_correct_3n_2t, xmatch_correct_3n_2t_negative, xmatch_correct_3n_2t_no_margin, xmatch_expected_dir, xmatch_mock
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/testbed/tests/lsdb/io/test_to_hats.py:151
+=================================== FAILURES ===================================
+E   TypeError: __cinit__() got an unexpected keyword argument 'npix_suffix'
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog:  12%|█▎        | 1/8 [00:00<00:00, 139.09it/s]
+pyarrow/_parquet.pyx:2354: TypeError: __cinit__() got an unexpected keyword argument 'npix_suffix'
+=============================== warnings summary ===============================
+tests/lsdb/io/test_to_hats.py::test_save_crossmatch_catalog
+  /testbed/src/lsdb/catalog/catalog.py:383: FutureWarning: The default suffix behavior will change from applying suffixes to all columns to only applying suffixes to overlapping columns in a future release.To maintain the current behavior, explicitly set `suffix_method='all_columns'`. To change to the new behavior, set `suffix_method='overlapping_columns'`.
+    warnings.warn(
+
+tests/lsdb/io/test_to_hats.py::test_save_crossmatch_catalog
+  /testbed/src/lsdb/dask/crossmatch_catalog_data.py:353: RuntimeWarning: Right catalog does not have a margin cache. Results may be incomplete and/or inaccurate.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+______________________________ test_save_catalog _______________________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/2 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 2/2 [00:00<00:00, 28.31it/s]
+Computing Catalog:   0%|          | 0/3 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 3/3 [00:00<00:00, 577.38it/s]
+______________________ test_save_catalog_default_columns _______________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog:  25%|██▌       | 2/8 [00:00<00:00, 11.75it/s]Writing Catalog:  50%|█████     | 4/8 [00:00<00:00, 14.40it/s]Writing Catalog:  75%|███████▌  | 6/8 [00:00<00:00, 15.27it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 15.41it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 14.90it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog:  31%|███       | 4/13 [00:00<00:00, 37.80it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 72.22it/s]
+Computing Catalog:   0%|          | 0/17 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 17/17 [00:00<00:00, 356.41it/s]
+___________________ test_save_catalog_default_nested_columns ___________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog:  75%|███████▌  | 6/8 [00:00<00:00, 58.59it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 61.25it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 335.23it/s]
+Computing Catalog:   0%|          | 0/17 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 17/17 [00:00<00:00, 345.01it/s]
+___________________ test_save_catalog_empty_default_columns ____________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 171.51it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 666.19it/s]
+__________________ test_save_catalog_invalid_default_columns ___________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 205.39it/s]
+_______________ test_save_catalog_invalid_default_nested_columns _______________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog:  62%|██████▎   | 5/8 [00:00<00:00, 48.57it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 45.08it/s]
+_________________________ test_save_crossmatch_catalog _________________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/24 [00:00<?, ?it/s]Writing Catalog:  96%|█████████▌| 23/24 [00:00<00:00, 210.63it/s]Writing Catalog: 100%|██████████| 24/24 [00:00<00:00, 208.13it/s]
+Computing Catalog:   0%|          | 0/10 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 10/10 [00:00<00:00, 519.48it/s]
+Computing Catalog:   0%|          | 0/35 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 35/35 [00:00<00:00, 463.75it/s]
+_________________________ test_save_catalog_point_map __________________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/512 [00:00<?, ?it/s]Writing Catalog:  12%|█▏        | 60/512 [00:00<00:00, 589.61it/s]Writing Catalog:  23%|██▎       | 119/512 [00:00<00:00, 581.21it/s]Writing Catalog:  35%|███▌      | 180/512 [00:00<00:00, 580.94it/s]Writing Catalog:  47%|████▋     | 240/512 [00:00<00:00, 580.50it/s]Writing Catalog:  58%|█████▊    | 299/512 [00:00<00:00, 579.53it/s]Writing Catalog:  70%|██████▉   | 357/512 [00:00<00:00, 556.71it/s]Writing Catalog:  81%|████████  | 413/512 [00:00<00:00, 521.05it/s]Writing Catalog:  91%|█████████ | 466/512 [00:00<00:00, 517.17it/s]Writing Catalog: 100%|██████████| 512/512 [00:00<00:00, 540.57it/s]
+_________________________ test_save_catalog_overwrite __________________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/2 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 2/2 [00:00<00:00, 10.54it/s]Writing Catalog: 100%|██████████| 2/2 [00:00<00:00, 10.53it/s]
+Writing Catalog:   0%|          | 0/2 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 2/2 [00:00<00:00, 65.91it/s]
+___________________ test_save_catalog_when_catalog_is_empty ____________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/2 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 2/2 [00:00<00:00, 228.54it/s]
+_______________________ test_save_empty_catalog_no_error _______________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/2 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 2/2 [00:00<00:00, 290.67it/s]
+Computing Catalog:   0%|          | 0/4 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 4/4 [00:00<00:00, 493.55it/s]
+Computing Catalog:   0%|          | 0/1 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 1/1 [00:00<00:00, 2504.06it/s]
+_________________ test_save_catalog_with_some_empty_partitions _________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/4 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 4/4 [00:00<00:00, 191.24it/s]
+__________________________ test_resume_catalog_write ___________________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/4 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 4/4 [00:00<00:00, 169.95it/s]
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 172.07it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 569.47it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 443.46it/s]
+_____________________ test_resume_catalog_collection_write _____________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/4 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 4/4 [00:00<00:00, 157.73it/s]
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 180.67it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 550.22it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 585.94it/s]
+___________________ test_resume_errors_with_invalid_parquet ____________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/4 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 4/4 [00:00<00:00, 158.91it/s]
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 188.04it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 526.88it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 568.09it/s]
+_________________ test_resume_catalog_write_all_files_written __________________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 168.11it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 413.81it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 429.63it/s]
+________ test_resume_catalog_write_with_parquet_metadata_files_written _________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 137.68it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 539.53it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 527.63it/s]
+__________ test_resume_catalog_write_with_all_metadata_files_written ___________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 148.31it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 517.81it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 549.66it/s]
+_______ test_resume_catalog_write_with_corrupted_metadata_files_written ________
+----------------------------- Captured stderr call -----------------------------
+Writing Catalog:   0%|          | 0/8 [00:00<?, ?it/s]Writing Catalog: 100%|██████████| 8/8 [00:00<00:00, 173.04it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 561.49it/s]
+Computing Catalog:   0%|          | 0/13 [00:00<?, ?it/s]Computing Catalog: 100%|██████████| 13/13 [00:00<00:00, 563.45it/s]
+=========================== short test summary info ============================
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog_default_columns
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog_default_nested_columns
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog_empty_default_columns
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog_invalid_default_columns
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog_invalid_default_nested_columns
+PASSED tests/lsdb/io/test_to_hats.py::test_save_crossmatch_catalog
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog_point_map
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog_overwrite
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog_when_catalog_is_empty
+PASSED tests/lsdb/io/test_to_hats.py::test_save_empty_catalog_no_error
+PASSED tests/lsdb/io/test_to_hats.py::test_save_catalog_with_some_empty_partitions
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_catalog_write
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_catalog_collection_write
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_errors_with_different_catalog
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_errors_with_different_hists_and_done
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_errors_with_invalid_parquet
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_all_files_written
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_with_parquet_metadata_files_written
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_with_all_metadata_files_written
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_catalog_write_with_corrupted_metadata_files_written
+PASSED tests/lsdb/io/test_to_hats.py::test_resume_and_overwrite_catalog_write
+ERROR tests/lsdb/io/test_to_hats.py::test_save_catalog_initializes_upath_once
+ERROR tests/lsdb/io/test_to_hats.py::test_save_catalog_shows_progress_bar
+ERROR tests/lsdb/io/test_to_hats.py::test_save_catalog_without_progress_bar
+ERROR tests/lsdb/io/test_to_hats.py::test_save_catalog_progress_bar_kwargs
+FAILED tests/lsdb/io/test_to_hats.py::test_save_catalog_with_npix_suffix - Ty...
+============= 1 failed, 22 passed, 2 warnings, 4 errors in 20.37s ==============
+Updated 1 path from 7805dec
+SWE-rebench results:
+FAILED

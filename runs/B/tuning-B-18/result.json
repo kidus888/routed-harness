@@ -1,0 +1,44 @@
+{
+    "schema_version": 1,
+    "id": "83f35e42-de3b-44dd-a9f4-a9b81a20ebb6",
+    "started_at": "2026-12-12T09:29:05.403900",
+    "updated_at": "2026-12-12T10:19:30.829702",
+    "finished_at": "2026-12-12T10:19:30.829702",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "routed-pi__poolside/laguna-xs-2.1__swe-rebench/swe-rebench-leaderboard": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "valohai__valohai-cli-321__Cx6hs8G"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "valohai__valohai-cli-321__Cx6hs8G"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 6321572,
+        "n_cache_tokens": 6116112,
+        "n_output_tokens": 46053,
+        "cost_usd": null
+    }
+}

@@ -1,0 +1,21 @@
+Skipping image OS validation for hb__f916c0323cf3fe173dd1e6b3e9a355dd: docker inspect returned 1
+Running command: set -euo pipefail; mkdir -p ~/.nvm && ln -sfn /opt/pi-runtime/nvm.sh ~/.nvm/nvm.sh && . ~/.nvm/nvm.sh && node --version && pi --version
+Command outputs captured
+Running command: mkdir -p /installed-agent/routed-harness
+Command outputs captured
+Running command: . ~/.nvm/nvm.sh; cd /installed-agent/routed-harness/plugin && if [ -f /opt/pi-runtime/plugin/package-lock.sha256 ] && [ "$(sha256sum package-lock.json | cut -d' ' -f1)" = "$(cat /opt/pi-runtime/plugin/package-lock.sha256)" ]; then cp -R /opt/pi-runtime/plugin/node_modules ./node_modules; else npm ci --omit=dev --ignore-scripts --no-audit --no-fund; fi && mkdir -p ~/.pi/agent && printf '%s\n' '{"cacheWarming": "off", "retry": {"enabled": true, "maxRetries": 8, "baseDelayMs": 2000, "maxAgentDelayMs": 60000}}' > ~/.pi/agent/settings.json
+Command outputs captured
+Running command: pi_instruction_06c8dd3e839f4c268f8546ffd622a659="$PI_INSTRUCTION_06C8DD3E839F4C268F8546FFD622A659"; unset PI_INSTRUCTION_06C8DD3E839F4C268F8546FFD622A659; . ~/.nvm/nvm.sh; mkdir -p /logs/agent/pi/sessions && { status=$(exec 3>&1; { printf "%s" "$pi_instruction_06c8dd3e839f4c268f8546ffd622a659" | pi --print --mode json --session-dir /logs/agent/pi/sessions --provider nvidia --model poolside/laguna-xs-2.1 --extension /installed-agent/routed-harness/plugin/src/index.ts 3>&- 2>&1; echo "$?" >&3; } | node -e 'const fs = require("node:fs");
+const lines = require("node:readline").createInterface({
+    input: process.stdin, crlfDelay: Infinity,
+});
+lines.on("line", line => {
+    let type;
+    try { type = JSON.parse(line)?.type; } catch { /* plain-text diagnostic */ }
+    if (type !== "message_update" && type !== "tool_execution_update") {
+        fs.writeFileSync(1, line + "\n");
+    }
+});' 3>&- > /logs/agent/pi.txt) || status=$?; if [ "$status" != 0 ]; then tail -c 8192 /logs/agent/pi.txt >&2; exit "${status:-1}"; fi; }
+Command outputs captured
+Wrote Pi trajectory to runs/B/tuning-B-30/hdmf-dev__hdmf-1374__CAVu2nE/agent/trajectory.json
+Collecting main service artifacts
