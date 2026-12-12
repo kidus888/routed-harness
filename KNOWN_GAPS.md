@@ -14,12 +14,23 @@ item says where it shows and what it changes.
    the tuning set was drawn from (`TUNING.md`). So they test the policy on unseen tasks, not on newer
    ones.
 3. **Fewer repeats than the brief asks.** The brief asks for A and the best configuration three
-   times per tuning task. The NVIDIA free API's rate limits and one laptop allowed about one valid
-   trial per task and configuration. Intervals in `RESULTS.md` are over tasks, with each task's
+   times per tuning task. The NVIDIA free API's rate limits and one laptop allowed at most one valid
+   trial per task and configuration for almost every task, and not every task: A has valid tuning
+   trials on 9 of the 20 tasks, D on 14, E on 15, B on 4, F on all 10 of its subset (`RESULTS.md`).
+   D's astropy and hdmf trials hit 429s on all three tries. Intervals in `RESULTS.md` are over tasks, with each task's
    trials averaged.
 4. **Configuration C (pi-jev-router) was not run.** It is optional in the brief.
-5. **Configuration F ran on fewer than 10 tasks, or not at all** (see `RESULTS.md` for what ran).
-   F was added to `scripts/run_config.py` on 2026-12-11, after the frozen tag.
+5. **Configuration F is a different agent, not only a different harness around the same model.**
+   F runs mini-swe-agent 2.4.6 (LiteLLM 1.113.2) with A's model on the 10 tasks in
+   `tasks/f-subset.txt` (all 10 have a valid trial; `RESULTS.md`). It differs from A in
+   more than the plugin: its only tool is bash (Pi has read, edit and write tools), its prompts are
+   its own, and LiteLLM retries a 429 on its own schedule rather than Pi's 8 retries with waits of up
+   to 60 s, so F and A met NVIDIA's rate limit differently. F was added to `scripts/run_config.py` on
+   2026-12-11, after the frozen tag (the plugin, policy and config are unchanged). To fit Harbor's
+   18-minute setup limit, F's containers mount the host's uv 0.13.5 binary and a uv cache shared
+   between F's trials (`F_UV_CACHE_DIR`); setup still timed out once (tuning F-03, flax, 1080 s; its
+   retry took 249 s). An F trial that hits the 50-minute limit leaves no trajectory, so it has no
+   token or latency data.
 6. **The injection test ran with a turn cap of 8** (`--ak max_turns=8`), so its pass/fail results
    say little; only its routing decisions matter.
 7. **Configurations did not run under identical conditions.** The runs shared one laptop (4 CPUs)
@@ -31,11 +42,16 @@ item says where it shows and what it changes.
    A, routing is off, so the plugin only records usage; the model, effort and prompts are the same.
    All D and held-out runs used plugin 0.2.1 and policy 1.2.0.
 
-9. **A trial Harbor ended with an exception counts as invalid and is re-run, whatever the cause.**
-   That includes `AgentTimeoutError` (A-07, flax): the agent ran past the task's time limit, which
-   429 waits may explain but a slow agent could too. The rule was set before the tuning runs and
-   applies to every configuration (`scripts/analysis/trial_health.py`); invalid trials are listed in
-   `FAILURES.md`.
+9. **The rule for agent timeouts changed during the held-out runs.** Until 2026-12-11 about 19:30
+   UTC, every trial Harbor ended with an exception was invalid and re-run, including
+   `AgentTimeoutError` (the agent still working at the task's 50-minute limit). By then five such
+   trials had happened (held-out copier twice for A and once for D, tuning flax for A, tuning sparse
+   for E), and every one had passed the tests. Re-running them used 50 minutes a try and would
+   have left A without a copier result. With the user's approval, a timed-out trial now counts at
+   Harbor's reward unless the session also ended on an infrastructure error. The new rule treats
+   every configuration alike, but it was chosen after these outcomes were seen. `RESULTS.md` gives
+   the pass rates under both rules. Agent time includes 429 waits and slower test runs when four
+   containers share 4 CPUs, so a timeout is partly an effect of this machine.
 
 ## Costs
 
@@ -63,31 +79,42 @@ item says where it shows and what it changes.
     links such as `github.com/…/security/advisories`. That raises the tier when it need not (the safe
     direction, at a cost). It also means a task that names no path but is about authentication gets
     no floor until the agent touches such a path.
-16. **The small model sometimes writes a tool call as text.** Pi then takes it as the final answer
-    and ends the run (D-05, `FAILURES.md`). The plugin does not detect it. Routing more calls to the
-    small model raises the risk.
-17. **The step-down rule depends on visible tests.** If the agent never runs the tests,
+16. **The small model sometimes writes a tool call as text, and the run ends.** Pi takes such a
+   reply as the final answer. It ended 8 trials, all on the small model: 4 of D's 32 (three of
+   them held-out tasks), 2 of B's 5 and 2 of E's 18 (`FAILURES.md` P7). D and B both lost fusesoc,
+   the one held-out task that separates them from A, this way, so the held-out pass-rate gap partly
+   measures this bug rather than the routing decisions. The plugin does not read replies, so it cannot catch it; routing more calls to the
+   small model raises the risk.
+17. **A step up can be undone on the next call** (`FAILURES.md` P12): the step-down rule's calm
+   count does not reset at a step up, so a task can flap until the 4-switch cap stops all switching,
+   leaving it on the small tier. Seen once (held-out ytmusicapi).
+18. **The step-down rule depends on visible tests.** If the agent never runs the tests,
     `require_tests_passing` keeps it on the large model to the end (`experiments/NOTES.md`, policy
     finding 2).
-18. **The replay tool, as frozen, miscounts turns when requests were retried.** Pi's session file
+19. **The replay tool, as frozen, miscounts turns when requests were retried.** Pi's session file
     keeps the error replies to refused requests; the replay counts them as turns. The fix is outside
     the frozen plugin: `scripts/analysis/replay_policy.py` drops them first (`REPLAY.md`).
-19. **The mid-run `pi.setModel()` probe on a real model was not run.** Routing uses a virtual model,
+20. **The mid-run `pi.setModel()` probe on a real model was not run.** Routing uses a virtual model,
     whose `route()` runs before every request, so it does not depend on it (`DESIGN.md`).
 
 ## Process
 
-20. **Scripts changed after the frozen tag.** The final brief says changes after the tag touch only
+21. **Scripts changed after the frozen tag.** The final brief says changes after the tag touch only
     reports, run outputs and traces. Nothing under `plugin/`, `policy/`, `config/` or `harbor_ext/`
     changed (`git diff frozen-v1 -- plugin policy config harbor_ext` is empty), but these did:
     - `scripts/run_config.py` and `scripts/run_queue.py`: waiting out a busy API, a 10 GB disk rule,
-      the `--extra-instruction-path` option for the injection test, and configuration F;
-    - new analysis scripts in `scripts/analysis/` (collect, stats, replay, incidents) and their tests.
-    None of them changes what the agent or the router does in a run.
-21. **The best configuration was named in `config/best.json`, not in `RESULTS.md`, before the list
+      the `--extra-instruction-path` option for the injection test, configuration F and its uv
+      mounts (item 5), and, on the night of 12-11, job-name claims and `--reverse` so two queues
+      can share a configuration;
+    - `scripts/analysis/trial_health.py`: the agent-timeout rule (item 9) and F's validity check;
+    - new analysis scripts in `scripts/analysis/` (collect, stats, replay, incidents, report
+      filling, decision drawing, the advisor control) and their tests.
+    None of them changes what Pi or the router does in a run. The timeout rule changes which trials
+    count, and `RESULTS.md` reports both rules.
+22. **The best configuration was named in `config/best.json`, not in `RESULTS.md`, before the list
     arrived** (commit `4c38874`, 10:19 UTC on 2026-12-11; the held-out list arrived about 12:35 UTC).
     `RESULTS.md` did not exist then.
-22. **D was named best on very little evidence.** At the time, D had one finished tuning run on
+23. **D was named best on very little evidence.** At the time, D had one finished tuning run on
     plugin 0.2.1 and E had none through Harbor (`config/best.json` lists what was known).
-23. **Two early D runs on plugin 0.2.0 are left out** of the tuning results
+24. **Two early D runs on plugin 0.2.0 are left out** of the tuning results
     (`runs/smoke/D-v0.2.0-before-nudge/`), because the plugin changed before the tuning pass.

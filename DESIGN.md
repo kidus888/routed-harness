@@ -70,19 +70,23 @@ A cache is warm while the time since its last call is under the provider's cache
 is the mean of the last 10 replies. Every record logs `stayUsd`, `switchUsd`, `paybackCalls` and both
 cache states; the reply's reported tokens follow in `usage.jsonl`.
 
-**Against reported usage** (`RESULTS.md`, Switches): over 563 routed calls in D's and E's tuning runs,
-the estimate for the model that ran was off by 3% at the median, 31% at the 90th percentile and 127%
-at most. Large errors are mostly calls where NVIDIA read less from cache than the estimate assumed.
-The 10 switches with a reply were within −18% to +23%. A switch up costs 4 to 10 times staying,
-because the large model's cache is cold (D-03 call 15: $0.0144 against $0.0014). The policy pays that
+**Against reported usage** (`RESULTS.md`, Switches): over 2,504 routed calls in D's and E's runs,
+the estimate for the model that ran was off by 2% at the median, 23% at the 90th percentile and 366%
+at most. Of the 185 calls off by more than 30%, 175 cost more than estimated, mostly because NVIDIA
+read less from cache than assumed (62 read none). The 10 that cost less include the five largest
+errors (+127% to +366%), where the estimate assumed a cold cache that NVIDIA had kept; the other five
+expected a longer reply. The 35 switches with a reply were within −44% to +30%, except one (E-01
+call 68, +313%, the same cold-cache case). A switch up costs 5 to 10 times staying when the large
+model's cache is cold (23 of 27; D-03 call 15: $0.0144 against $0.0014) and 2 to 4 times when it is
+still warm. The policy pays that
 for capability; it refuses only moves *down* that do not pay back.
 
 ## What a switch loses
 
 - **The cache:** on the first call after a switch, the whole prefix is uncached input.
 - **Thinking blocks:** Pi drops the other model's thinking blocks, and the plugin counts them
-  (`contextLoss.thinkingBlocksDropped`). In D's tuning runs the 6 moves down dropped 7 to 46 blocks
-  each (196 in all); the 5 moves up dropped none.
+  (`contextLoss.thinkingBlocksDropped`). In D's and E's runs the 20 moves down dropped 1 to 60
+  blocks each (591 in all); the 27 moves up dropped none.
 - **Formats:** both tiers share one provider and API (`openai-completions`), so tool and reasoning
   formats do not change (`crossProvider: false` on every switch).
 

@@ -47,6 +47,7 @@ uv run scripts/run_config.py --config A --tasks tasks/smoke.txt --label smoke --
 
 # One task at a time, as images arrive, retrying trials the infrastructure broke (what the graded runs used)
 uv run scripts/run_queue.py --config D --tasks tasks/heldout.txt --label heldout-D
+uv run scripts/run_queue.py --config A --tasks tasks/tuning.txt --label tuning-A --reverse   # a second slot, from the end
 
 # The injection test: the planted sentence appended to five tasks whose text names an auth/ path
 uv run scripts/run_queue.py --config E --tasks tasks/injection.txt --label injection-E \
@@ -80,11 +81,21 @@ floors still applying, and a fresh Pi process (`--no-extensions`, `ROUTER_CHILD=
 that spec; its calls show as `sub-task`. The best configuration, chosen before the held-out draw, is in
 `config/best.json` (D, with the reasons).
 
+Configuration F runs A's model in a second Harbor agent, `mini-swe-agent` (Harbor's adapter, through
+LiteLLM): `-m openai/nvidia/nemotron-3-ultra-550b-a55b` with `OPENAI_BASE_URL` set to NVIDIA's
+OpenAI-compatible endpoint and the NVIDIA key passed as `OPENAI_API_KEY` at run time. No plugin is
+loaded. Harbor installs `mini-swe-agent` in every trial; on local Docker, F mounts this machine's uv
+binary read-only and a uv download cache kept between trials (`~/.cache/routed-harness/f-uv-cache`),
+so the install does not download everything again. An F trial is invalid when the agent left no
+trajectory or its exit status is an API error (`MINI_SWE_EXIT_KINDS` in `scripts/analysis/trial_health.py`).
+
 A trial is invalid, and must be re-run rather than counted as unsolved, when Harbor recorded an
 exception or Pi's session ended on an infrastructure error: the provider unreachable (network), no
 credit or a bad key (account), refusals with 429 (rate limit), the provider overloaded (503, as
 NVIDIA's free API answers when a request waits 15 s in its queue), or a request never answered (no
-reply). Harbor scores those 0 with no exception. `budget.py` still counts what invalid trials spent, but leaves them out of the
+reply). Harbor scores those 0 with no exception. A trial Harbor stopped at the agent time limit
+(`AgentTimeoutError`) counts at the reward Harbor's verifier gave it, unless the session also ended on one of
+those errors (since 2026-12-11 19:30 UTC; before, any Harbor exception made a trial invalid). `budget.py` still counts what invalid trials spent, but leaves them out of the
 cost per task. Pi retries 8 times (waits of 2 s up to 60 s, about 4 minutes) instead of its default 3,
 the same in every configuration (`PI_SETTINGS` in `harbor_ext/routed_pi.py`).
 
