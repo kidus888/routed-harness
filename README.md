@@ -2,7 +2,7 @@
 
 A routing plugin for the [Pi coding agent](https://github.com/earendil-works/pi): it picks the model and reasoning effort for every LLM call and every delegated sub-task under a readable policy, prices each switch against the warm prompt cache, and records every decision. The evaluation runs on SWE-rebench through Harbor.
 
-Status (2026-12-12): plugin and policy frozen at tag `frozen-v1` (plugin 0.2.1, policy 1.2.0); held-out runs of A, B and D complete; tuning runs of A, B, D, E and F on NVIDIA's free API and local Docker. Results: [`RESULTS.md`](RESULTS.md) (held-out and totals) and [`RESULTS_TUNING.md`](RESULTS_TUNING.md) (per-task tuning and injection detail). The implementation plan is in [`docs/superpowers/plans/2026-12-06-routed-harness.md`](docs/superpowers/plans/2026-12-06-routed-harness.md).
+Status (2026-12-12): plugin and policy frozen at tag `frozen-v1` (plugin 0.2.1, policy 1.2.0); held-out runs of A, B and D complete; tuning runs of A, B, D, E and F on NVIDIA's free API and local Docker. Results: [`RESULTS.md`](RESULTS.md) (held-out and totals) and [`RESULTS_TUNING.md`](RESULTS_TUNING.md) (per-task tuning and injection detail). This week's Frontier log entry: [`FRONTIER_LOG.md`](FRONTIER_LOG.md). The interim deadline was moved from Wednesday to Thursday 2026-12-10, 23:00; [`PREDICTIONS.md`](PREDICTIONS.md) was committed for it that day at 14:35 UTC (`5009bea`) and has not been edited since. The implementation plan is in [`docs/superpowers/plans/2026-12-06-routed-harness.md`](docs/superpowers/plans/2026-12-06-routed-harness.md).
 
 Pinned platform: Pi `@earendil-works/pi-coding-agent@1.8.0`, Harbor `0.28.0`.
 

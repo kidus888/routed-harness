@@ -148,9 +148,3 @@ item says where it shows and what it changes.
     router look for a switch at those moments (`DESIGN.md`, The switch-cost model).
 29. **The context-window rule is in the code, not in `policy/policy.yaml`** (`POLICY.md` describes
     it). The window sizes come from `config/pool.json`.
-30. **No Frontier log entry was written.**
-
-## The interim
-
-31. **`PREDICTIONS.md` was first committed on Thursday 2026-12-10 at 14:35 UTC** (`5009bea`), after
-    the interim's Wednesday 21:00 UTC cut-off. It has not been edited since.
