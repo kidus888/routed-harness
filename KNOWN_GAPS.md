@@ -148,3 +148,15 @@ item says where it shows and what it changes.
     router look for a switch at those moments (`DESIGN.md`, The switch-cost model).
 29. **The context-window rule is in the code, not in `policy/policy.yaml`** (`POLICY.md` describes
     it). The window sizes come from `config/pool.json`.
+30. **41 valid trials have no receipt.** The plugin writes `receipt.json`, `receipt.txt` and
+    `route-explain.txt` when the agent settles (`plugin/src/index.ts:136-143`). Harbor stopped these
+    trials at its 50-minute agent limit, so Pi never settled: 12 of A's valid trials (3 held-out),
+    11 of B's (1 held-out), 9 of D's (3 held-out) and 9 of E's, every one an agent timeout
+    (`results/trials.csv`, column `agent_timeout`). Their `decisions.jsonl` and `usage.jsonl` are
+    complete, the traces hold every decision, and the costs in `RESULTS.md` come from the usage
+    records, not from receipts.
+31. **The trace files of A, B and F are empty.** A and B run with routing off (`ROUTER_MODE=off`)
+    and F does not run Pi, so none of them makes a routing decision; `traces/A/`, `traces/B/` and
+    `traces/F/` hold one empty file per trial. Their per-request usage is in `results/calls.csv`,
+    read from each trial's `agent/router/usage.jsonl` (A and B) or
+    `agent/mini-swe-agent.trajectory.json` (F).
